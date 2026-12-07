@@ -1,0 +1,621 @@
+"""Soccer789-style condition pack + short codes (HP, AP, OW…).
+
+Codes are shown on charts / zone / lists for a compact Soccer789 feel.
+Guide text is bilingual (EN default, TH optional); use localize_guide() for API/UI.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.i18n import DEFAULT_LANG, get_locale, normalize_lang
+
+
+def _base(**rules: Any) -> dict:
+    return {
+        "min_minute": 15,
+        "max_minute": 85,
+        "window": 8,
+        "side": "either",
+        "min_dang_gain_diff": 5,
+        "min_shot_gain": 1,
+        "min_shot_on_lead": 0,
+        "min_corners_lead": 0,
+        "score": "any",
+        "period": "full",
+        "signal_mode": "once",
+        "block_oscillating": True,
+        **rules,
+    }
+
+
+def _item(
+    code: str,
+    name: str,
+    description: str,
+    rules: dict,
+    *,
+    cooldown: int = 10,
+    aliases: list[str] | None = None,
+    default_enabled: bool = False,
+) -> dict:
+    r = _base(**rules)
+    r["code"] = code
+    return {
+        "code": code,
+        "name": name,
+        "description": description,
+        "cooldown_minutes": cooldown,
+        "rules": r,
+        "aliases": aliases or [],
+        "default_enabled": default_enabled,
+    }
+
+
+# Canonical Soccer789 pack — short code like chart badges (HP 64')
+# Descriptions are English (DB default / source of truth).
+SOCCER789_PACK: list[dict] = [
+    _item(
+        "HP",
+        "Home Press",
+        "S789 · Home DA lead ≥5 in 8 min · has shot · Ticker 1x",
+        {"side": "home", "signal_mode": "once"},
+        aliases=[
+            "Home Press (Soccer789)",
+            "S789 Home Press · Ticker 1x",
+            "S789 Home Press – Ticker 1x",
+        ],
+        default_enabled=True,
+    ),
+    _item(
+        "AP",
+        "Away Press",
+        "S789 · Away DA lead ≥5 in 8 min · has shot · Ticker 1x",
+        {"side": "away", "signal_mode": "once"},
+        aliases=[
+            "Away Press (Soccer789)",
+            "S789 Away Press · Ticker 1x",
+            "S789 Away Press – Ticker 1x",
+        ],
+        default_enabled=True,
+    ),
+    _item(
+        "HPm",
+        "Home Press Multi",
+        "S789 · Home press · Ticker multi (cooldown)",
+        {"side": "home", "signal_mode": "multi"},
+        aliases=["S789 Home Press · Ticker Multi", "S789 Home Press – Ticker Multi"],
+        cooldown=10,
+    ),
+    _item(
+        "APm",
+        "Away Press Multi",
+        "S789 · Away press · Ticker multi (cooldown)",
+        {"side": "away", "signal_mode": "multi"},
+        aliases=["S789 Away Press · Ticker Multi", "S789 Away Press – Ticker Multi"],
+        cooldown=10,
+    ),
+    _item(
+        "OW",
+        "One-way",
+        "S789 · One-way quality attack · DA≥5 + shots≥2 + on lead",
+        {
+            "side": "either",
+            "signal_mode": "once",
+            "min_shot_gain": 2,
+            "min_shot_on_lead": 1,
+        },
+        aliases=["One-way Shots Hot", "S789 One-way Quality"],
+        default_enabled=True,
+    ),
+    _item(
+        "DB",
+        "Draw Break",
+        "S789 · Drawing score then one side presses hard · Next Goal",
+        {"side": "either", "signal_mode": "once", "score": "drawing"},
+        aliases=["Drawing Pressure", "S789 Draw Break"],
+        default_enabled=True,
+    ),
+    _item(
+        "LH",
+        "Late Home",
+        "S789 · 2H 60–85' · Home surge window 10 min",
+        {
+            "side": "home",
+            "signal_mode": "once",
+            "period": "2h",
+            "min_minute": 60,
+            "max_minute": 85,
+            "window": 10,
+        },
+        aliases=["Late Home Surge", "S789 Late Home Wave"],
+        default_enabled=True,
+    ),
+    _item(
+        "HR",
+        "Home Rescue",
+        "S789 · Home trailing but presses hard + shots≥2 · comeback",
+        {
+            "side": "home",
+            "signal_mode": "once",
+            "score": "trailing_side",
+            "min_shot_gain": 2,
+        },
+        aliases=["Trailing Home Comeback", "S789 Home Trail Rescue"],
+        default_enabled=True,
+    ),
+    _item(
+        "CS",
+        "Corner Storm",
+        "S789 · DA≥5 + corners lead≥2 · set-piece pressure",
+        {
+            "side": "either",
+            "signal_mode": "once",
+            "min_shot_gain": 0,
+            "min_corners_lead": 2,
+        },
+        aliases=["Corners + DA Combo", "S789 Corner Storm"],
+        default_enabled=True,
+    ),
+    _item(
+        "H1",
+        "1H Home",
+        "S789 · 1H only 15–45' · Home press to read the game shape",
+        {
+            "side": "home",
+            "signal_mode": "once",
+            "period": "1h",
+            "min_minute": 15,
+            "max_minute": 45,
+        },
+        aliases=["S789 1H Home Probe"],
+    ),
+]
+
+CODE_BY_NAME: dict[str, str] = {}
+for _p in SOCCER789_PACK:
+    CODE_BY_NAME[_p["name"]] = _p["code"]
+    for _a in _p["aliases"]:
+        CODE_BY_NAME[_a] = _p["code"]
+
+# Bilingual guides — EN is source of truth; TH optional via localize_guide().
+GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
+    "HP": {
+        "tag": "S789 · HP",
+        "risk": "medium",
+        "summary": {
+            "en": "Home DA lead ≥5 in 8 min + has shot · Ticker 1x — core signal per the guide",
+            "th": "Home กด DA ≥5 ใน 8 นาที + มีการยิง · Ticker 1x — สัญญาณหลักตามคู่มือ",
+        },
+        "what": {
+            "en": "Wait until ≥15'. Watch a short window for Dangerous Attack diff ≥5 and require a shot. Block oscillating attack–defend games.",
+            "th": "รอ ≥15' ดูหน้าต่างสั้น ๆ ความต่าง Dangerous Attack ≥5 และต้องมีการยิง บล็อกเกมสลับรุก–รับ",
+        },
+        "triggers": [
+            {"en": "HP · Ticker 1x", "th": "HP · Ticker 1x"},
+            {"en": "Home · DA≥5 · shot≥1 · win 8m", "th": "Home · DA≥5 · shot≥1 · win 8m"},
+            {"en": "15–85'", "th": "15–85'"},
+        ],
+        "pros": [
+            {"en": "Matches the guide", "th": "ตรงคู่มือ"},
+            {"en": "Easy to read on the chart as Home(+)", "th": "อ่านง่ายบนกราฟ Home(+)"},
+            {"en": "Does not spam", "th": "ไม่ spam"},
+        ],
+        "cons": [
+            {"en": "Can miss a second wave", "th": "พลาด wave รอบสอง"},
+            {"en": "Jumpy-stats leagues can false-positive", "th": "ลีกสถิติกระตุกมี false positive"},
+        ],
+        "best_for": {
+            "en": "Next Goal Home",
+            "th": "Next Goal Home",
+        },
+        "avoid_when": {
+            "en": "Home already leads big and eases off · no shots",
+            "th": "Home นำขาดแล้วผ่อนเกม · ไม่มียิง",
+        },
+        "tip": {
+            "en": "Watch shot on trailing the DA spike",
+            "th": "ดู shot on ตามหลัง DA",
+        },
+    },
+    "AP": {
+        "tag": "S789 · AP",
+        "risk": "medium",
+        "summary": {
+            "en": "Away DA lead ≥5 + shot · Ticker 1x — mirror of HP",
+            "th": "Away กด DA ≥5 + ยิง · Ticker 1x — กระจกของ HP",
+        },
+        "what": {
+            "en": "Same thresholds as HP, focused on the Away side",
+            "th": "เกณฑ์เดียวกับ HP แต่โฟกัสฝั่งเยือน",
+        },
+        "triggers": [
+            {"en": "AP · Ticker 1x", "th": "AP · Ticker 1x"},
+            {"en": "Away · DA≥5 · shot≥1", "th": "Away · DA≥5 · shot≥1"},
+        ],
+        "pros": [
+            {"en": "Catches underdog / counter pressure", "th": "จับ underdog / counter"},
+            {"en": "Does not spam", "th": "ไม่ spam"},
+        ],
+        "cons": [
+            {"en": "Away can press briefly then get countered", "th": "Away กดสั้นแล้วโดนสวน"},
+        ],
+        "best_for": {
+            "en": "Away Next Goal",
+            "th": "Away Next Goal",
+        },
+        "avoid_when": {
+            "en": "Away sitting in a deep block",
+            "th": "เยือนตั้งรับลึก",
+        },
+        "tip": {
+            "en": "Higher weight when drawing or trailing by 1",
+            "th": "น้ำหนักสูงเมื่อเสมอหรือตาม 1",
+        },
+    },
+    "HPm": {
+        "tag": "S789 · HPm",
+        "risk": "medium",
+        "summary": {
+            "en": "Home Press with multi Ticker, gated by cooldown",
+            "th": "Home Press แบบ Ticker หลายครั้ง ตาม cooldown",
+        },
+        "what": {
+            "en": "Same as HP but can fire again after cooldown",
+            "th": "เหมือน HP แต่ยิงซ้ำได้หลัง cooldown",
+        },
+        "triggers": [
+            {"en": "HPm · Multi", "th": "HPm · Multi"},
+            {"en": "Home · DA≥5 · shot≥1", "th": "Home · DA≥5 · shot≥1"},
+        ],
+        "pros": [
+            {"en": "Won't miss consecutive waves", "th": "ไม่พลาด wave ต่อเนื่อง"},
+        ],
+        "cons": [
+            {"en": "More alerts than once-mode", "th": "แจ้งเตือนบ่อยขึ้น"},
+        ],
+        "best_for": {
+            "en": "Matches where Home presses for long spells",
+            "th": "คู่ Home กดยาว",
+        },
+        "avoid_when": {
+            "en": "You only want a single signal",
+            "th": "อยากได้สัญญาณเดียว",
+        },
+        "tip": {
+            "en": "Pair with HP — HP as primary, HPm as watch",
+            "th": "ใช้คู่กับ HP — HP ไม้หลัก HPm เฝ้า",
+        },
+    },
+    "APm": {
+        "tag": "S789 · APm",
+        "risk": "medium",
+        "summary": {
+            "en": "Away Press with multi Ticker",
+            "th": "Away Press แบบ Ticker หลายครั้ง",
+        },
+        "what": {
+            "en": "Same as AP but multi",
+            "th": "เหมือน AP แต่ multi",
+        },
+        "triggers": [
+            {"en": "APm · Multi", "th": "APm · Multi"},
+            {"en": "Away · DA≥5 · shot≥1", "th": "Away · DA≥5 · shot≥1"},
+        ],
+        "pros": [
+            {"en": "Tracks sustained Away pressure", "th": "ไล่แรงกดเยือนต่อเนื่อง"},
+        ],
+        "cons": [
+            {"en": "Noisier than AP", "th": "noise สูงกว่า AP"},
+        ],
+        "best_for": {
+            "en": "Open games with long Away attacks",
+            "th": "เกมเปิดเยือนบุกยาว",
+        },
+        "avoid_when": {
+            "en": "Leagues where Away rarely attacks",
+            "th": "ลีกเยือนบุกน้อย",
+        },
+        "tip": {
+            "en": "Keep cooldown ≥8–10 minutes",
+            "th": "cooldown ≥8–10 นาที",
+        },
+    },
+    "OW": {
+        "tag": "S789 · OW",
+        "risk": "medium",
+        "summary": {
+            "en": "One-way quality attack — DA + shots + on-target",
+            "th": "บุกทิศทางเดียวมีคุณภาพ — DA + ยิง + on-target",
+        },
+        "what": {
+            "en": "Filters for real chances, not pressure alone",
+            "th": "กรองโอกาสจริง ไม่ใช่แค่แรงกด",
+        },
+        "triggers": [
+            {"en": "OW · 1x", "th": "OW · 1x"},
+            {"en": "DA≥5 · shots≥2 · on lead≥1", "th": "DA≥5 · shots≥2 · on lead≥1"},
+        ],
+        "pros": [
+            {"en": "Closer to the game shapes the guide favors", "th": "ใกล้รูปเกมที่คู่มือชม"},
+            {"en": "Cuts blunt, low-quality attacks", "th": "ลดบุกไร้คม"},
+        ],
+        "cons": [
+            {"en": "Fewer signals", "th": "สัญญาณน้อย"},
+        ],
+        "best_for": {
+            "en": "Confirmation before entering a bet",
+            "th": "ยืนยันก่อนเข้าไม้",
+        },
+        "avoid_when": {
+            "en": "On-target shots but from tight angles",
+            "th": "ยิง on แต่มุมแคบ",
+        },
+        "tip": {
+            "en": "Overlap with HP/AP = high weight",
+            "th": "ชนกับ HP/AP = น้ำหนักสูง",
+        },
+    },
+    "DB": {
+        "tag": "S789 · DB",
+        "risk": "medium",
+        "summary": {
+            "en": "Score is level and one side presses — catch the break",
+            "th": "สกอร์เสมอแล้วฝั่งหนึ่งกด — จับเกมแตก",
+        },
+        "what": {
+            "en": "Active only while the score is drawing",
+            "th": "ทำงานเฉพาะตอนเสมอ",
+        },
+        "triggers": [
+            {"en": "DB · 1x", "th": "DB · 1x"},
+            {"en": "drawing · DA≥5 · shot≥1", "th": "drawing · DA≥5 · shot≥1"},
+        ],
+        "pros": [
+            {"en": "Aligns with Next Goal", "th": "ตรง Next Goal"},
+            {"en": "Ignores one-sided scorelines", "th": "ตัดสกอร์เอน"},
+        ],
+        "cons": [
+            {"en": "Slow when both sides stay closed", "th": "เกมปิดทั้งสองฝ่ายช้า"},
+        ],
+        "best_for": {
+            "en": "Break draw",
+            "th": "Break draw",
+        },
+        "avoid_when": {
+            "en": "Low-scoring leagues · late safe minutes",
+            "th": "ลีกสกอร์ต่ำ · นาทีท้ายปลอดภัย",
+        },
+        "tip": {
+            "en": "Cross-check the draw price",
+            "th": "ดูราคาเสมอประกอบ",
+        },
+    },
+    "LH": {
+        "tag": "S789 · LH",
+        "risk": "medium",
+        "summary": {
+            "en": "Late Home wave in the 60–85' window",
+            "th": "คลื่น Home ช่วงท้าย 60–85'",
+        },
+        "what": {
+            "en": "Second half, 10-minute window",
+            "th": "ครึ่งหลัง หน้าต่าง 10 นาที",
+        },
+        "triggers": [
+            {"en": "LH · 1x", "th": "LH · 1x"},
+            {"en": "2H · 60–85' · win 10m", "th": "2H · 60–85' · win 10m"},
+        ],
+        "pros": [
+            {"en": "Late goals / set-piece window", "th": "ช่วงประตูท้าย / set-piece"},
+        ],
+        "cons": [
+            {"en": "Entering late may be too slow", "th": "เข้าช้าอาจไม่ทัน"},
+        ],
+        "best_for": {
+            "en": "Home late · Over 2H",
+            "th": "Home late · Over 2H",
+        },
+        "avoid_when": {
+            "en": "Home already leads big",
+            "th": "บ้านนำขาด",
+        },
+        "tip": {
+            "en": "Drawing after 70' is stronger than when leading",
+            "th": "เสมอหลัง 70' คุ้มกว่าตอนนำ",
+        },
+    },
+    "HR": {
+        "tag": "S789 · HR",
+        "risk": "high",
+        "summary": {
+            "en": "Home trailing but pressing hard — comeback push",
+            "th": "Home ตามสกอร์แต่กดหนัก — ทวงคืน",
+        },
+        "what": {
+            "en": "trailing + DA + shots≥2",
+            "th": "trailing + DA + shots≥2",
+        },
+        "triggers": [
+            {"en": "HR · 1x", "th": "HR · 1x"},
+            {"en": "Home trailing · DA≥5 · shots≥2", "th": "Home trailing · DA≥5 · shots≥2"},
+        ],
+        "pros": [
+            {"en": "Comeback prices are often attractive", "th": "ราคา comeback มักคุ้ม"},
+        ],
+        "cons": [
+            {"en": "Counter risk · trailing by 2+ is hard", "th": "โดนสวน · ตาม 2+ ยาก"},
+        ],
+        "best_for": {
+            "en": "Trailing 0-1 then pressing",
+            "th": "ตาม 0-1 แล้วกด",
+        },
+        "avoid_when": {
+            "en": "Trailing big · little time left",
+            "th": "ตามขาด · เวลาเหลือน้อย",
+        },
+        "tip": {
+            "en": "Check red cards / attacking subs",
+            "th": "เช็กใบแดง/ตัวสำรองรุก",
+        },
+    },
+    "CS": {
+        "tag": "S789 · CS",
+        "risk": "high",
+        "summary": {
+            "en": "DA + corners lead — set-piece pressure",
+            "th": "DA + มุมนำ — set-piece pressure",
+        },
+        "what": {
+            "en": "corners lead≥2 together with DA",
+            "th": "corners lead≥2 ร่วม DA",
+        },
+        "triggers": [
+            {"en": "CS · 1x", "th": "CS · 1x"},
+            {"en": "DA≥5 · corners≥2", "th": "DA≥5 · corners≥2"},
+        ],
+        "pros": [
+            {"en": "Catches squeeze even before shots", "th": "จับบีบแม้ยังไม่ยิง"},
+        ],
+        "cons": [
+            {"en": "Corners ≠ goals", "th": "มุม≠ประตู"},
+        ],
+        "best_for": {
+            "en": "Over corners / set-piece",
+            "th": "Over corners / set-piece",
+        },
+        "avoid_when": {
+            "en": "Focus is only 1X2",
+            "th": "โฟกัสแค่ 1X2",
+        },
+        "tip": {
+            "en": "Wait for HP/OW overlap before betting the score",
+            "th": "รอ HP/OW ซ้อนก่อนเข้าไม้สกอร์",
+        },
+    },
+    "H1": {
+        "tag": "S789 · H1",
+        "risk": "medium",
+        "summary": {
+            "en": "Probe Home press in the first half after minute 15",
+            "th": "สำรวจ Home press ในครึ่งแรกหลังนาที 15",
+        },
+        "what": {
+            "en": "Limited to 1H — wait for the game to settle, per the guide",
+            "th": "จำกัด 1H ตามคำแนะนำรอปรับเกม",
+        },
+        "triggers": [
+            {"en": "H1 · 1x", "th": "H1 · 1x"},
+            {"en": "1H · 15–45' · Home DA≥5", "th": "1H · 15–45' · Home DA≥5"},
+        ],
+        "pros": [
+            {"en": "Skips the early feel-out minutes", "th": "ตัดนาทีแรกที่ยังลองเชิง"},
+        ],
+        "cons": [
+            {"en": "First half is volatile", "th": "ครึ่งแรกผันผวน"},
+        ],
+        "best_for": {
+            "en": "Reading the game before the break",
+            "th": "อ่านเกมก่อนพัก",
+        },
+        "avoid_when": {
+            "en": "Before minute 15",
+            "th": "ยังไม่ครบ 15'",
+        },
+        "tip": {
+            "en": "If 1H is sharp and 2H keeps pressing → watch LH",
+            "th": "ถ้า 1H คม แล้ว 2H ยังกด → ดู LH",
+        },
+    },
+}
+
+_BILINGUAL_KEYS = ("summary", "what", "best_for", "avoid_when", "tip")
+_BILINGUAL_LIST_KEYS = ("triggers", "pros", "cons")
+
+
+def _pick_locale_text(value: Any, lang: str) -> Any:
+    """Resolve a bilingual {en, th} value (or pass through plain strings)."""
+    if isinstance(value, dict) and ("en" in value or "th" in value):
+        picked = value.get(lang) or value.get(DEFAULT_LANG)
+        if picked is None and value:
+            picked = next(iter(value.values()))
+        return picked if picked is not None else ""
+    return value
+
+
+def localize_guide(guide: dict, lang: str | None = None) -> dict:
+    """Flatten bilingual guide fields to plain strings for the active locale."""
+    if lang is None:
+        try:
+            lang = get_locale()
+        except RuntimeError:
+            lang = DEFAULT_LANG
+    locale = normalize_lang(lang)
+    out = dict(guide)
+    for key in _BILINGUAL_KEYS:
+        if key in out:
+            out[key] = _pick_locale_text(out[key], locale)
+    for key in _BILINGUAL_LIST_KEYS:
+        items = out.get(key)
+        if isinstance(items, list):
+            out[key] = [_pick_locale_text(item, locale) for item in items]
+    return out
+
+
+def normalize_code(raw: Any) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    # Keep letter+digit short codes (HP, HPm, H1, OW…)
+    cleaned = "".join(ch for ch in text if ch.isalnum())
+    if not cleaned:
+        return ""
+    # Preserve trailing lowercase m for multi (HPm/APm)
+    if cleaned.endswith("m") and len(cleaned) >= 3 and cleaned[:-1].isalpha():
+        return cleaned[:-1].upper() + "m"
+    if cleaned[:-1].isalpha() and cleaned[-1].isdigit():
+        return cleaned[:-1].upper() + cleaned[-1]
+    return cleaned.upper()[:6]
+
+
+def resolve_code(name: str | None, rules: dict | None = None) -> str:
+    rules = rules or {}
+    coded = normalize_code(rules.get("code"))
+    if coded:
+        return coded
+    return CODE_BY_NAME.get(name or "", "") or ""
+
+
+def short_label(name: str | None, rules: dict | None = None) -> str:
+    """Compact badge: prefer Soccer789 code (HP), else abbreviate name."""
+    code = resolve_code(name, rules)
+    if code:
+        return code
+    text = " ".join((name or "Cond").split())
+    if "(" in text:
+        text = text.split("(", 1)[0].strip()
+    text = text.replace("·", " ").replace("–", " ").replace("-", " ").strip()
+    if len(text) <= 4:
+        return text.upper()
+    parts = [p for p in text.split() if p and p.lower() not in {"ticker", "s789", "soccer789"}]
+    if len(parts) >= 2:
+        abbr = "".join(p[0] for p in parts[:4]).upper()
+        if 2 <= len(abbr) <= 5:
+            return abbr
+    return (text[:4] + "").upper()
+
+
+def presets_for_api() -> list[dict]:
+    """Shape expected by Conditions UI /api/conditions presets."""
+    out = []
+    for p in SOCCER789_PACK:
+        out.append(
+            {
+                "code": p["code"],
+                "name": p["name"],
+                "description": p["description"],
+                "cooldown_minutes": p["cooldown_minutes"],
+                "rules": dict(p["rules"]),
+            }
+        )
+    return out

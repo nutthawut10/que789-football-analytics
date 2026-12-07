@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t('compare.title') }}{% endblock %}
+
+{% block content %}
+<section class="compare-page">
+  <header class="compare-hero">
+    <div>
+      <p class="eyebrow">{{ t('compare.eyebrow') }}</p>
+      <h1>{{ t('compare.h1') }}</h1>
+      <p>{{ t('compare.intro') }}</p>
+    </div>
+    <div class="compare-pickers">
+      <label>{{ t('compare.match_a') }}
+        <input class="form-control" id="compareA" type="number" placeholder="{{ t('compare.id_ph') }}" value="{{ match_a or '' }}">
+      </label>
+      <label>{{ t('compare.match_b') }}
+        <input class="form-control" id="compareB" type="number" placeholder="{{ t('compare.id_ph') }}" value="{{ match_b or '' }}">
+      </label>
+      <button class="btn btn-accent" type="button" id="btnCompareLoad">{{ t('compare.load') }}</button>
+    </div>
+  </header>
+
+  <div class="compare-grid" id="compareGrid">
+    <article class="compare-pane">
+      <div class="compare-head" id="headA"><strong>{{ t('compare.match_a') }}</strong><span class="muted">{{ t('compare.placeholder') }}</span></div>
+      <div class="chart-box"><canvas id="compareChartA"></canvas></div>
+      <div class="compare-meta" id="metaA"></div>
+    </article>
+    <article class="compare-pane">
+      <div class="compare-head" id="headB"><strong>{{ t('compare.match_b') }}</strong><span class="muted">{{ t('compare.placeholder') }}</span></div>
+      <div class="chart-box"><canvas id="compareChartB"></canvas></div>
+      <div class="compare-meta" id="metaB"></div>
+    </article>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

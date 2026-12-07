@@ -1,0 +1,994 @@
+(() => {
+  const matchId = window.MATCH_ID;
+  const hero = document.getElementById("matchHero");
+  const oddsPanel = document.getElementById("oddsPanel");
+  const oddsGrid = document.getElementById("oddsGrid");
+  const oddsMeta = document.getElementById("oddsMeta");
+  const oddsBadge = document.getElementById("oddsBadge");
+  const statCard = document.getElementById("statCard");
+  const analysisCard = document.getElementById("analysisCard");
+  const eventCard = document.getElementById("eventCard");
+  const matchToolbar = document.getElementById("matchToolbar");
+  const qualityBadge = document.getElementById("qualityBadge");
+  const periodsGrid = document.getElementById("periodsGrid");
+  const period1H = document.getElementById("period1H");
+  const period2H = document.getElementById("period2H");
+  const signalList = document.getElementById("signalList");
+  const btnWatchMatch = document.getElementById("btnWatchMatch");
+  const btnShareMatch = document.getElementById("btnShareMatch");
+  const btnCompareMatch = document.getElementById("btnCompareMatch");
+
+  let attackChart;
+  let shotChart;
+  let loading = false;
+  let lastData = null;
+  let finished = false;
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function cssVar(name, fallback) {
+    return (
+      getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
+      fallback
+    );
+  }
+
+  function themeColors() {
+    return {
+      home: cssVar("--home", "#3dcf7a"),
+      away: cssVar("--away", "#3ec3ff"),
+      diff: cssVar("--diff", "#d4a017"),
+      warn: cssVar("--warn", "#d4a017"),
+      accent: cssVar("--accent", "#1ec8a5"),
+      grid: cssVar("--chart-grid", "rgba(140,190,210,0.12)"),
+      tick: cssVar("--muted", "#8aa3b5"),
+      text: cssVar("--text", "#e7f2f7"),
+      panel: cssVar("--bg1", "#0d1a24"),
+      shotOn: cssVar("--shot-on", "#4aa3ff"),
+      shotOff: cssVar("--shot-off", "#2a3440"),
+      shotOffBorder: cssVar("--shot-off-border", "#667788"),
+      line: cssVar("--line", "rgba(140,190,210,0.16)"),
+    };
+  }
+
+  function isGoalEvent(ev) {
+    const type = String(ev?.event_type || "").toLowerCase();
+    const detail = String(ev?.detail || "").toLowerCase();
+    if (!type.includes("goal")) return false;
+    if (detail.includes("cancelled") || detail.includes("disallowed")) return false;
+    return true;
+  }
+
+  function extractGoals(events) {
+    return (events || [])
+      .filter(isGoalEvent)
+      .map((ev) => ({
+        minute: Number(ev.minute) || 0,
+        side: String(ev.team_side || "home").toLowerCase() === "away" ? "away" : "home",
+        player: ev.player_name || "",
+        detail: ev.detail || "",
+        ownGoal: String(ev.detail || "").toLowerCase().includes("own"),
+      }))
+      .sort((a, b) => a.minute - b.minute);
+  }
+
+  function findMinuteIndex(labels, minute) {
+    const mins = (labels || []).map((v) => Number(v));
+    if (!mins.length) return -1;
+    let best = 0;
+    let bestDist = Math.abs(mins[0] - minute);
+    for (let i = 1; i < mins.length; i += 1) {
+      const d = Math.abs(mins[i] - minute);
+      if (d < bestDist) {
+        best = i;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  /** Vertical markers where goals were scored. */
+  const goalMarkerPlugin = {
+    id: "ppGoalMarkers",
+    afterDatasetsDraw(chart) {
+      const goals = chart.options?.plugins?.ppGoalMarkers?.goals || [];
+      if (!goals.length) return;
+
+      const { ctx, chartArea, scales } = chart;
+      const xScale = scales.x;
+      const yScale = scales.y;
+      if (!chartArea || !xScale || !yScale) return;
+
+      const colors = themeColors();
+      const labels = chart.data.labels || [];
+      const byMinute = new Map();
+      goals.forEach((g) => {
+        const key = g.minute;
+        if (!byMinute.has(key)) byMinute.set(key, []);
+        byMinute.get(key).push(g);
+      });
+
+      ctx.save();
+      byMinute.forEach((group, minute) => {
+        const idx = findMinuteIndex(labels, minute);
+        if (idx < 0) return;
+        const x = xScale.getPixelForValue(idx);
+        if (x < chartArea.left - 2 || x > chartArea.right + 2) return;
+
+        // Dashed vertical line
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = hexAlpha(colors.warn || colors.diff, 0.55);
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        group.forEach((g, gi) => {
+          const sideColor = g.side === "away" ? colors.away : colors.home;
+          const badgeY = chartArea.top + 14 + gi * 22;
+          const badgeW = 46;
+          const badgeH = 18;
+          const bx = Math.min(
+            Math.max(x - badgeW / 2, chartArea.left + 2),
+            chartArea.right - badgeW - 2
+          );
+
+          roundRectPath(ctx, bx, badgeY - badgeH / 2, badgeW, badgeH, 9);
+          ctx.fillStyle = hexAlpha(sideColor, 0.92);
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = hexAlpha(colors.panel, 0.7);
+          ctx.stroke();
+
+          // Dot marker on zero line
+          const zeroY = yScale.getPixelForValue(0);
+          ctx.beginPath();
+          ctx.fillStyle = sideColor;
+          ctx.strokeStyle = colors.panel;
+          ctx.lineWidth = 2;
+          ctx.arc(x, zeroY, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#041018";
+          ctx.font = "700 10px Prompt, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const own = g.ownGoal ? " OG" : "";
+          ctx.fillText(`⚽ ${minute}'${own}`, bx + badgeW / 2, badgeY);
+        });
+      });
+      ctx.restore();
+    },
+  };
+
+  /** Soft zone bands: interest / avoid / late surge */
+  const zonePlugin = {
+    id: "ppZones",
+    beforeDatasetsDraw(chart) {
+      const zones = chart.options?.plugins?.ppZones?.zones || [];
+      if (!zones.length) return;
+      const { ctx, chartArea, scales } = chart;
+      const xScale = scales.x;
+      if (!chartArea || !xScale) return;
+      const labels = chart.data.labels || [];
+      ctx.save();
+      zones.forEach((z) => {
+        const i0 = findMinuteIndex(labels, z.start);
+        const i1 = findMinuteIndex(labels, z.end);
+        if (i0 < 0 && i1 < 0) return;
+        const a = xScale.getPixelForValue(Math.max(0, i0 < 0 ? i1 : i0));
+        const b = xScale.getPixelForValue(Math.max(0, i1 < 0 ? i0 : i1));
+        const left = Math.min(a, b) - 4;
+        const width = Math.max(8, Math.abs(b - a) + 8);
+        let fill = "rgba(30,200,165,0.08)";
+        if (z.kind === "avoid") fill = "rgba(239,68,68,0.10)";
+        if (z.kind === "late") fill = "rgba(245,158,11,0.10)";
+        ctx.fillStyle = fill;
+        ctx.fillRect(left, chartArea.top, width, chartArea.bottom - chartArea.top);
+      });
+      ctx.restore();
+    },
+  };
+
+  /** Compact markers where alert conditions first trigger. */
+  const condMarkerPlugin = {
+    id: "ppCondMarkers",
+    afterDatasetsDraw(chart) {
+      const triggers = chart.options?.plugins?.ppCondMarkers?.triggers || [];
+      if (!triggers.length) return;
+
+      const { ctx, chartArea, scales } = chart;
+      const xScale = scales.x;
+      const yScale = scales.y;
+      if (!chartArea || !xScale || !yScale) return;
+
+      const colors = themeColors();
+      const labels = chart.data.labels || [];
+      const accent = colors.accent || colors.diff || "#1ec8a5";
+
+      ctx.save();
+      triggers.forEach((t, ti) => {
+        const minute = Number(t.minute) || 0;
+        const idx = findMinuteIndex(labels, minute);
+        if (idx < 0) return;
+        const x = xScale.getPixelForValue(idx);
+        if (x < chartArea.left - 2 || x > chartArea.right + 2) return;
+
+        const sideColor = t.side === "away" ? colors.away : colors.home;
+        const zeroY = yScale.getPixelForValue(0);
+
+        // Subtle dotted guide (lighter than goal dashes)
+        ctx.beginPath();
+        ctx.setLineDash([2, 4]);
+        ctx.strokeStyle = hexAlpha(accent, 0.35);
+        ctx.lineWidth = 1;
+        ctx.moveTo(x, chartArea.top + 26);
+        ctx.lineTo(x, chartArea.bottom - 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Diamond on zero line
+        const d = 5;
+        ctx.beginPath();
+        ctx.moveTo(x, zeroY - d);
+        ctx.lineTo(x + d, zeroY);
+        ctx.lineTo(x, zeroY + d);
+        ctx.lineTo(x - d, zeroY);
+        ctx.closePath();
+        ctx.fillStyle = sideColor;
+        ctx.strokeStyle = colors.panel;
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+
+        // Compact label near bottom: "HP 64'"
+        const label = `${t.label || "Cond"} ${minute}'`;
+        ctx.font = "700 9px Prompt, sans-serif";
+        const tw = Math.ceil(ctx.measureText(label).width) + 10;
+        const th = 15;
+        const stack = ti % 3;
+        const by = chartArea.bottom - 10 - stack * 16;
+        const bx = Math.min(
+          Math.max(x - tw / 2, chartArea.left + 2),
+          chartArea.right - tw - 2
+        );
+        roundRectPath(ctx, bx, by - th / 2, tw, th, 7);
+        ctx.fillStyle = hexAlpha(accent, 0.92);
+        ctx.fill();
+        ctx.strokeStyle = hexAlpha(colors.panel, 0.55);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#041018";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, bx + tw / 2, by);
+      });
+      ctx.restore();
+    },
+  };
+
+  /** Draw numeric labels on chart points (every step + always on last point). */
+  const valueLabelPlugin = {
+    id: "ppValueLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const colors = themeColors();
+      const isBar = chart.config.type === "bar";
+      const step = isBar ? 5 : 8;
+
+      chart.data.datasets.forEach((ds, dsIndex) => {
+        const meta = chart.getDatasetMeta(dsIndex);
+        if (!meta || meta.hidden || !meta.data?.length) return;
+
+        const values = ds.data || [];
+        const n = values.length;
+        ctx.save();
+        ctx.font = "600 11px Prompt, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = isBar ? "bottom" : "middle";
+
+        for (let i = 0; i < n; i += 1) {
+          const raw = Number(values[i]);
+          if (!Number.isFinite(raw) || raw === 0) continue;
+          const isLast = i === n - 1;
+          if (!isLast && i % step !== 0) continue;
+
+          const el = meta.data[i];
+          if (!el) continue;
+          const { x, y } = el.getProps(["x", "y"], true);
+          const label = String(Math.abs(Math.round(raw)));
+          const padY = isBar ? (raw >= 0 ? -4 : 12) : 0;
+          const lx = isLast && !isBar ? x + 14 : x;
+          const ly = y + padY;
+
+          // Halo for readability on both themes
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = colors.panel;
+          ctx.fillStyle = ds.borderColor || ds.backgroundColor || colors.text;
+          if (isLast) {
+            ctx.font = "700 12px Prompt, sans-serif";
+          } else {
+            ctx.font = "600 10px Prompt, sans-serif";
+            ctx.globalAlpha = 0.85;
+          }
+          ctx.strokeText(label, lx, ly);
+          ctx.fillText(label, lx, ly);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      });
+    },
+  };
+
+  function commonOptions(
+    ySuggested,
+    colors,
+    { isBar = false, goals = [], triggers = [], zones = [] } = {}
+  ) {
+    const topPad = goals.length ? 28 : 10;
+    const bottomPad = triggers.length ? 22 : 2;
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 450, easing: "easeOutQuart" },
+      interaction: { mode: "index", intersect: false },
+      layout: { padding: { top: topPad, right: 28, bottom: bottomPad, left: 4 } },
+      onClick(evt, elements, chart) {
+        if (!elements?.length) return;
+        const minute = chart.data.labels?.[elements[0].index];
+        if (minute == null) return;
+        const input = document.getElementById("noteMinute");
+        if (input) input.value = String(minute);
+        focusMinute(Number(minute));
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: "top",
+          align: "end",
+          labels: {
+            color: colors.tick,
+            boxWidth: 12,
+            boxHeight: 12,
+            padding: 12,
+            usePointStyle: !isBar,
+            pointStyle: "line",
+            font: { family: "Prompt", size: 11, weight: "600" },
+          },
+        },
+        ppGoalMarkers: { goals },
+        ppCondMarkers: { triggers },
+        ppZones: { zones },
+        tooltip: {
+          backgroundColor: colors.panel,
+          borderColor: colors.line,
+          borderWidth: 1,
+          titleColor: colors.text,
+          bodyColor: colors.text,
+          titleFont: { family: "Prompt", weight: "600" },
+          bodyFont: { family: "Prompt" },
+          callbacks: {
+            title(items) {
+              const minute = items?.[0]?.label;
+              const lines = [`${t("common.minute")} ${minute}'`];
+              const atGoal = (goals || []).filter((g) => Number(g.minute) === Number(minute));
+              atGoal.forEach((g) => {
+                lines.push(
+                  `⚽ ${g.side === "away" ? t("common.away") : t("common.home")}${g.ownGoal ? " OG" : ""}${
+                    g.player ? " · " + g.player : ""
+                  }`
+                );
+              });
+              const atTrig = (triggers || []).filter(
+                (tr) => Number(tr.minute) === Number(minute)
+              );
+              atTrig.forEach((tr) => {
+                lines.push(
+                  `⚡ ${tr.label || tr.name || "Cond"} · ${
+                    tr.side === "away" ? t("common.away") : t("common.home")
+                  }`
+                );
+              });
+              return lines;
+            },
+            label(ctx) {
+              const v = ctx.parsed.y;
+              const abs = Math.abs(v);
+              if (ctx.dataset.label === "Away") return ` ${t("common.away")}: ${abs}`;
+              if (ctx.dataset.label === "Away On") return ` ${t("common.away")} On: ${abs}`;
+              if (ctx.dataset.label === "Away Off") return ` ${t("common.away")} Off: ${abs}`;
+              return ` ${ctx.dataset.label}: ${v}`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: colors.grid },
+          ticks: {
+            color: colors.tick,
+            maxTicksLimit: 14,
+            autoSkip: true,
+            font: { family: "Prompt", size: 11 },
+          },
+          title: {
+            display: true,
+            text: t("common.minute"),
+            color: colors.tick,
+            font: { family: "Prompt", size: 12, weight: "600" },
+            padding: { top: 4 },
+          },
+        },
+        y: {
+          grid: { color: colors.grid },
+          ticks: {
+            color: colors.tick,
+            font: { family: "Prompt", size: 11 },
+            callback(v) {
+              return Math.abs(v);
+            },
+          },
+          title: {
+            display: true,
+            text: isBar ? "Shots" : "Dangerous Attacks",
+            color: colors.tick,
+            font: { family: "Prompt", size: 12, weight: "600" },
+          },
+          suggestedMin: -ySuggested,
+          suggestedMax: ySuggested,
+        },
+      },
+    };
+  }
+
+  function ensureCharts(chart, events, triggers, zones = []) {
+    const colors = themeColors();
+    const goals = extractGoals(events);
+    const conds = triggers || [];
+    const zoneRows = zones || [];
+    const labels = chart.labels;
+    const dang = chart.dangerous;
+    const shots = chart.shots;
+    const maxDang = Math.max(
+      8,
+      ...dang.home.map(Math.abs),
+      ...dang.away.map(Math.abs),
+      ...dang.diff.map(Math.abs)
+    );
+    const maxShot = Math.max(
+      2,
+      ...shots.on_home,
+      ...shots.off_home,
+      ...shots.on_away.map(Math.abs),
+      ...shots.off_away.map(Math.abs)
+    );
+
+    const lastIdx = Math.max(0, (labels?.length || 1) - 1);
+    const pointRadii = (arr) =>
+      (arr || []).map((_, i) => (i === lastIdx || i % 8 === 0 ? 3 : 0));
+
+    const attackData = {
+      labels,
+      datasets: [
+        {
+          label: "Home",
+          data: dang.home,
+          borderColor: colors.home,
+          backgroundColor: hexAlpha(colors.home, 0.12),
+          fill: true,
+          tension: 0.25,
+          pointRadius: pointRadii(dang.home),
+          pointHoverRadius: 5,
+          borderWidth: 2.5,
+        },
+        {
+          label: "Away",
+          data: dang.away,
+          borderColor: colors.away,
+          backgroundColor: hexAlpha(colors.away, 0.12),
+          fill: true,
+          tension: 0.25,
+          pointRadius: pointRadii(dang.away),
+          pointHoverRadius: 5,
+          borderWidth: 2.5,
+        },
+        {
+          label: "Diff",
+          data: dang.diff,
+          borderColor: colors.diff,
+          borderDash: [6, 5],
+          fill: false,
+          tension: 0.2,
+          pointRadius: pointRadii(dang.diff),
+          pointHoverRadius: 4,
+          borderWidth: 2,
+        },
+      ],
+    };
+
+    const shotData = {
+      labels,
+      datasets: [
+        {
+          label: "Home On",
+          data: shots.on_home,
+          backgroundColor: colors.shotOn,
+          borderSkipped: false,
+          borderRadius: 3,
+        },
+        {
+          label: "Home Off",
+          data: shots.off_home,
+          backgroundColor: colors.shotOff,
+          borderColor: colors.shotOffBorder,
+          borderWidth: 1,
+          borderSkipped: false,
+          borderRadius: 3,
+        },
+        {
+          label: "Away On",
+          data: shots.on_away,
+          backgroundColor: colors.shotOn,
+          borderSkipped: false,
+          borderRadius: 3,
+        },
+        {
+          label: "Away Off",
+          data: shots.off_away,
+          backgroundColor: colors.shotOff,
+          borderColor: colors.shotOffBorder,
+          borderWidth: 1,
+          borderSkipped: false,
+          borderRadius: 3,
+        },
+      ],
+    };
+
+    const attackOpts = commonOptions(maxDang + 2, colors, {
+      isBar: false,
+      goals,
+      triggers: conds,
+      zones: zoneRows,
+    });
+    const shotOpts = commonOptions(maxShot + 1, colors, {
+      isBar: true,
+      goals,
+      triggers: conds,
+      zones: zoneRows,
+    });
+
+    if (!attackChart) {
+      attackChart = new Chart(document.getElementById("attackChart"), {
+        type: "line",
+        data: attackData,
+        options: attackOpts,
+        plugins: [zonePlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin],
+      });
+    } else {
+      attackChart.data = attackData;
+      attackChart.options = attackOpts;
+      attackChart.update("none");
+    }
+
+    if (!shotChart) {
+      shotChart = new Chart(document.getElementById("shotChart"), {
+        type: "bar",
+        data: shotData,
+        options: shotOpts,
+        plugins: [zonePlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin],
+      });
+    } else {
+      shotChart.data = shotData;
+      shotChart.options = shotOpts;
+      shotChart.update("none");
+    }
+  }
+
+  function focusMinute(minute) {
+    if (!attackChart) return;
+    const labels = attackChart.data.labels || [];
+    let idx = labels.findIndex((v) => Number(v) === Number(minute));
+    if (idx < 0) {
+      let best = 0;
+      let bestD = Infinity;
+      labels.forEach((v, i) => {
+        const d = Math.abs(Number(v) - Number(minute));
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      idx = best;
+    }
+    const meta = attackChart.getDatasetMeta(0);
+    const pt = meta?.data?.[idx];
+    if (pt) {
+      attackChart.setActiveElements([{ datasetIndex: 0, index: idx }]);
+      attackChart.tooltip.setActiveElements([{ datasetIndex: 0, index: idx }], {
+        x: pt.x,
+        y: pt.y,
+      });
+      attackChart.update();
+      document.getElementById("attackChart")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  window.Que789MatchCharts = { focusMinute };
+
+  function hexAlpha(color, alpha) {
+    if (!color) return `rgba(0,0,0,${alpha})`;
+    if (color.startsWith("rgba")) {
+      return color.replace(/rgba?\(([^)]+)\)/, (_, body) => {
+        const parts = body.split(",").map((p) => p.trim());
+        return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
+      });
+    }
+    if (color.startsWith("rgb")) {
+      return color.replace("rgb(", "rgba(").replace(")", `, ${alpha})`);
+    }
+    const hex = color.replace("#", "");
+    if (hex.length !== 6) return color;
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function fmtOdd(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    return Number(v).toFixed(2);
+  }
+
+  function ahLabel(line) {
+    if (line == null) return "AH";
+    const n = Number(line);
+    if (Number.isNaN(n)) return "AH";
+    return n > 0 ? `AH +${n}` : `AH ${n}`;
+  }
+
+  function renderHero(m) {
+    if (!hero) return;
+    hero.innerHTML = `
+      <div class="league-line">${esc(m.league || "-")}${m.country ? " · " + esc(m.country) : ""}${m.is_demo ? " · DEMO" : ""}${m.is_history ? " · HISTORY" : ""} · ${m.is_history ? `<span class="ft-pill">FT ${esc(m.elapsed || 90)}'</span>` : `<span class="live-dot">${esc(m.elapsed)}'</span>`}</div>
+      <div class="scoreline">
+        <div class="team-name">${esc(m.home_name)}</div>
+        <div class="score">${esc(m.home_goals)} - ${esc(m.away_goals)}</div>
+        <div class="team-name away">${esc(m.away_name)}</div>
+      </div>
+    `;
+  }
+
+  function renderToolbar(m) {
+    if (!matchToolbar) return;
+    matchToolbar.hidden = false;
+    const q = m.quality || {};
+    if (qualityBadge) {
+      qualityBadge.textContent = q.label || "—";
+      qualityBadge.className = `quality-badge level-${q.level || "unknown"}`;
+      qualityBadge.title = `source: ${q.source || "unknown"} · snaps ${q.snapshot_count || 0}`;
+    }
+    if (btnWatchMatch) {
+      btnWatchMatch.textContent = m.watched ? t("match.watching_btn") : t("match.watch_btn");
+      btnWatchMatch.dataset.watched = m.watched ? "1" : "0";
+    }
+    if (btnCompareMatch) {
+      btnCompareMatch.href = `/compare?a=${m.id}`;
+    }
+  }
+
+  function periodHTML(p, title) {
+    if (!p?.ready) {
+      return `<h3>${title}</h3><div class="muted">${t("match.period_empty")}</div>`;
+    }
+    return `
+      <h3>${title}</h3>
+      <div class="period-score">${p.goals_home ?? 0} - ${p.goals_away ?? 0}</div>
+      <div class="period-stats">
+        <div><strong>${p.dang_attacks_home}-${p.dang_attacks_away}</strong><span>DA (${p.dang_diff >= 0 ? "+" : ""}${p.dang_diff})</span></div>
+        <div><strong>${p.shots_home}-${p.shots_away}</strong><span>Shots</span></div>
+        <div><strong>${p.shot_on_home}-${p.shot_on_away}</strong><span>On</span></div>
+        <div><strong>${p.corners_home}-${p.corners_away}</strong><span>Cor</span></div>
+      </div>
+    `;
+  }
+
+  function renderPeriods(m) {
+    if (!periodsGrid) return;
+    const p = m.periods || {};
+    periodsGrid.hidden = false;
+    if (period1H) period1H.innerHTML = periodHTML(p.first_half, t("match.period_1h"));
+    if (period2H) period2H.innerHTML = periodHTML(p.second_half, t("match.period_2h"));
+  }
+
+  function renderSignals(m) {
+    if (!signalList) return;
+    const rows = m.signals || [];
+    const triggers = m.triggers || [];
+    const parts = [];
+    if (triggers.length) {
+      parts.push(
+        `<div class="trigger-row">${triggers
+          .map(
+            (tr) => `
+          <button class="signal-chip trigger ${esc(tr.side)}" type="button"
+            data-signal-minute="${esc(tr.minute)}"
+            title="${esc(tr.name || tr.label)} · ${esc(tr.side)} @${esc(tr.minute)}'">
+            <strong>${esc(tr.minute)}'</strong>
+            <span>${esc(tr.label || tr.name)}</span>
+            <em>${tr.side === "away" ? "A" : "H"} · DA+${esc(tr.dang_lead ?? 0)}</em>
+          </button>`
+          )
+          .join("")}</div>`
+      );
+    }
+    if (rows.length) {
+      parts.push(
+        rows
+          .map(
+            (s) => `
+        <button class="signal-chip ${esc(s.side)}" type="button" data-signal-minute="${esc(s.minute)}" title="${esc(t("match.go_minute", { n: s.minute }))}">
+          <strong>${esc(s.minute)}'</strong>
+          <span>${s.side === "away" ? t("common.away") : t("common.home")} press</span>
+          <em>DA+${esc(s.dang_lead)} · Sh+${esc(s.shot_gain)}</em>
+          <small>${esc(s.score || "")}</small>
+        </button>`
+          )
+          .join("")
+      );
+    }
+    if (!parts.length) {
+      signalList.innerHTML = `<div class="empty-state compact-empty">${t("match.no_signals_trigger")}</div>`;
+      return;
+    }
+    signalList.innerHTML = parts.join("");
+  }
+
+  function renderOdds(m) {
+    if (!oddsPanel || !oddsGrid) return;
+    const odds = m.odds;
+    const mk = odds?.markets;
+    if (!mk) {
+      oddsPanel.hidden = true;
+      return;
+    }
+    oddsPanel.hidden = false;
+    const mode = odds.mode === "live" ? "LIVE" : "PRE-MATCH";
+    const blocked = odds.flags?.blocked ? t("match.suspended") : "";
+    if (oddsBadge) oddsBadge.textContent = mode + blocked;
+    if (oddsMeta) {
+      oddsMeta.textContent = `${odds.bookmaker || "Bookmaker"}${
+        odds.updated_at
+          ? t("match.odds_updated") + (window.PulsePitch?.formatAppTime?.(odds.updated_at) || "")
+          : ""
+      }`;
+    }
+    const cards = [];
+    if (mk["1x2"]) {
+      const x = mk["1x2"];
+      cards.push(`
+        <div class="odds-card">
+          <div class="odds-card-head">1X2</div>
+          <div class="odds-card-row three">
+            <div><span>1</span><strong>${fmtOdd(x.home)}</strong></div>
+            <div><span>X</span><strong>${fmtOdd(x.draw)}</strong></div>
+            <div><span>2</span><strong>${fmtOdd(x.away)}</strong></div>
+          </div>
+        </div>`);
+    }
+    if (mk.ou) {
+      const ou = mk.ou;
+      cards.push(`
+        <div class="odds-card">
+          <div class="odds-card-head">O/U ${ou.line}</div>
+          <div class="odds-card-row two">
+            <div><span>Over</span><strong>${fmtOdd(ou.over)}</strong></div>
+            <div><span>Under</span><strong>${fmtOdd(ou.under)}</strong></div>
+          </div>
+        </div>`);
+    }
+    if (mk.btts) {
+      const b = mk.btts;
+      cards.push(`
+        <div class="odds-card">
+          <div class="odds-card-head">BTTS</div>
+          <div class="odds-card-row two">
+            <div><span>Yes</span><strong>${fmtOdd(b.yes)}</strong></div>
+            <div><span>No</span><strong>${fmtOdd(b.no)}</strong></div>
+          </div>
+        </div>`);
+    }
+    if (mk.ah) {
+      const ah = mk.ah;
+      cards.push(`
+        <div class="odds-card">
+          <div class="odds-card-head">${ahLabel(ah.line)}</div>
+          <div class="odds-card-row two">
+            <div><span>Home</span><strong>${fmtOdd(ah.home)}</strong></div>
+            <div><span>Away</span><strong>${fmtOdd(ah.away)}</strong></div>
+          </div>
+        </div>`);
+    }
+    oddsGrid.innerHTML = cards.join("") || `<div class="empty-state compact-empty">${t("match.no_odds")}</div>`;
+  }
+
+  function renderStats(m) {
+    const s = m.latest || {};
+    const rows = [
+      ["Dangerous Att", s.dang_attacks_home || 0, s.dang_attacks_away || 0],
+      ["Attacks", s.attacks_home || 0, s.attacks_away || 0],
+      ["On Target", s.shot_on_home || 0, s.shot_on_away || 0],
+      ["Off Target", s.shot_off_home || 0, s.shot_off_away || 0],
+      ["Corners", s.corners_home || 0, s.corners_away || 0],
+      ["Possession %", s.possession_home || 50, s.possession_away || 50],
+    ];
+    if (!statCard) return;
+    statCard.innerHTML = `
+      <h3>${t("match.stats")}</h3>
+      <div class="stat-rows">
+        ${rows
+          .map(([label, h, a]) => {
+            const total = Math.max(1, h + a);
+            const hp = Math.round((h / total) * 100);
+            return `
+            <div class="stat-row">
+              <b>${h}</b>
+              <div>
+                <span>${label}</span>
+                <div class="bar-track"><i style="width:${hp}%"></i><i style="width:${100 - hp}%"></i></div>
+              </div>
+              <b>${a}</b>
+            </div>`;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderAnalysis(m) {
+    if (!analysisCard) return;
+    const a = m.analysis || {};
+    const title = (a.title_key ? t(a.title_key) : "") || esc(a.title) || "-";
+    analysisCard.className = `analysis-card ${a.level || "neutral"}`;
+    analysisCard.innerHTML = `
+      <h3>${t("match.analysis")}</h3>
+      <div class="title">${title}</div>
+      <ul>${(a.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+    `;
+  }
+
+  function renderEvents(m) {
+    if (!eventCard) return;
+    const events = m.events || [];
+    eventCard.innerHTML = `
+      <h3>${t("match.events")}</h3>
+      ${
+        events.length
+          ? `<ul class="event-list">${events
+              .map(
+                (e) => `
+              <li>
+                <span><span class="min">${esc(e.minute)}'</span> ${esc(e.event_type)} · ${esc(e.team_side)}</span>
+                <span>${esc(e.player_name || e.detail || "")}</span>
+              </li>`
+              )
+              .join("")}</ul>`
+          : `<div class="empty-state" style="padding:1rem 0">${t("match.no_events")}</div>`
+      }
+    `;
+  }
+
+  function renderAll(data) {
+    renderHero(data);
+    renderToolbar(data);
+    renderPeriods(data);
+    renderOdds(data);
+    renderStats(data);
+    renderAnalysis(data);
+    renderEvents(data);
+    renderSignals(data);
+    const zones = data.intel?.zones || [];
+    ensureCharts(data.chart, data.events, data.triggers || [], zones);
+    try {
+      window.Que789MatchIntel?.render?.(data);
+    } catch (e) {
+      console.warn("match intel render failed", e);
+    }
+  }
+
+  async function toggleWatch() {
+    if (!lastData) return;
+    const watched = !!lastData.watched;
+    const res = await fetch("/api/watchlist", {
+      method: watched ? "DELETE" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        match_id: lastData.id,
+        api_fixture_id: lastData.api_fixture_id,
+      }),
+    });
+    if (!res.ok) return;
+    lastData.watched = !watched;
+    renderToolbar(lastData);
+  }
+
+  async function shareMatch() {
+    if (!lastData) return;
+    const share = lastData.share || {};
+    const url = `${window.location.origin}${share.path || `/match/${lastData.id}`}`;
+    const text = `${share.text || share.title || "Que789"}\n${url}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: share.title || "Que789", text, url });
+        return;
+      }
+    } catch (e) {
+      /* fall through */
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      window.PulsePitch?.notify?.(t("match.copied_link"), t("common.share"));
+    } catch (e) {
+      window.prompt(t("match.copy_link"), text);
+    }
+  }
+
+  btnWatchMatch?.addEventListener("click", toggleWatch);
+  btnShareMatch?.addEventListener("click", shareMatch);
+  signalList?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-signal-minute]");
+    if (!btn) return;
+    focusMinute(Number(btn.dataset.signalMinute));
+  });
+
+  async function load() {
+    if (loading) return;
+    // Finished match: data never changes — skip polling entirely
+    if (finished && lastData) return;
+    loading = true;
+    document.body.classList.add("refreshing");
+    try {
+      const res = await fetch(`/api/matches/${matchId}?sync=0`);
+      if (!res.ok) throw new Error("not found");
+      const data = await res.json();
+      lastData = data;
+      finished = !!data.is_history;
+      window.PulsePitch?.updateSyncMeta(data.sync, data.mode);
+      renderAll(data);
+    } catch (err) {
+      if (!attackChart && hero) {
+        hero.innerHTML = `<div class="empty-state">${t("match.fail")}</div>`;
+      }
+      console.error(err);
+    } finally {
+      loading = false;
+      document.body.classList.remove("refreshing");
+    }
+  }
+
+  window.addEventListener("matches:refresh", load);
+  window.addEventListener("theme:change", () => {
+    // redraw with new CSS vars from cached data — no refetch needed
+    if (lastData) renderAll(lastData);
+  });
+  load();
+})();

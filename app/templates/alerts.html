@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ t('lab.title') }}{% endblock %}
+
+{% block content %}
+<section class="alerts-hero">
+  <div class="alerts-hero-copy">
+    <p class="eyebrow">{{ t('lab.eyebrow') }}</p>
+    <h1>{{ t('lab.h1') }}</h1>
+    <p>{{ t('lab.intro') }}</p>
+    <div class="alerts-hero-actions">
+      <button class="btn btn-accent" type="button" id="btnForwardTest">{{ t('lab.run') }}</button>
+      <button class="btn btn-theme" type="button" id="btnOpenAlertsLab">{{ t('lab.open_alerts') }}</button>
+      <a class="btn btn-theme" href="{{ url_for('views.conditions_page') }}">{{ t('lab.edit_conditions') }}</a>
+      <a class="btn btn-theme" href="{{ url_for('views.guide_page') }}">{{ t('guide.h1') }}</a>
+    </div>
+  </div>
+  <div class="alerts-kpi-grid">
+    <article class="kpi-card">
+      <span>{{ t('lab.best_wr') }}</span>
+      <strong id="kpiWinRate">—</strong>
+      <small id="kpiWinHint">{{ t('lab.not_run') }}</small>
+    </article>
+    <article class="kpi-card">
+      <span>{{ t('lab.signals') }}</span>
+      <strong id="kpiSignals">—</strong>
+      <small id="kpiSignalsHint">{{ t('lab.from_ft') }}</small>
+    </article>
+    <article class="kpi-card">
+      <span>{{ t('lab.samples') }}</span>
+      <strong id="kpiSamples">—</strong>
+      <small id="kpiSamplesHint">{{ t('lab.samples_hint') }}</small>
+    </article>
+    <article class="kpi-card accent" id="kpiUnreadCard" role="button" tabindex="0" title="{{ t('lab.open_alerts') }}">
+      <span>{{ t('lab.unread') }}</span>
+      <strong id="kpiUnread">0</strong>
+      <small>{{ t('lab.unread_hint') }}</small>
+    </article>
+  </div>
+</section>
+
+<section class="toolbar alerts-toolbar">
+  <div class="filter-group">
+    <label class="inline-filter">
+      {{ t('lab.condition_label') }}
+      <select id="ftCondition" class="form-control">
+        <option value="">{{ t('lab.every_condition') }}</option>
+      </select>
+    </label>
+  </div>
+  <div class="filter-group">
+    <span class="status-chip" id="ftStatus">{{ t('lab.toolbar_hint') }}</span>
+  </div>
+</section>
+
+<section class="alerts-lab-main">
+  <article class="panel-block">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('lab.results') }}</h2>
+        <p class="muted">{{ t('lab.results_sub') }}</p>
+      </div>
+      <span class="status-chip soft" id="ftGenerated">—</span>
+    </div>
+    <div id="ftResults" class="ft-results">
+      <div class="empty-state">{{ t('lab.results_empty') }}</div>
+    </div>
+  </article>
+
+  <article class="panel-block">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('lab.ledger') }}</h2>
+        <p class="muted">{{ t('lab.ledger_sub') }}</p>
+      </div>
+    </div>
+    <div id="ftLedger" class="ft-ledger">
+      <div class="empty-state">{{ t('lab.no_signals') }}</div>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js', v='3') }}"></script>
+{% endblock %}

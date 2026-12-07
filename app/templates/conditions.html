@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}{{ t('cond.title') }}{% endblock %}
+
+{% block content %}
+<section class="conditions-page">
+  <header class="conditions-hero">
+    <div class="conditions-hero-copy">
+      <p class="eyebrow">{{ t('cond.eyebrow') }}</p>
+      <h1>{{ t('cond.h1') }}</h1>
+      <p>{{ t('cond.intro') }}</p>
+    </div>
+    <div class="conditions-hero-kpis">
+      <article class="kpi-card">
+        <span>{{ t('cond.active') }}</span>
+        <strong id="condCount">-</strong>
+        <small>{{ t('cond.conditions') }}</small>
+      </article>
+      <article class="kpi-card accent">
+        <span>{{ t('common.unread') }}</span>
+        <strong id="alertUnread">-</strong>
+        <small>{{ t('cond.alerts') }}</small>
+      </article>
+    </div>
+  </header>
+
+  <div class="conditions-layout">
+    <aside class="conditions-form-panel">
+      <div class="panel-head cond-form-head">
+        <div>
+          <p class="form-eyebrow">{{ t('cond.editor') }}</p>
+          <h2 id="formTitle">{{ t('cond.create_new') }}</h2>
+          <p class="muted">{{ t('cond.editor_sub') }}</p>
+        </div>
+      </div>
+
+      <form id="conditionForm" class="condition-form">
+        <input type="hidden" id="condId">
+
+        <section class="form-block">
+          <header class="form-block-head">
+            <strong>{{ t('cond.basic') }}</strong>
+            <span>{{ t('cond.basic_sub') }}</span>
+          </header>
+          <div class="form-fields fields-2">
+            <label class="field">
+              <span class="field-label">{{ t('cond.code') }}</span>
+              <input class="form-control" id="ruleCode" maxlength="6" placeholder="{{ t('cond.code_ph') }}" style="text-transform:uppercase">
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.name') }}</span>
+              <input class="form-control" id="condName" required placeholder="{{ t('cond.name_ph') }}">
+            </label>
+            <label class="field" style="grid-column:1/-1">
+              <span class="field-label">{{ t('cond.desc') }}</span>
+              <input class="form-control" id="condDesc" placeholder="{{ t('cond.desc_ph') }}">
+            </label>
+          </div>
+        </section>
+
+        <section class="form-block ticker-block">
+          <header class="form-block-head">
+            <strong>{{ t('cond.ticker') }}</strong>
+            <span>{{ t('cond.ticker_sub') }}</span>
+          </header>
+          <p class="choice-label">{{ t('cond.ticker_mode') }}</p>
+          <div class="choice-grid" role="radiogroup" aria-label="{{ t('cond.ticker_mode') }}">
+            <label class="choice-card">
+              <input type="radio" name="ruleSignalMode" id="signalOnce" value="once">
+              <span class="choice-card-body">
+                <strong>{{ t('cond.ticker_once') }}</strong>
+                <small>{{ t('cond.ticker_once_sub') }}</small>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="ruleSignalMode" id="signalMulti" value="multi" checked>
+              <span class="choice-card-body">
+                <strong>{{ t('cond.ticker_multi') }}</strong>
+                <small>{{ t('cond.ticker_multi_sub') }}</small>
+              </span>
+            </label>
+          </div>
+          <p class="choice-label">{{ t('cond.period') }}</p>
+          <div class="choice-grid choice-grid-3" role="radiogroup" aria-label="{{ t('cond.period') }}">
+            <label class="choice-card">
+              <input type="radio" name="rulePeriod" id="periodFull" value="full" checked>
+              <span class="choice-card-body">
+                <strong>{{ t('cond.period_full') }}</strong>
+                <small>{{ t('cond.period_full_sub') }}</small>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="rulePeriod" id="period1h" value="1h">
+              <span class="choice-card-body">
+                <strong>{{ t('cond.period_1h') }}</strong>
+                <small>≤ 45'</small>
+              </span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="rulePeriod" id="period2h" value="2h">
+              <span class="choice-card-body">
+                <strong>{{ t('cond.period_2h') }}</strong>
+                <small>≥ 46'</small>
+              </span>
+            </label>
+          </div>
+          <p class="field-hint muted" id="periodHint">{{ t('cond.period_hint') }}</p>
+        </section>
+
+        <section class="form-block">
+          <header class="form-block-head">
+            <strong>{{ t('cond.context') }}</strong>
+            <span>{{ t('cond.context_sub') }}</span>
+          </header>
+          <div class="form-fields fields-2">
+            <label class="field">
+              <span class="field-label">{{ t('cond.side') }}</span>
+              <select class="form-control" id="ruleSide">
+                <option value="either">{{ t('common.either') }}</option>
+                <option value="home">{{ t('common.home') }}</option>
+                <option value="away">{{ t('common.away') }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.score') }}</span>
+              <select class="form-control" id="ruleScore">
+                <option value="any">{{ t('cond.score_any') }}</option>
+                <option value="drawing">{{ t('cond.score_drawing') }}</option>
+                <option value="home_leading">{{ t('cond.score_home_lead') }}</option>
+                <option value="away_leading">{{ t('cond.score_away_lead') }}</option>
+                <option value="trailing_side">{{ t('cond.score_trailing') }}</option>
+                <option value="leading_side">{{ t('cond.score_leading') }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.min_minute') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleMinMinute" value="15" min="0" max="120">
+                <em>'</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.max_minute') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleMaxMinute" value="85" min="1" max="130">
+                <em>'</em>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-block accent-block">
+          <header class="form-block-head">
+            <strong>{{ t('cond.pressure') }}</strong>
+            <span>{{ t('cond.pressure_sub') }}</span>
+          </header>
+          <div class="form-fields fields-2">
+            <label class="field">
+              <span class="field-label">{{ t('cond.window') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleWindow" value="8" min="3" max="30">
+                <em>min</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.da_lead') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleDang" value="5" min="0" max="50">
+                <em>≥</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.shots_gain') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleShotGain" value="1" min="0" max="30">
+                <em>≥</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.on_lead') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleOnLead" value="0" min="0" max="30">
+                <em>≥</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.corners_lead') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="ruleCorLead" value="0" min="0" max="30">
+                <em>≥</em>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.cooldown') }}</span>
+              <div class="field-unit">
+                <input class="form-control" type="number" id="condCooldown" value="10" min="1" max="120">
+                <em>min</em>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-block">
+          <header class="form-block-head">
+            <strong>{{ t('cond.options') }}</strong>
+            <span>{{ t('cond.options_sub') }}</span>
+          </header>
+          <div class="switch-list">
+            <label class="switch-row">
+              <span>
+                <strong>{{ t('cond.block_osc') }}</strong>
+                <small>{{ t('cond.block_osc_sub') }}</small>
+              </span>
+              <input type="checkbox" id="ruleBlockOsc" checked>
+            </label>
+            <label class="switch-row">
+              <span>
+                <strong>{{ t('cond.enabled') }}</strong>
+                <small>{{ t('cond.enabled_sub') }}</small>
+              </span>
+              <input type="checkbox" id="condEnabled" checked>
+            </label>
+            <label class="switch-row">
+              <span>
+                <strong>{{ t('cond.notify_tg') }}</strong>
+                <small>{{ t('cond.notify_tg_sub') }}</small>
+              </span>
+              <input type="checkbox" id="condNotifyLine">
+            </label>
+          </div>
+        </section>
+
+        <div class="form-actions sticky-actions">
+          <button class="btn btn-accent" type="submit">{{ t('common.save') }}</button>
+          <button class="btn btn-theme" type="button" id="btnResetForm">{{ t('cond.reset') }}</button>
+          <button class="btn btn-theme" type="button" id="btnEvaluate">{{ t('common.evaluate') }}</button>
+        </div>
+      </form>
+
+      <div class="line-panel telegram-panel">
+        <header class="form-block-head">
+          <strong>{{ t('cond.tg.title') }}</strong>
+          <span>{{ t('cond.tg.sub') }}</span>
+        </header>
+
+        <details class="tg-setup" open>
+          <summary>{{ t('cond.tg.setup') }}</summary>
+          <ol class="tg-setup-steps">
+            <li>{{ t('cond.tg.step1') }}</li>
+            <li>{{ t('cond.tg.step2') }}</li>
+            <li>{{ t('cond.tg.step3') }}</li>
+            <li>{{ t('cond.tg.step4') }}</li>
+            <li>{{ t('cond.tg.step5') }}</li>
+          </ol>
+          <p class="tg-setup-note">
+            {{ t('cond.tg.env') }}
+          </p>
+        </details>
+
+        <div class="form-fields">
+          <label class="field">
+            <span class="field-label">{{ t('cond.tg.token') }}</span>
+            <input class="form-control" id="tgBotToken" placeholder="123456:AA..." autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">{{ t('cond.tg.chat_id') }}</span>
+            <input class="form-control" id="tgChatId" placeholder="{{ t('cond.tg.chat_ph') }}" autocomplete="off">
+          </label>
+          <div class="form-fields fields-3 quiet-grid">
+            <label class="field">
+              <span class="field-label">{{ t('cond.quiet_start') }}</span>
+              <input class="form-control" id="quietStart" type="time">
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.quiet_end') }}</span>
+              <input class="form-control" id="quietEnd" type="time">
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('cond.global_cd') }}</span>
+              <div class="field-unit">
+                <input class="form-control" id="globalCooldown" type="number" min="0" max="120" value="5">
+                <em>min</em>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="line-panel-actions">
+          <label class="switch-row compact">
+            <span><strong>{{ t('cond.tg.enable') }}</strong></span>
+            <input type="checkbox" id="tgEnabled">
+          </label>
+          <span class="muted" id="quietNowLabel"></span>
+          <span class="status-chip soft" id="tgReadyLabel">—</span>
+          <button class="btn btn-sm btn-theme" type="button" id="btnTestTelegram">{{ t('cond.tg.test') }}</button>
+          <button class="btn btn-sm btn-accent" type="button" id="btnSaveTelegram">{{ t('cond.tg.save') }}</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="conditions-list-panel" id="conditionsCard">
+      <div class="panel-head">
+        <div>
+          <h2>{{ t('cond.list_title') }}</h2>
+          <p class="muted">{{ t('cond.list_sub') }}</p>
+        </div>
+        <div class="panel-head-actions">
+          <a class="btn btn-sm btn-theme" href="{{ url_for('views.guide_page') }}">{{ t('common.guide') }}</a>
+          <a class="btn btn-sm btn-accent" href="{{ url_for('views.alerts_page') }}">{{ t('alerts.lab_link') }}</a>
+        </div>
+      </div>
+      <div class="preset-row" id="presetRow"></div>
+      <div id="conditionList" class="condition-list">
+        <div class="loading-state">{{ t('common.loading') }}</div>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/conditions.js') }}"></script>
+{% endblock %}

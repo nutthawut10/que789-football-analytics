@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ t('index.title') }}{% endblock %}
+
+{% block content %}
+<section class="sb-hero">
+  <div class="sb-hero-brand">
+    <p class="sb-eyebrow">{{ t('index.eyebrow') }}</p>
+    <h1>Que789</h1>
+    <p class="sb-tagline">{{ t('index.tagline') }}</p>
+  </div>
+  <div class="sb-hero-kpis" aria-label="{{ t('index.kpi_label') }}">
+    <div><strong id="liveCount">-</strong><span>{{ t('index.kpi.live') }}</span></div>
+    <div><strong id="signalCount">-</strong><span>{{ t('index.kpi.pressure') }}</span></div>
+    <div class="kpi-zone"><strong id="zoneCount">-</strong><span>{{ t('index.kpi.condition') }}</span></div>
+    <div><strong id="incomingCount">-</strong><span>{{ t('index.kpi.incoming') }}</span></div>
+    <div><strong id="watchCount">-</strong><span>{{ t('index.kpi.watch') }}</span></div>
+  </div>
+</section>
+
+<section class="sb-toolbar">
+  <div class="search-box">
+    <input id="searchInput" class="form-control" type="search" placeholder="{{ t('index.search_ph') }}" autocomplete="off">
+  </div>
+  <div class="filter-group" id="filterGroup">
+    <button class="chip active" data-filter="all" type="button">{{ t('common.all') }}</button>
+    <button class="chip" data-filter="watch" type="button">{{ t('index.filter.watch') }}</button>
+    <button class="chip" data-filter="home" type="button">{{ t('index.filter.home') }}</button>
+    <button class="chip" data-filter="away" type="button">{{ t('index.filter.away') }}</button>
+    <button class="chip" data-filter="hot" type="button">{{ t('index.filter.hot') }}</button>
+  </div>
+  <select class="form-control league-select" id="leagueFilter" title="{{ t('index.filter.league_title') }}">
+    <option value="">{{ t('index.filter.league') }}</option>
+  </select>
+  <a class="btn btn-sm btn-accent" href="{{ url_for('views.alerts_page') }}">{{ t('common.lab') }}</a>
+</section>
+
+<section class="condition-zone" id="conditionZone" hidden>
+  <div class="condition-zone-head">
+    <div>
+      <p class="zone-eyebrow">{{ t('index.zone.eyebrow') }}</p>
+      <h2>{{ t('index.zone.title') }}</h2>
+      <p class="muted" id="zoneSub">{{ t('index.zone.sub') }}</p>
+    </div>
+    <div class="zone-badges">
+      <span class="zone-pill hit" id="zoneHitPill">HIT 0</span>
+      <span class="zone-pill near" id="zoneNearPill">NEAR 0</span>
+    </div>
+  </div>
+  <div class="condition-zone-track" id="conditionZoneTrack"></div>
+</section>
+
+<div class="sb-layout">
+  <aside class="sb-rail" aria-label="{{ t('index.feed.title') }}">
+    <div class="sb-rail-head">
+      <h2>{{ t('index.feed.title') }}</h2>
+      <span class="sb-rail-count" id="feedCount">0</span>
+    </div>
+    <div class="sb-feed" id="liveFeed">
+      <div class="empty-state compact-empty">{{ t('index.feed.empty') }}</div>
+    </div>
+  </aside>
+
+  <section class="sb-main">
+    <div class="sb-board-head">
+      <div>
+        <p class="sb-eyebrow">{{ t('index.board.eyebrow') }}</p>
+        <h2>{{ t('index.board.title') }}</h2>
+      </div>
+      <span class="sb-match-count" id="liveMeta">—</span>
+    </div>
+
+    <div class="sb-table" role="table" aria-label="{{ t('index.board_aria') }}">
+      <div class="sb-cols" role="row">
+        <span class="c-star" title="{{ t('index.col.watch') }}">★</span>
+        <span class="c-lge">{{ t('index.col.lge') }}</span>
+        <span class="c-time">{{ t('index.col.time') }}</span>
+        <span class="c-match">{{ t('index.col.match') }}</span>
+        <span class="c-attack">{{ t('index.col.attack') }}</span>
+        <span class="c-stats">{{ t('index.col.stats') }}</span>
+        <span class="c-ah">{{ t('index.col.ah') }}</span>
+        <span class="c-ou">{{ t('index.col.ou') }}</span>
+        <span class="c-sig">{{ t('index.col.signal') }}</span>
+      </div>
+      <div id="matchGrid" class="sb-body" role="rowgroup">
+        <div class="loading-state">{{ t('index.loading_live') }}</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="board-section incoming-section sb-incoming">
+  <div class="board-head">
+    <div>
+      <p class="sb-eyebrow">{{ t('index.incoming.eyebrow') }}</p>
+      <h2>{{ t('index.incoming.title') }}</h2>
+    </div>
+    <span class="incoming-meta muted" id="incomingMeta">{{ t('index.incoming.meta') }}</span>
+  </div>
+  <div id="incomingList" class="incoming-list">
+    <div class="loading-state">{{ t('index.loading_incoming') }}</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js', v='2') }}"></script>
+{% endblock %}

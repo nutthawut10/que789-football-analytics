@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t('history.title') }}{% endblock %}
+
+{% block content %}
+<section class="history-hero">
+  <div class="history-hero-copy">
+    <p class="eyebrow">{{ t('history.eyebrow') }}</p>
+    <h1>{{ t('history.h1') }}</h1>
+    <p>{{ t('history.intro') }}</p>
+  </div>
+  <div class="history-kpi-grid">
+    <article class="kpi-card">
+      <span>{{ t('history.finished') }}</span>
+      <strong id="historyCount">-</strong>
+      <small>{{ t('history.total_sys') }}</small>
+    </article>
+    <article class="kpi-card">
+      <span>{{ t('history.with_charts') }}</span>
+      <strong id="historySnaps">-</strong>
+      <small>{{ t('history.snaps_hint') }}</small>
+    </article>
+    <article class="kpi-card accent">
+      <span>{{ t('history.showing') }}</span>
+      <strong id="historyShowing">-</strong>
+      <small id="historyRange">{{ t('history.this_page') }}</small>
+    </article>
+  </div>
+</section>
+
+<section class="history-toolbar">
+  <div class="search-box">
+    <input id="historySearch" class="form-control" type="search" placeholder="{{ t('history.search_ph') }}">
+  </div>
+  <div class="filter-group" id="chartFilters">
+    <button class="chip active" type="button" data-chart="all">{{ t('common.all') }}</button>
+    <button class="chip" type="button" data-chart="yes">{{ t('history.has_chart') }}</button>
+    <button class="chip" type="button" data-chart="no">{{ t('history.no_chart') }}</button>
+  </div>
+  <div class="history-controls">
+    <label class="inline-filter">
+      {{ t('history.per_page') }}
+      <select id="pageSize" class="form-control">
+        <option value="12">12</option>
+        <option value="24" selected>24</option>
+        <option value="48">48</option>
+        <option value="72">72</option>
+      </select>
+    </label>
+    <div class="view-toggle" role="group" aria-label="{{ t('history.list') }}">
+      <button class="chip active" type="button" data-view="list" id="viewList">{{ t('history.list') }}</button>
+      <button class="chip" type="button" data-view="grid" id="viewGrid">{{ t('history.cards') }}</button>
+    </div>
+    <button class="btn btn-sm btn-accent" id="btnBackfill" type="button">{{ t('history.backfill') }}</button>
+  </div>
+</section>
+
+<section class="history-meta-bar">
+  <span id="historyMeta">{{ t('common.loading') }}</span>
+  <nav class="pager" id="pagerTop" aria-label="Pagination top"></nav>
+</section>
+
+<section id="historyGrid" class="history-list" data-view="list">
+  <div class="loading-state">{{ t('history.loading') }}</div>
+</section>
+
+<section class="history-meta-bar bottom">
+  <span id="historyMetaBottom"></span>
+  <nav class="pager" id="pagerBottom" aria-label="Pagination bottom"></nav>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

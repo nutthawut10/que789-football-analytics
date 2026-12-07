@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ t('match.title') }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('views.index') }}">{{ t('match.back') }}</a>
+
+<section class="match-hero" id="matchHero">
+  <div class="loading-state">{{ t('match.loading') }}</div>
+</section>
+
+<section class="match-toolbar" id="matchToolbar" hidden>
+  <span class="quality-badge" id="qualityBadge">—</span>
+  <button class="btn btn-sm btn-theme" type="button" id="btnWatchMatch">☆ {{ t('common.watch') }}</button>
+  <button class="btn btn-sm btn-theme" type="button" id="btnShareMatch">{{ t('common.share') }}</button>
+  <button class="btn btn-sm btn-theme" type="button" id="btnExportBrief">{{ t('common.export') }}</button>
+  <a class="btn btn-sm btn-theme" id="btnCompareMatch" href="{{ url_for('views.compare_page') }}">{{ t('common.compare') }}</a>
+</section>
+
+<!-- Radar: pressure + checklist + proximity -->
+<section class="intel-radar" id="intelRadar" hidden>
+  <article class="intel-card pressure-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.momentum') }}</p>
+        <h2>{{ t('match.pressure') }}</h2>
+      </div>
+      <div class="window-tabs" id="pressureTabs" role="tablist">
+        <button type="button" class="chip active" data-window="5">5'</button>
+        <button type="button" class="chip" data-window="8">8'</button>
+        <button type="button" class="chip" data-window="10">10'</button>
+      </div>
+    </header>
+    <div id="pressureBody" class="pressure-body"></div>
+  </article>
+
+  <article class="intel-card checklist-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.checklist_eyebrow') }}</p>
+        <h2>{{ t('match.checklist') }}</h2>
+      </div>
+      <span class="status-chip soft" id="checklistScore">—</span>
+    </header>
+    <div id="checklistBody" class="checklist-body"></div>
+  </article>
+
+  <article class="intel-card proximity-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.proximity_eyebrow') }}</p>
+        <h2>{{ t('match.proximity') }}</h2>
+      </div>
+      <span class="status-chip soft" id="proximityCount">—</span>
+    </header>
+    <div id="proximityBody" class="proximity-body"></div>
+  </article>
+</section>
+
+<section class="periods-grid" id="periodsGrid" hidden>
+  <article class="period-card" id="period1H"></article>
+  <article class="period-card" id="period2H"></article>
+</section>
+
+<section class="odds-panel" id="oddsPanel" hidden>
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('match.odds') }}</h2>
+      <p id="oddsMeta">{{ t('match.odds_meta') }}</p>
+    </div>
+    <span class="odds-badge" id="oddsBadge">—</span>
+  </div>
+  <div class="odds-grid" id="oddsGrid"></div>
+  <div id="oddsMove" class="odds-move" hidden></div>
+</section>
+
+<section class="chart-panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('match.da') }}</h2>
+      <p>{{ t('match.da_sub') }}</p>
+    </div>
+    <div class="legend">
+      <span class="lg home">{{ t('common.home') }}</span>
+      <span class="lg away">{{ t('common.away') }}</span>
+      <span class="lg diff">Diff</span>
+      <span class="lg goal">Goal</span>
+      <span class="lg zone-good">{{ t('match.zone_good') }}</span>
+      <span class="lg zone-bad">{{ t('match.zone_bad') }}</span>
+    </div>
+  </div>
+  <div class="chart-box">
+    <canvas id="attackChart"></canvas>
+  </div>
+</section>
+
+<section class="chart-panel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('match.shots') }}</h2>
+      <p>{{ t('match.shots_sub') }}</p>
+    </div>
+    <div class="legend">
+      <span class="lg on">{{ t('match.on_target') }}</span>
+      <span class="lg off">{{ t('match.off_target') }}</span>
+    </div>
+  </div>
+  <div class="chart-box chart-box-sm">
+    <canvas id="shotChart"></canvas>
+  </div>
+</section>
+
+<section class="intel-strip-grid" id="intelStrips" hidden>
+  <article class="intel-card quality-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.efficiency') }}</p>
+        <h2>{{ t('match.shot_quality') }}</h2>
+      </div>
+    </header>
+    <div id="shotQualityBody"></div>
+  </article>
+  <article class="intel-card poss-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.shape') }}</p>
+        <h2>{{ t('match.poss_da') }}</h2>
+      </div>
+    </header>
+    <div id="possessionBody"></div>
+  </article>
+</section>
+
+<section class="chart-panel" id="cornerPanel" hidden>
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('match.corners') }}</h2>
+      <p>{{ t('match.corners_sub') }}</p>
+    </div>
+    <span class="status-chip soft" id="cornerMeta">—</span>
+  </div>
+  <div class="chart-box chart-box-sm">
+    <canvas id="cornerChart"></canvas>
+  </div>
+</section>
+
+<section class="intel-secondary" id="intelSecondary" hidden>
+  <article class="intel-card goal-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.after_goal') }}</p>
+        <h2>{{ t('match.goal_context') }}</h2>
+      </div>
+    </header>
+    <div id="goalContextBody" class="goal-context-body"></div>
+  </article>
+  <article class="intel-card similar-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('common.compare') }}</p>
+        <h2>{{ t('match.similar') }}</h2>
+      </div>
+    </header>
+    <div id="similarBody" class="similar-body"></div>
+  </article>
+  <article class="intel-card notes-card">
+    <header>
+      <div>
+        <p class="eyebrow">{{ t('match.local') }}</p>
+        <h2>{{ t('match.pin_minute') }}</h2>
+      </div>
+    </header>
+    <form id="noteForm" class="note-form">
+      <input class="form-control" id="noteMinute" type="number" min="0" max="130" placeholder="{{ t('common.minute') }}" required>
+      <input class="form-control" id="noteText" type="text" placeholder="{{ t('match.note_ph') }}" maxlength="80">
+      <button class="btn btn-sm btn-accent" type="submit">{{ t('common.pin') }}</button>
+    </form>
+    <div id="notesBody" class="notes-body"></div>
+  </article>
+</section>
+
+<section class="signal-panel" id="signalPanel">
+  <div class="panel-head">
+    <div>
+      <h2>{{ t('match.signals') }}</h2>
+      <p>{{ t('match.signals_sub') }}</p>
+    </div>
+  </div>
+  <div id="signalList" class="signal-timeline">
+    <div class="empty-state compact-empty">{{ t('match.no_signals') }}</div>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="stat-card" id="statCard">
+    <h3>{{ t('match.stats') }}</h3>
+    <div class="loading-state">...</div>
+  </article>
+  <article class="analysis-card" id="analysisCard">
+    <h3>{{ t('match.analysis') }}</h3>
+    <div class="loading-state">...</div>
+  </article>
+  <article class="event-card" id="eventCard">
+    <h3>{{ t('match.events') }}</h3>
+    <div class="loading-state">...</div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.MATCH_ID = {{ match_id }};
+</script>
+<script src="{{ url_for('static', filename='js/match-intel.js') }}"></script>
+<script src="{{ url_for('static', filename='js/match-charts.js') }}"></script>
+{% endblock %}
