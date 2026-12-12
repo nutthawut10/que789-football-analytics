@@ -438,11 +438,51 @@ def refresh_prematch_odds(force: bool = False, days: int = 2) -> dict:
     }
 
 
+_TC_ODDS_CACHE: dict[str, Any] = {"at": 0.0, "by_fixture": {}}
+
+
+def _load_totalcorner_odds() -> dict[int, dict]:
+    now = time.time()
+    if _TC_ODDS_CACHE["by_fixture"] and (now - _TC_ODDS_CACHE["at"]) < 10:
+        return _TC_ODDS_CACHE["by_fixture"]
+    try:
+        from app.db import get_scrape_cache
+
+        raw_map, _ = get_scrape_cache("totalcorner_odds")
+    except Exception:
+        raw_map = None
+    out: dict[int, dict] = {}
+    for k, v in (raw_map or {}).items():
+        try:
+            fid = int(k)
+        except (TypeError, ValueError):
+            continue
+        if not isinstance(v, dict):
+            continue
+        markets = {}
+        if v.get("ah"):
+            markets["ah"] = v["ah"]
+        if v.get("ou"):
+            markets["ou"] = v["ou"]
+        if v.get("corner_line"):
+            markets["corner_line"] = v["corner_line"]
+        out[fid] = {
+            "bookmaker": "TotalCorner",
+            "mode": "live",
+            "markets": markets,
+        }
+    _TC_ODDS_CACHE["at"] = now
+    _TC_ODDS_CACHE["by_fixture"] = out
+    return out
+
+
 def get_odds_for_fixture(fixture_id: int, force: bool = False) -> dict | None:
     """Prefer live odds, fall back to pre-match cache / on-demand fetch."""
     if not fixture_id:
         return None
     fid = int(fixture_id)
+    if Config.data_source() in {"totalcorner", "db-only"}:
+        return _load_totalcorner_odds().get(fid)
     refresh_live_odds(force=force)
     live = (_LIVE_CACHE.get("by_fixture") or {}).get(fid)
     if live and live.get("markets"):
@@ -497,6 +537,18 @@ def attach_odds(
 ) -> list[dict]:
     """Enrich match dicts with compact `odds` when available."""
     if not items:
+        return items
+    if Config.data_source() in {"totalcorner", "db-only"}:
+        tc_map = _load_totalcorner_odds()
+        for item in items:
+            fid = item.get(fixture_key) or item.get("api_fixture_id")
+            if not fid:
+                item["odds"] = None
+                continue
+            existing = item.get("odds")
+            if existing and isinstance(existing, dict) and "markets" in existing:
+                continue
+            item["odds"] = tc_map.get(int(fid))
         return items
     refresh_live_odds(force=False)
     if fetch_prematch:

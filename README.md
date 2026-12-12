@@ -1,172 +1,144 @@
-<div align="center">
+# Que789 — Live Football Analytics
 
-<img src="docs/images/hero-banner.png" alt="Que789 Football Analytics Hero Banner" width="100%" style="max-width: 960px; border-radius: 16px;" />
+เว็บวิเคราะห์บอลสดสไตล์ [Soccer789](https://docs.soccer789.com/basicchart.md)  
+Stack: **Python Flask · MySQL · Bootstrap 5 · Chart.js**
 
-# Que789 Football Analytics
+## ฟีเจอร์
 
-**Real-Time Football Momentum Analytics, Condition Alerts & Forward-Testing Platform**  
-**แพลตฟอร์มวิเคราะห์บอลสดแบบเรียลไทม์ กราฟแรงบุก ระบบแจ้งเตือนเงื่อนไข และทดสอบย้อนหลัง (Forward Test)**
+- รายการแมตช์สด + สถิติ Attacks / Dangerous Attacks / Shots / Corners / Possession
+- Watchlist · กรองลีก · ปัดการ์ดมือถือ · Search ทั้งระบบ · Compare 2 แมตช์
+- สรุป 1H/2H · Signal Timeline · badge คุณภาพกราฟ · Share ลิงก์ · marker ประตู
+- คู่ Incoming + ราคา pre-match / in-play (1X2 · O/U · BTTS · AH)
+- Conditions / Alerts + Soccer789 presets · Quiet hours / cooldown · Telegram Notify
+- หน้า API Status (`/status`) ดูโควต้ารายวัน
+- โหมด DEMO หรือดึงจาก API-Football จริง
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![Chart.js](https://img.shields.io/badge/Chart.js-4.x-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
+## แหล่งข้อมูล realtime
 
-[English](#-overview) · [ภาษาไทย](#-ภาพรวมโปรเจกต์) · [Installation](#-installation--configuration) · [API Endpoints](#-api-endpoints)
-
-</div>
-
----
-
-## 🌐 Overview
-
-**Que789 Football Analytics** is a Soccer789-inspired live football analytics web application built with **Python Flask**, **MySQL**, **Bootstrap 5**, and **Chart.js**. It tracks live match momentum (Attacks, Dangerous Attacks, Shots, Corners, Possession), pre-match and in-play odds (1X2, Over/Under, BTTS, Asian Handicap), custom Soccer789-style alert conditions with **Telegram Bot** notifications, and a **Forward Test Lab** that evaluates strategy win rates strictly on real archived match statistics.
-
-## 🇹🇭 ภาพรวมโปรเจกต์
-
-**Que789 Football Analytics** คือเว็บแอปพลิเคชันวิเคราะห์บอลสดสไตล์ Soccer789 พัฒนาด้วย **Python Flask**, **MySQL**, **Bootstrap 5** และ **Chart.js** รองรับการติดตามแรงบุกแบบเรียลไทม์ (Attacks, Dangerous Attacks, Shots, Corners, Possession), ราคาบอล pre-match / in-play (1X2, O/U, BTTS, AH), ระบบสร้างเงื่อนไขแจ้งเตือนพร้อมส่งเข้า **Telegram Bot** และหน้า **Alerts Lab / Forward Test** ที่ประเมินอัตราชนะ (Win Rate) จากสถิติแมตช์จริงที่เก็บย้อนหลังในฐานข้อมูล MySQL
-
-<div align="center">
-  <img src="docs/images/dashboard-preview.png" alt="Que789 Live Football Dashboard Preview" width="100%" style="max-width: 960px; border-radius: 14px;" />
-</div>
-
----
-
-## ✨ Key Features / ฟีเจอร์หลัก
-
-| Area | English | ภาษาไทย |
+| แหล่ง | ราคา | สถานะในโปรเจกต์ |
 |---|---|---|
-| **Live Match Board** | Real-time match feed with Attacks, Dangerous Attacks, Shots, Corners, Possession, league filters, global search, mobile card swipe & Watchlist. | กระดานแมตช์สดพร้อมสถิติ Attacks / Dangerous Attacks / Shots / Corners / Possession กรองลีก ค้นหาทั้งระบบ ปัดการ์ดบนมือถือ และ Watchlist |
-| **Momentum Charts** | Interactive Chart.js 1H/2H split curves, goal markers, signal timeline, chart quality badge, shareable links & side-by-side 2-match comparison. | กราฟแรงบุก Chart.js แยกครึ่งแรก/ครึ่งหลัง พร้อม marker ประตู Signal Timeline แบดจ์คุณภาพกราฟ แชร์ลิงก์ และเปรียบเทียบ 2 แมตช์พร้อมกัน |
-| **Pre-Match & In-Play Odds** | Incoming fixtures with cached pre-match and live odds across 1X2, Over/Under, BTTS, and Asian Handicap markets. | แสดงคู่แข่งขันที่กำลังจะเตะพร้อมราคา pre-match และ in-play (1X2, สูง/ต่ำ, BTTS, แฮนดิแคป) |
-| **Condition Alerts & Telegram** | Custom rule builder + Soccer789 presets, quiet hours, alert cooldown, live board badges & Telegram Bot notifications. | ตั้งเงื่อนไขแจ้งเตือนเองหรือใช้ Preset สไตล์ Soccer789 รองรับ Quiet Hours, Cooldown, แสดงผลบนบอร์ด และแจ้งเตือนผ่าน Telegram Bot |
-| **Forward Test Lab** | Evaluates condition win rates against real archived MySQL snapshots only (excluding synthetic event-only data). | ทดสอบและประเมิน Win Rate ของเงื่อนไขย้อนหลังจากสถิติจริงเท่านั้น (ตัดข้อมูลสังเคราะห์ออก) |
-| **API Budget Optimizer** | Supports **FotMob (free default)**, **API-Football (Free/Pro)**, and **Demo Mode** with daily quota guard, same-minute skip, round-robin stats & odds TTL caching. | รองรับ **FotMob (ฟรีเป็นค่าเริ่มต้น)**, **API-Football (Free/Pro)** และ **Demo Mode** พร้อมระบบคุมโควต้ารายวัน ข้ามนาทีซ้ำ หมุนดึงสถิติ และแคชราคา |
-| **Bilingual i18n** | Built-in Thai & English language catalog across UI templates and client scripts. | รองรับสลับภาษาไทยและอังกฤษในตัวทั้งฝั่งเทมเพลตและสคริปต์ |
+| **FotMob (default)** | ฟรี ไม่ต้องมี key | ใช้งานจริงเป็นค่าเริ่มต้น |
+| [API-Football](https://www.api-football.com/) Free | $0 / 100 req/day | ตั้ง `API_PLAN=free` + key |
+| API-Football Pro | ~$19/เดือน | ค่าเริ่มต้นแบบ budget-aware (~5–6k/day) |
 
----
+### Optimize การใช้ API-Football
 
-## 🏗️ Tech Stack & Architecture / เทคโนโลยีและสถาปัตยกรรม
+ระบบกันโควต้าเกินด้วย:
+- **Daily budget** — `API_DAILY_BUDGET` + reserve สำหรับ archive / Sync Now
+- **Skip same-minute** — ไม่เรียก `/fixtures/statistics` ซ้ำถ้านาทีไม่เปลี่ยน
+- **Round-robin stats** — หมุนคู่ที่ได้สถิติ ≤ `API_STATS_PER_SYNC` ต่อรอบ
+- **Odds TTL** — live cache ยาวขึ้น, summary ไม่ยิง API ซ้ำ
+- **Archive cap** — archive จบแมตช์ทีละน้อยต่อ sync
 
-- **Backend:** Python 3.10+, Flask 3, APScheduler (background sync & alert evaluation), PyMySQL, python-dotenv, Requests
-- **Database:** MySQL (`leagues`, `teams`, `matches`, `match_snapshots`, `match_events`, `sync_logs`, `tb_data`)
-- **Frontend:** Jinja2 Templates, Bootstrap 5, Chart.js, Vanilla Modular JS, Custom Dark Analytics CSS
-- **Data Providers:**
-  - **FotMob** — Free, zero-key default real-time source
-  - **API-Football v3** — Budget-aware Free (100 req/day) & Pro (~7,500 req/day) presets
-  - **Demo Mode** — Seeded realistic match simulations for offline testing
-
----
-
-## 📁 Project Structure / โครงสร้างโปรเจกต์
-
-```text
-que789-football-analytics/
-├── app/
-│   ├── __init__.py            # Flask app factory & scheduler bootstrap
-│   ├── config.py              # Environment config & Free/Pro API plan presets
-│   ├── db.py                  # MySQL connection pool & helpers
-│   ├── timeutil.py            # Timezone utilities (Asia/Bangkok default)
-│   ├── i18n/                  # Thai / English translation catalog
-│   ├── routes/
-│   │   ├── views.py           # HTML page routes (/, /history, /conditions, /alerts, /match/<id>, /compare, /status, /guide)
-│   │   └── api.py             # REST JSON APIs for live data, sync, conditions, alerts & forward-test
-│   ├── services/              # Analyzer, API budget, API-Football, FotMob, odds, signals, forward_test, watchlist, demo_data
-│   ├── static/                # CSS, modular JS, brand logos & favicons
-│   └── templates/             # Bootstrap 5 Jinja2 views
-├── docs/images/               # Hero banner & dashboard preview assets
-├── scripts/
-│   ├── schema.sql             # MySQL database schema
-│   ├── init_db.py             # Database initializer
-│   └── ...                    # Forward-test & smoke-test utilities
-├── .env.example               # Safe environment variable template
-├── requirements.txt           # Python dependencies
-├── run.py                     # Application entry point (port 6055)
-└── LICENSE                    # MIT License
-```
-
----
-
-## 🚀 Installation & Configuration / การติดตั้งและการตั้งค่า
-
-### 1. Clone & Install Dependencies / โคลนโปรเจกต์และติดตั้งไลบรารี
-
-```bash
-git clone https://github.com/nutthawut10/que789-football-analytics.git
-cd que789-football-analytics
-python -m venv .venv
-# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Configure Environment / ตั้งค่าไฟล์ `.env`
-
-Copy `.env.example` to `.env` and fill in your local credentials:
-
-```bash
-cp .env.example .env
-```
-
+ค่าเริ่มต้น (Pro-safe):
 ```env
-SECRET_KEY=change-me-to-a-strong-random-secret
-
-MYSQL_HOST=localhost
-MYSQL_PORT=3306
-MYSQL_USER=your_mysql_user
-MYSQL_PASSWORD=your_password
-MYSQL_DATABASE=db_soccer
-
-# Data source: fotmob (free) | api-football | demo
-DATA_SOURCE=fotmob
-DEMO_MODE=false
-
-# Optional: API-Football v3
-API_FOOTBALL_KEY=
+DATA_SOURCE=api-football
 API_PLAN=pro
-
-# Optional: Telegram Bot Notifications
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_CHAT_ID=
+API_FOOTBALL_KEY=your_key
+DEMO_MODE=false
+SYNC_INTERVAL_SECONDS=60
+UI_REFRESH_SECONDS=15
+API_STATS_PER_SYNC=4
+API_DAILY_BUDGET=6500
+ODDS_LIVE_CACHE_SECONDS=90
 ```
 
-### 3. Initialize Database & Run / สร้างตารางฐานข้อมูลและเริ่มรัน
+ดูการใช้โควต้าได้ที่ `GET /api/health` → `budget`
+
+## ติดตั้ง
 
 ```bash
+cd football
+pip install -r requirements.txt
+copy .env.example .env   # แก้ค่าตามเครื่อง
 python scripts/init_db.py
 python run.py
 ```
 
-Open your browser at **http://127.0.0.1:6055**
+เปิด http://127.0.0.1:6055
 
----
+## ตั้งค่า `.env`
 
-## 🔌 API Endpoints
+```env
+MYSQL_HOST=que-home.com
+MYSQL_USER=nutthawut10
+MYSQL_PASSWORD=********
+MYSQL_DATABASE=db_soccer
 
-- `GET /` — Live Match Board
-- `GET /history` — Archived Finished Matches (MySQL)
-- `GET /conditions` — Condition Builder & Telegram Settings
-- `GET /alerts` — Alerts Lab & Forward Test Win Rate
-- `GET /match/<id>` — Match Momentum Chart & Intel
-- `GET /compare` — Side-by-Side 2-Match Comparison
-- `GET /status` — API Quota & Sync Status
-- `GET /api/matches/live` · `GET /api/matches/history` · `GET /api/matches/<id>`
-- `POST /api/sync` · `POST /api/history/backfill` · `GET /api/health`
-- `GET/POST/PUT/DELETE /api/conditions` · `POST /api/conditions/evaluate`
-- `GET /api/alerts` · `POST /api/alerts/read` · `GET/POST /api/notify/settings`
+# ว่างไว้ + DEMO_MODE=true = ใช้ข้อมูลจำลอง
+API_FOOTBALL_KEY=
+DEMO_MODE=true
+SYNC_INTERVAL_SECONDS=45
+```
+
+เมื่อได้ API key:
+
+```env
+API_FOOTBALL_KEY=your_key_here
+DEMO_MODE=false
+```
+
+## Endpoints
+
+- `GET /` หน้า Live board
+- `GET /history` หน้าประวัติแมตช์ที่จบแล้ว (เก็บใน MySQL)
+- `GET /conditions` ตั้งเงื่อนไขแจ้งเตือน
+- `GET /alerts` Alerts Lab + Forward Test / win rate
+- `GET /match/<id>` หน้ากราฟแมตช์
+- `GET /api/matches/live`
+- `GET /api/matches/history`
+- `GET /api/matches/<id>`
+- `POST /api/sync`
+- `POST /api/history/backfill`
+- `GET/POST/PUT/DELETE /api/conditions`
+- `POST /api/conditions/evaluate`
+- `GET /api/alerts` · `POST /api/alerts/read`
 - `POST /api/forward-test` · `POST /api/forward-test/prepare`
+- `GET/POST /api/notify/settings`
+- `POST /api/demo/reseed`
 
----
+เมื่อคู่จบและหลุดจาก live feed ระบบจะ archive เข้า history อัตโนมัติ (สถานะ `FT` + `finished_at`) พร้อมเก็บ snapshots/events ไว้ดูกราฟย้อนหลัง
 
-## 🔐 Security Practices / แนวทางด้านความปลอดภัย
+### Condition Alerts (Soccer789-style)
+- หน้า `/conditions` ตั้งเงื่อนไข Dangerous Attack / Shots / นาที / สกอร์
+- หน้า `/alerts` ดู Live Alerts + Forward Test ประเมิน win rate จากสถิติจริงเท่านั้น (ตัดข้อมูลสังเคราะห์จาก events)
+- ประเมินอัตโนมัติหลังทุก sync
+- แสดงแจ้งเตือนบน Live board + badge
+- รองรับ Telegram Bot Notify (ตั้งค่าที่หน้า `/conditions` หรือใส่ `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` ใน `.env`)
 
-- **Zero hardcoded secrets:** All database passwords, `SECRET_KEY`, `API_FOOTBALL_KEY`, and `TELEGRAM_BOT_TOKEN` are loaded strictly from `.env` via `python-dotenv`.
-- **`.env` excluded from Git:** `.gitignore` ignores `.env`, `.env.*`, local SQLite files, logs, and `__pycache__/`; only `.env.example` with safe placeholders is tracked.
-- **Safe production defaults:** Flask debug mode is disabled by default in `run.py` to avoid exposing interactive tracebacks on network interfaces.
+### ตั้งค่า Telegram แจ้งเตือน
 
----
+1. เปิด Telegram → ค้นหา `@BotFather` → ส่ง `/newbot` แล้วตั้งชื่อบอท  
+2. คัดลอก **Bot Token** ที่ BotFather ส่งมา  
+3. เปิดแชทกับบอทใหม่ แล้วกด **Start** (หรือเชิญบอทเข้ากลุ่ม)  
+4. หา **Chat ID**: คุยกับ `@userinfobot` / `@getidsbot` หรือเปิด  
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` แล้วดู `chat.id`  
+5. วาง Token + Chat ID ที่หน้า Conditions → เปิดสวิตช์ → **ส่งทดสอบ**  
 
-## 📄 License / ลิขสิทธิ์
+หรือใส่ใน `.env`:
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+```env
+TELEGRAM_BOT_TOKEN=123456:AA...
+TELEGRAM_CHAT_ID=987654321
+```
+
+## โครงสร้างฐานข้อมูล (`db_soccer`)
+
+- `leagues`, `teams`, `matches`
+- `match_snapshots` — สถิติสะสมรายนาที (ใช้วาดกราฟ)
+- `match_events`
+- `sync_logs`
+- `tb_data` — ตารางเดิม (ยังเขียนคู่ตอน sync API)
+
+## Logic อ่านกราฟ (ย่อ)
+
+อ้างอิง: [คู่มือ Soccer789](https://docs.soccer789.com/basicchart.md) และ [Medium](https://medium.com/@soccer789/%E0%B8%84%E0%B8%B9%E0%B9%88%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B9%89%E0%B8%87%E0%B8%B2%E0%B8%99-a656c1bfcc0e)
+
+1. รออย่างน้อย 15 นาทีแรก  
+2. ดูช่วง 5, 8 และ 10 นาที — Dangerous Attack ต่างกัน ≥ 5 ถือว่าบุกชัด  
+3. ต้องมียิงเข้ากรอบในทิศเดียวกัน (หรือยิงพร้อมมุมนำ) ไม่งั้นถือว่าบุกไม่คม  
+4. DA ใกล้กันแต่มีฝั่งเดียวที่ได้ยิงเข้ากรอบ = อ่านฝั่งนั้น  
+5. บุกสวน ~10 ครั้งใน ~4 นาที หลังอีกฝั่งคุม 10 นาทีก่อนหน้า = รูปเกมเปลี่ยน ให้ถอนฝั่งเดิม  
+6. สลับทิศ ≥ 2 ครั้ง ช่วงละ 4 นาที และห่าง ≥ 5 = คาดเดายาก หลีกเลี่ยง  
+7. กราฟบุก: เจ้าบ้านแกน + สีเขียว, ทีมเยือนแกน − สีฟ้า, Diff เส้นประ  
+8. กราฟยิงรายนาที: ฟ้า = เข้ากรอบ, ดำ = ไม่เข้ากรอบ, เจ้าบ้าน +, ทีมเยือน −  

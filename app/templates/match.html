@@ -13,7 +13,6 @@
   <button class="btn btn-sm btn-theme" type="button" id="btnWatchMatch">☆ {{ t('common.watch') }}</button>
   <button class="btn btn-sm btn-theme" type="button" id="btnShareMatch">{{ t('common.share') }}</button>
   <button class="btn btn-sm btn-theme" type="button" id="btnExportBrief">{{ t('common.export') }}</button>
-  <a class="btn btn-sm btn-theme" id="btnCompareMatch" href="{{ url_for('views.compare_page') }}">{{ t('common.compare') }}</a>
 </section>
 
 <!-- Radar: pressure + checklist + proximity -->
@@ -74,10 +73,22 @@
 </section>
 
 <section class="chart-panel">
-  <div class="panel-head">
+  <div class="panel-head chart-panel-head">
     <div>
       <h2>{{ t('match.da') }}</h2>
       <p>{{ t('match.da_sub') }}</p>
+    </div>
+    <div class="chart-controls">
+      <div class="chart-seg" id="chartRangeTabs" role="tablist" aria-label="Time range">
+        <button type="button" class="seg-btn active" data-range="all">{{ t('match.range_all') }}</button>
+        <button type="button" class="seg-btn" data-range="1h">1H</button>
+        <button type="button" class="seg-btn" data-range="2h">2H</button>
+        <button type="button" class="seg-btn" data-range="15m">{{ t('match.range_15m') }}</button>
+      </div>
+      <div class="chart-seg" id="chartModeTabs" role="tablist" aria-label="Chart mode">
+        <button type="button" class="seg-btn active" data-mode="cumulative">{{ t('match.mode_cum') }}</button>
+        <button type="button" class="seg-btn" data-mode="momentum">{{ t('match.mode_delta') }}</button>
+      </div>
     </div>
     <div class="legend">
       <span class="lg home">{{ t('common.home') }}</span>
@@ -93,7 +104,7 @@
   </div>
 </section>
 
-<section class="chart-panel">
+<section class="chart-panel" id="shotPanel">
   <div class="panel-head">
     <div>
       <h2>{{ t('match.shots') }}</h2>
@@ -102,32 +113,13 @@
     <div class="legend">
       <span class="lg on">{{ t('match.on_target') }}</span>
       <span class="lg off">{{ t('match.off_target') }}</span>
+      <span class="lg home">+ {{ t('common.home') }}</span>
+      <span class="lg away">− {{ t('common.away') }}</span>
     </div>
   </div>
   <div class="chart-box chart-box-sm">
     <canvas id="shotChart"></canvas>
   </div>
-</section>
-
-<section class="intel-strip-grid" id="intelStrips" hidden>
-  <article class="intel-card quality-card">
-    <header>
-      <div>
-        <p class="eyebrow">{{ t('match.efficiency') }}</p>
-        <h2>{{ t('match.shot_quality') }}</h2>
-      </div>
-    </header>
-    <div id="shotQualityBody"></div>
-  </article>
-  <article class="intel-card poss-card">
-    <header>
-      <div>
-        <p class="eyebrow">{{ t('match.shape') }}</p>
-        <h2>{{ t('match.poss_da') }}</h2>
-      </div>
-    </header>
-    <div id="possessionBody"></div>
-  </article>
 </section>
 
 <section class="chart-panel" id="cornerPanel" hidden>
@@ -141,41 +133,6 @@
   <div class="chart-box chart-box-sm">
     <canvas id="cornerChart"></canvas>
   </div>
-</section>
-
-<section class="intel-secondary" id="intelSecondary" hidden>
-  <article class="intel-card goal-card">
-    <header>
-      <div>
-        <p class="eyebrow">{{ t('match.after_goal') }}</p>
-        <h2>{{ t('match.goal_context') }}</h2>
-      </div>
-    </header>
-    <div id="goalContextBody" class="goal-context-body"></div>
-  </article>
-  <article class="intel-card similar-card">
-    <header>
-      <div>
-        <p class="eyebrow">{{ t('common.compare') }}</p>
-        <h2>{{ t('match.similar') }}</h2>
-      </div>
-    </header>
-    <div id="similarBody" class="similar-body"></div>
-  </article>
-  <article class="intel-card notes-card">
-    <header>
-      <div>
-        <p class="eyebrow">{{ t('match.local') }}</p>
-        <h2>{{ t('match.pin_minute') }}</h2>
-      </div>
-    </header>
-    <form id="noteForm" class="note-form">
-      <input class="form-control" id="noteMinute" type="number" min="0" max="130" placeholder="{{ t('common.minute') }}" required>
-      <input class="form-control" id="noteText" type="text" placeholder="{{ t('match.note_ph') }}" maxlength="80">
-      <button class="btn btn-sm btn-accent" type="submit">{{ t('common.pin') }}</button>
-    </form>
-    <div id="notesBody" class="notes-body"></div>
-  </article>
 </section>
 
 <section class="signal-panel" id="signalPanel">

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071018" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#e7f0ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Que789">
@@ -13,6 +13,46 @@
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/que789-logo.png') }}">
   <title>{% block title %}Que789 Live{% endblock %}</title>
+  {% set seo_desc %}{% block meta_description %}{% if lang == 'th' %}Que789 วิเคราะห์บอลสดแบบเรียลไทม์สไตล์ Soccer789 ดึงข้อมูล Dangerous Attacks, เตะมุม, Handicap และ O/U จาก TotalCorner พร้อมกราฟและแจ้งเตือนอัตโนมัติ{% else %}Que789 — Real-time live football analytics inspired by Soccer789. Track Dangerous Attacks, Corners, Handicap, and O/U lines from TotalCorner with interactive charts and condition alerts.{% endif %}{% endblock %}{% endset %}
+  {% set canon_url = request.base_url.replace('http://', 'https://') if request.host == '789.nutthawut.dev' else request.base_url %}
+  {% set og_img = canon_url.split('/')[0] ~ '//' ~ canon_url.split('/')[2] ~ url_for('static', filename='img/que789-logo.png') %}
+  <meta name="description" content="{{ seo_desc|trim }}">
+  <meta name="keywords" content="Que789, live football analytics, Soccer789, TotalCorner, dangerous attacks, corners, live score, football chart, วิเคราะห์บอลสด, กราฟบอลสด">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{{ canon_url }}">
+  <link rel="alternate" hreflang="en" href="{{ canon_url }}?lang=en">
+  <link rel="alternate" hreflang="th" href="{{ canon_url }}?lang=th">
+  <link rel="alternate" hreflang="x-default" href="{{ canon_url }}">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Que789 Live Football Analytics">
+  <meta property="og:title" content="{{ self.title()|trim }}">
+  <meta property="og:description" content="{{ seo_desc|trim }}">
+  <meta property="og:url" content="{{ canon_url }}">
+  <meta property="og:image" content="{{ og_img }}">
+  <meta property="og:locale" content="{{ 'th_TH' if lang == 'th' else 'en_US' }}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ self.title()|trim }}">
+  <meta name="twitter:description" content="{{ seo_desc|trim }}">
+  <meta name="twitter:image" content="{{ og_img }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Que789 Live Football Analytics",
+    "url": "https://789.nutthawut.dev/",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web",
+    "inLanguage": ["en", "th"],
+    "description": "Real-time football match momentum, Dangerous Attacks, Corners, and odds line analytics powered by TotalCorner and Soccer789 methodology.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "THB"
+    }
+  }
+  </script>
+  {% block json_ld %}{% endblock %}
   <script>
     (function () {
       try {
@@ -23,6 +63,23 @@
           document.documentElement.setAttribute('data-theme', 'light');
         }
       } catch (e) {}
+    })();
+  </script>
+  <script>
+    (function () {
+      function foldMode() {
+        var w = window.innerWidth;
+        var h = window.innerHeight || 1;
+        var ratio = w / h;
+        var mode = "wide";
+        if (w <= 480) mode = "cover";
+        else if (w <= 720) mode = "phone";
+        else if (w <= 1000 && ratio <= 1.25 && ratio >= 0.72) mode = "inner";
+        document.documentElement.setAttribute("data-fold", mode);
+      }
+      foldMode();
+      window.addEventListener("resize", foldMode);
+      window.addEventListener("orientationchange", foldMode);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,65 +110,47 @@
 
       <div class="topbar-panel" id="topbarPanel">
         <div class="nav-groups">
-          <div class="nav-group">
-            <span class="nav-group-label">{{ t('common.matches') }}</span>
-            <div class="nav-cluster" role="navigation" aria-label="{{ t('common.matches') }}">
-              <a class="nav-item{% if ep in ['views.index', 'views.match_page'] %} is-active{% endif %}"
-                 href="{{ url_for('views.index') }}">
-                <span class="nav-item-dot live"></span>{{ t('nav.live') }}
-              </a>
-              <a class="nav-item{% if ep == 'views.history_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.history_page') }}">{{ t('nav.history') }}</a>
-              <a class="nav-item{% if ep == 'views.compare_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.compare_page') }}">{{ t('nav.compare') }}</a>
-            </div>
-          </div>
-
-          <div class="nav-group">
-            <span class="nav-group-label">{{ t('common.tools') }}</span>
-            <div class="nav-cluster" role="navigation" aria-label="{{ t('common.tools') }}">
-              <a class="nav-item{% if ep == 'views.conditions_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.conditions_page') }}">{{ t('nav.conditions') }}</a>
-              <a class="nav-item{% if ep == 'views.guide_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.guide_page') }}">{{ t('nav.guide') }}</a>
-              <a class="nav-item{% if ep == 'views.alerts_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.alerts_page') }}">{{ t('nav.lab') }}</a>
-              <a class="nav-item{% if ep == 'views.status_page' %} is-active{% endif %}"
-                 href="{{ url_for('views.status_page') }}">{{ t('nav.api') }}</a>
-            </div>
+          <div class="nav-cluster ios-segmented" role="navigation" aria-label="{{ t('nav.main') }}">
+            <a class="nav-item{% if ep in ['views.index', 'views.match_page'] %} is-active{% endif %}"
+               href="{{ url_for('views.index') }}">
+              <span class="nav-item-dot live"></span>{{ t('nav.live') }}
+            </a>
+            <a class="nav-item{% if ep == 'views.history_page' %} is-active{% endif %}"
+               href="{{ url_for('views.history_page') }}">{{ t('nav.history') }}</a>
+            <a class="nav-item{% if ep == 'views.conditions_page' %} is-active{% endif %}"
+               href="{{ url_for('views.conditions_page') }}">{{ t('nav.conditions') }}</a>
+            <a class="nav-item{% if ep == 'views.alerts_page' %} is-active{% endif %}"
+               href="{{ url_for('views.alerts_page') }}">{{ t('nav.lab') }}</a>
+            <a class="nav-item{% if ep == 'views.guide_page' %} is-active{% endif %}"
+               href="{{ url_for('views.guide_page') }}">{{ t('nav.guide') }}</a>
           </div>
         </div>
 
         <div class="topbar-aside">
           <div class="lang-switch" role="group" aria-label="{{ t('common.language') }}">
-            <button type="button" class="lang-btn{% if lang == 'en' %} is-active{% endif %}" data-set-lang="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">{{ t('common.lang.en') }}</button>
-            <button type="button" class="lang-btn{% if lang == 'th' %} is-active{% endif %}" data-set-lang="th" aria-pressed="{{ 'true' if lang == 'th' else 'false' }}">{{ t('common.lang.th') }}</button>
+            <button type="button" class="lang-btn{% if lang == 'en' %} is-active{% endif %}" data-set-lang="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}">EN</button>
+            <button type="button" class="lang-btn{% if lang == 'th' %} is-active{% endif %}" data-set-lang="th" aria-pressed="{{ 'true' if lang == 'th' else 'false' }}">TH</button>
           </div>
           <div class="theme-switch" role="group" aria-label="{{ t('common.theme') }}">
-            <button type="button" class="theme-btn" data-set-theme="light" aria-pressed="false">{{ t('common.light') }}</button>
-            <button type="button" class="theme-btn" data-set-theme="dark" aria-pressed="false">{{ t('common.dark') }}</button>
+            <button type="button" class="theme-btn" data-set-theme="light" aria-pressed="false" title="{{ t('common.light') }}">☀</button>
+            <button type="button" class="theme-btn" data-set-theme="dark" aria-pressed="false" title="{{ t('common.dark') }}">☾</button>
           </div>
-          <button class="nav-search-btn btn btn-sm btn-theme" type="button" id="btnOpenSearch" title="{{ t('nav.search_matches') }}">{{ t('common.search') }}</button>
-          <button class="nav-alert alert-link" type="button" id="btnOpenAlerts" title="{{ t('nav.open_alerts') }}">
+          <button class="nav-icon-btn" type="button" id="btnOpenSearch" title="{{ t('nav.search_matches') }}" aria-label="{{ t('common.search') }}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <button class="nav-alert alert-link nav-icon-btn" type="button" id="btnOpenAlerts" title="{{ t('nav.open_alerts') }}" aria-label="{{ t('common.alerts') }}">
             <span class="nav-alert-bell" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 17H9a4 4 0 0 1-4-4V10a7 7 0 0 1 14 0v3a4 4 0 0 1-4 4z"/>
                 <path d="M10 17a2 2 0 0 0 4 0"/>
                 <path d="M12 3v1"/>
               </svg>
             </span>
-            <span class="nav-alert-text">{{ t('common.alerts') }}</span>
             <span class="alert-badge" id="alertBadge" hidden>0</span>
           </button>
 
-          <div class="nav-status" aria-label="{{ t('nav.system_status') }}">
-            <span class="mode-pill" id="modePill">{{ app_mode|upper }}</span>
-            <span class="sync-pill" id="syncPill">auto {{ ui_refresh }}s</span>
-            <a class="budget-pill" id="budgetPill" href="{{ url_for('views.status_page') }}" title="API budget">API —</a>
-          </div>
-
           <div class="nav-actions">
-            <button class="btn btn-sm btn-accent btn-sync" id="btnSync" type="button">{{ t('common.sync_now') }}</button>
+            <button class="btn btn-sm btn-accent btn-sync ios-pill-btn" id="btnSync" type="button">{{ t('common.sync_now') }}</button>
           </div>
         </div>
       </div>
@@ -230,8 +269,7 @@
         </button>
       </div>
       <div class="pp-sheet-meta">
-        <span class="mode-pill" id="sheetModePill">{{ app_mode|upper }}</span>
-        <a class="budget-pill" id="sheetBudgetPill" href="{{ url_for('views.status_page') }}">API —</a>
+        <span class="mode-pill" id="sheetModePill">{{ 'TOTALCORNER' if app_mode in ['totalcorner', 'db-only'] else app_mode|upper }}</span>
         <span class="muted" id="sheetClock"></span>
       </div>
     </div>

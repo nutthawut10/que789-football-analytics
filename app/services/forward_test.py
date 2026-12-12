@@ -679,13 +679,13 @@ def forward_test_condition(
     if not conditions:
         return {"ok": False, "error": "No conditions", "results": [], "data_mode": "real"}
 
-    lim: int | None = None
+    lim: int | None = 80
     if limit_matches is not None and str(limit_matches).strip() != "":
         try:
             n = int(limit_matches)
             lim = n if n > 0 else None
         except (TypeError, ValueError):
-            lim = None
+            lim = 80
 
     # Oldest-first so cumulative curves read chronologically
     matches = list(reversed(_list_real_test_matches(lim)))
@@ -715,7 +715,14 @@ def forward_test_condition(
         with db_cursor() as cur:
             cur.execute(
                 f"""
-                SELECT * FROM match_snapshots
+                SELECT match_id, minute, home_goals, away_goals,
+                       attacks_home, attacks_away,
+                       dang_attacks_home, dang_attacks_away,
+                       shot_on_home, shot_on_away,
+                       shot_off_home, shot_off_away,
+                       corners_home, corners_away,
+                       possession_home, possession_away
+                FROM match_snapshots
                 WHERE match_id IN ({placeholders})
                 ORDER BY match_id ASC, minute ASC, id ASC
                 """,
@@ -826,7 +833,7 @@ def forward_test_condition(
                     round((scored_after / len(signals)) * 100, 1) if signals else None
                 ),
                 "chart": _build_condition_chart(signals),
-                "recent": list(reversed(signals[-20:])),
+                "recent": list(reversed(signals[-60:])),
             }
         )
 

@@ -101,8 +101,8 @@
       period: radioValue("rulePeriod", "full"),
       signal_mode: radioValue("ruleSignalMode", "multi"),
       min_dang_gain_diff: Number(document.getElementById("ruleDang").value || 0),
-      min_shot_gain: Number(document.getElementById("ruleShotGain").value || 0),
-      min_shot_on_lead: Number(document.getElementById("ruleOnLead").value || 0),
+      min_shot_gain: Number(document.getElementById("ruleShotGain")?.value || 0),
+      min_shot_on_lead: Number(document.getElementById("ruleOnLead")?.value || 0),
       min_corners_lead: Number(document.getElementById("ruleCorLead").value || 0),
       block_oscillating: document.getElementById("ruleBlockOsc").checked,
     };
@@ -125,8 +125,8 @@
     document.getElementById("ruleMaxMinute").value = r.max_minute ?? 85;
     document.getElementById("ruleWindow").value = r.window ?? 8;
     document.getElementById("ruleDang").value = r.min_dang_gain_diff ?? 5;
-    document.getElementById("ruleShotGain").value = r.min_shot_gain ?? 1;
-    document.getElementById("ruleOnLead").value = r.min_shot_on_lead ?? 0;
+    if (document.getElementById("ruleShotGain")) document.getElementById("ruleShotGain").value = r.min_shot_gain ?? 0;
+    if (document.getElementById("ruleOnLead")) document.getElementById("ruleOnLead").value = r.min_shot_on_lead ?? 0;
     document.getElementById("ruleCorLead").value = r.min_corners_lead ?? 0;
     document.getElementById("ruleBlockOsc").checked = r.block_oscillating ?? true;
     const code = c?.code || r.code;
@@ -159,7 +159,7 @@
             <span>${r.min_minute ?? 15}'–${r.max_minute ?? 85}'</span>
             <span>win ${r.window ?? 8}m</span>
             <span>D.Att ≥${r.min_dang_gain_diff ?? 0}</span>
-            <span>shots ≥${r.min_shot_gain ?? 0}</span>
+            ${r.min_shot_gain ? `<span>shots ≥${r.min_shot_gain}</span>` : ""}
             <span>hits 24h ${c.hits_24h || 0}</span>
             ${c.notify_line ? "<span>TG</span>" : ""}
           </div>

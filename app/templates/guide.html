@@ -1,5 +1,31 @@
 {% extends "base.html" %}
 {% block title %}{{ t('guide.title') }}{% endblock %}
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How to read Que789 / Soccer789 Dangerous Attacks charts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Home Dangerous Attacks plot on the positive (+) green axis, Away on the negative (-) blue axis, and the dashed Diff line shows Home minus Away momentum. Wait at least 15 minutes for the game to settle, then check a 5–10 minute window for a Diff gain >= 5 confirmed by Corners and Handicap/O/U lines."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What data source does Que789 use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Que789 syncs live match scores, Dangerous Attacks, Corners, Handicap, Total Goals (O/U), and Corner Lines from TotalCorner into MySQL."
+      }
+    }
+  ]
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <section class="guide-page">
@@ -14,6 +40,22 @@
       <a class="btn btn-theme" href="{{ url_for('views.alerts_page') }}">{{ t('alerts.lab_link') }}</a>
     </div>
   </header>
+
+  <section class="panel-block guide-compact-panel">
+    <div class="panel-head">
+      <div>
+        <h2>{{ t('guide.s789.title') }}</h2>
+        <p class="muted">{{ t('guide.s789.sub') }}</p>
+      </div>
+    </div>
+    <ul class="muted" style="margin:0;padding-left:1.25rem;display:grid;gap:.4rem;font-size:.92rem;">
+      <li><strong>{{ t('guide.s789.r1_label') }}</strong> {{ t('guide.s789.r1_text') }}</li>
+      <li><strong>{{ t('guide.s789.r2_label') }}</strong> {{ t('guide.s789.r2_text') }}</li>
+      <li><strong>{{ t('guide.s789.r3_label') }}</strong> {{ t('guide.s789.r3_text') }}</li>
+      <li><strong>{{ t('guide.s789.r4_label') }}</strong> {{ t('guide.s789.r4_text') }}</li>
+      <li><strong>{{ t('guide.s789.r5_label') }}</strong> {{ t('guide.s789.r5_text') }}</li>
+    </ul>
+  </section>
 
   <section class="panel-block guide-compact-panel">
     <div class="panel-head">

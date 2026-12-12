@@ -17,8 +17,8 @@ class Config:
         "API_FOOTBALL_BASE", "https://v3.football.api-sports.io"
     ).rstrip("/")
 
-    # fotmob (free, default) | api-football | demo
-    DATA_SOURCE = os.getenv("DATA_SOURCE", "fotmob").strip().lower()
+    # totalcorner | db-only | fotmob | api-football | demo
+    DATA_SOURCE = os.getenv("DATA_SOURCE", "totalcorner").strip().lower()
     DEMO_MODE = os.getenv("DEMO_MODE", "false").lower() in {"1", "true", "yes", "on"}
     ALLOW_DEMO_FALLBACK = os.getenv("ALLOW_DEMO_FALLBACK", "false").lower() in {
         "1", "true", "yes", "on"
@@ -121,6 +121,8 @@ class Config:
     def data_source(cls) -> str:
         if cls.DEMO_MODE or cls.DATA_SOURCE == "demo":
             return "demo"
+        if cls.DATA_SOURCE in {"totalcorner", "db-only"}:
+            return cls.DATA_SOURCE
         if cls.DATA_SOURCE == "api-football" and cls.API_FOOTBALL_KEY:
             return "api-football"
         if cls.DATA_SOURCE == "api-football" and not cls.API_FOOTBALL_KEY:

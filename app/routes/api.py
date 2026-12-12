@@ -1,3 +1,5 @@
+import threading
+import time
 from flask import Blueprint, jsonify, request
 
 from app.config import Config
@@ -33,6 +35,37 @@ from app.services.upcoming import get_upcoming_matches
 from app.services.watchlist import add_watch, list_watchlist, remove_watch
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+_MICRO_CACHE: dict[str, tuple[float, dict]] = {}
+_MICRO_LOCK = threading.Lock()
+_MICRO_TTL = 5.0
+
+
+def _cache_get(key: str, ttl: float = _MICRO_TTL):
+    now = time.monotonic()
+    with _MICRO_LOCK:
+        entry = _MICRO_CACHE.get(key)
+        if entry and (now - entry[0]) < ttl:
+            return entry[1]
+    return None
+
+
+def _cache_set(key: str, payload: dict) -> dict:
+    with _MICRO_LOCK:
+        if len(_MICRO_CACHE) > 120:
+            _MICRO_CACHE.clear()
+        _MICRO_CACHE[key] = (time.monotonic(), payload)
+    return payload
+
+
+def _cache_invalidate(*prefixes: str) -> None:
+    with _MICRO_LOCK:
+        if not prefixes:
+            _MICRO_CACHE.clear()
+            return
+        for k in list(_MICRO_CACHE.keys()):
+            if any(k.startswith(p) for p in prefixes):
+                _MICRO_CACHE.pop(k, None)
 
 
 def _int_arg(name: str, default: int, lo: int | None = None, hi: int | None = None) -> int:
@@ -70,6 +103,10 @@ def health():
 @api_bp.get("/matches/live")
 def live_matches():
     auto = request.args.get("sync", "0") == "1"
+    if not auto:
+        cached = _cache_get("live")
+        if cached is not None:
+            return jsonify(cached)
     sync_info = None
     if auto:
         try:
@@ -87,16 +124,15 @@ def live_matches():
         zone = live_condition_zone()
     except Exception as exc:
         zone = {"count": 0, "hits": 0, "near": 0, "items": [], "error": str(exc)}
-    return jsonify(
-        {
-            "count": len(matches),
-            "matches": matches,
-            "condition_zone": zone,
-            "mode": Config.data_source(),
-            "sync": sync_info or get_last_sync(),
-            "odds": odds_board_summary(),
-        }
-    )
+    payload = {
+        "count": len(matches),
+        "matches": matches,
+        "condition_zone": zone,
+        "mode": Config.data_source(),
+        "sync": sync_info or get_last_sync(),
+        "odds": odds_board_summary(),
+    }
+    return jsonify(_cache_set("live", payload))
 
 
 @api_bp.get("/matches/upcoming")
@@ -204,18 +240,23 @@ def history_matches():
         offset = (page_n - 1) * limit
     else:
         offset = _int_arg("offset", 0, 0, 100000)
-    data = list_history_matches(
-        limit=limit,
-        offset=offset,
-        q=request.args.get("q", ""),
-        chart=request.args.get("chart", "all"),
-    )
-    return jsonify({"ok": True, "mode": Config.data_source(), **data})
+    q = request.args.get("q", "")
+    chart = request.args.get("chart", "all")
+    ckey = f"history:{limit}:{offset}:{q}:{chart}"
+    cached = _cache_get(ckey, ttl=10.0)
+    if cached is not None:
+        return jsonify(cached)
+    data = list_history_matches(limit=limit, offset=offset, q=q, chart=chart)
+    return jsonify(_cache_set(ckey, {"ok": True, "mode": Config.data_source(), **data}))
 
 
 @api_bp.get("/matches/<int:match_id>")
 def match_detail(match_id: int):
     auto = request.args.get("sync", "0") == "1"
+    if not auto:
+        cached = _cache_get(f"match:{match_id}")
+        if cached is not None:
+            return jsonify(cached)
     sync_info = None
     if auto:
         try:
@@ -226,35 +267,36 @@ def match_detail(match_id: int):
     if not data:
         return jsonify({"error": "Match not found"}), 404
 
-    # Auto-repair blank charts (zeros across the board) from events
-    try:
-        from app.db import db_cursor
-        from app.services.api_football import ApiFootballClient
-        from app.services.sync import _repair_blank_chart_from_events, _series_is_blank
+    if Config.data_source() == "api-football":
+        # Auto-repair blank charts (zeros across the board) from events
+        try:
+            from app.db import db_cursor
+            from app.services.api_football import ApiFootballClient
+            from app.services.sync import _repair_blank_chart_from_events, _series_is_blank
 
-        fid = data.get("api_fixture_id")
-        if fid and (data.get("home_goals", 0) + data.get("away_goals", 0) > 0):
-            with db_cursor(commit=True) as cur:
-                if _series_is_blank(cur, match_id):
-                    repaired = _repair_blank_chart_from_events(
-                        ApiFootballClient(),
-                        cur,
-                        match_id=match_id,
-                        fixture_id=int(fid),
-                        home_name=data.get("home_name") or "Home",
-                        away_name=data.get("away_name") or "Away",
-                        elapsed=int(data.get("elapsed") or 90),
-                        goals=(
-                            int(data.get("home_goals") or 0),
-                            int(data.get("away_goals") or 0),
-                        ),
-                        critical=True,
-                    )
-                    if repaired:
-                        data = get_match_detail(match_id) or data
-                        data["chart_repaired"] = repaired
-    except Exception:
-        pass
+            fid = data.get("api_fixture_id")
+            if fid and (data.get("home_goals", 0) + data.get("away_goals", 0) > 0):
+                with db_cursor(commit=True) as cur:
+                    if _series_is_blank(cur, match_id):
+                        repaired = _repair_blank_chart_from_events(
+                            ApiFootballClient(),
+                            cur,
+                            match_id=match_id,
+                            fixture_id=int(fid),
+                            home_name=data.get("home_name") or "Home",
+                            away_name=data.get("away_name") or "Away",
+                            elapsed=int(data.get("elapsed") or 90),
+                            goals=(
+                                int(data.get("home_goals") or 0),
+                                int(data.get("away_goals") or 0),
+                            ),
+                            critical=True,
+                        )
+                        if repaired:
+                            data = get_match_detail(match_id) or data
+                            data["chart_repaired"] = repaired
+        except Exception:
+            pass
 
     data["mode"] = Config.data_source()
     data["sync"] = sync_info or get_last_sync()
@@ -263,7 +305,7 @@ def match_detail(match_id: int):
         data["odds"] = get_odds_for_fixture(fid) if fid else None
     except Exception:
         data["odds"] = None
-    return jsonify(data)
+    return jsonify(_cache_set(f"match:{match_id}", data))
 
 
 @api_bp.get("/odds/summary")
@@ -295,6 +337,7 @@ def sync_now():
         force = bool(request.json.get("force", True))
     try:
         result = sync_live_matches(force=force)
+        _cache_invalidate("live", "match:")
         return jsonify({"ok": True, **result})
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 500
@@ -377,8 +420,12 @@ def conditions_evaluate():
 def alerts_list():
     unread = request.args.get("unread", "0") == "1"
     limit = _int_arg("limit", 50, 1, 200)
+    ckey = f"alerts:{unread}:{limit}"
+    cached = _cache_get(ckey)
+    if cached is not None:
+        return jsonify(cached)
     rows = list_alerts(limit=limit, unread_only=unread)
-    return jsonify({"ok": True, "alerts": rows, "unread": count_unread_alerts()})
+    return jsonify(_cache_set(ckey, {"ok": True, "alerts": rows, "unread": count_unread_alerts()}))
 
 
 @api_bp.post("/alerts/read")
@@ -386,6 +433,7 @@ def alerts_read():
     payload = request.get_json(silent=True) or {}
     ids = payload.get("ids")
     count = mark_alerts_read(ids if isinstance(ids, list) else None)
+    _cache_invalidate("alerts:")
     return jsonify({"ok": True, "updated": count})
 
 
@@ -396,14 +444,19 @@ def forward_test_run():
     # Omit / null / 0 → test every eligible finished match
     limit_matches = payload.get("limit_matches")
     include_disabled = bool(payload.get("include_disabled"))
+    cid = int(condition_id) if condition_id else None
+    ckey = f"ft:{cid}:{limit_matches}:{include_disabled}"
+    if not payload.get("force"):
+        cached = _cache_get(ckey, ttl=30.0)
+        if cached is not None:
+            return jsonify(cached)
     try:
-        return jsonify(
-            forward_test_condition(
-                condition_id=int(condition_id) if condition_id else None,
-                limit_matches=limit_matches,
-                include_disabled=include_disabled,
-            )
+        res = forward_test_condition(
+            condition_id=cid,
+            limit_matches=limit_matches,
+            include_disabled=include_disabled,
         )
+        return jsonify(_cache_set(ckey, res))
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 500
 

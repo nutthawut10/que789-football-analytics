@@ -17,15 +17,27 @@ def create_app():
     # edits show up without needing debug mode / full process recycle.
     app.config["TEMPLATES_AUTO_RELOAD"] = True
     app.jinja_env.auto_reload = True
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 86400
+    app.json.sort_keys = False
 
     app.register_blueprint(views_bp)
     app.register_blueprint(api_bp)
 
     @app.before_request
     def _bind_locale():
-        # Prefer explicit cookie; allow ?lang=en|th once then cookie is set by client
-        raw = request.cookies.get(COOKIE_NAME) or request.args.get("lang") or DEFAULT_LANG
+        # Prefer explicit ?lang=en|th, then cookie, then Accept-Language header
+        q_lang = request.args.get("lang")
+        raw = q_lang or request.cookies.get(COOKIE_NAME) or (
+            request.accept_languages.best_match(["th", "en"]) if request.accept_languages else None
+        ) or DEFAULT_LANG
         set_locale(normalize_lang(raw))
+
+    @app.after_request
+    def _persist_locale_cookie(response):
+        q_lang = request.args.get("lang")
+        if q_lang and q_lang.strip().lower() in {"en", "th"}:
+            response.set_cookie(COOKIE_NAME, normalize_lang(q_lang), max_age=60 * 60 * 24 * 365, samesite="Lax")
+        return response
 
     @app.context_processor
     def inject_globals():
@@ -57,16 +69,17 @@ def create_app():
             except Exception as exc:
                 app.logger.warning("Scheduled sync failed: %s", exc)
 
-    if not scheduler.running:
-        scheduler.add_job(
-            _scheduled_sync,
-            "interval",
-            seconds=max(15, Config.SYNC_INTERVAL_SECONDS),
-            id="live_sync",
-            replace_existing=True,
-            max_instances=1,
-        )
-        scheduler.start()
+    if Config.data_source() != "db-only":
+        if not scheduler.running:
+            scheduler.add_job(
+                _scheduled_sync,
+                "interval",
+                seconds=max(15, Config.SYNC_INTERVAL_SECONDS),
+                id="live_sync",
+                replace_existing=True,
+                max_instances=1,
+            )
+            scheduler.start()
 
     # Initial schema + seed/sync
     with app.app_context():
@@ -76,11 +89,12 @@ def create_app():
             ensure_schema()
         except Exception as exc:
             app.logger.warning("Schema ensure failed: %s", exc)
-        try:
-            from app.services.sync import ensure_seeded
+        if Config.data_source() != "db-only":
+            try:
+                from app.services.sync import ensure_seeded
 
-            ensure_seeded()
-        except Exception as exc:
-            app.logger.warning("Initial seed failed: %s", exc)
+                ensure_seeded()
+            except Exception as exc:
+                app.logger.warning("Initial seed failed: %s", exc)
 
     return app

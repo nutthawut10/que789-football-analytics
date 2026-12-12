@@ -340,6 +340,115 @@
     },
   };
 
+  const crosshairPlugin = {
+    id: "ppCrosshair",
+    afterDatasetsDraw(chart) {
+      const active = chart.tooltip?.getActiveElements?.() || [];
+      if (!active.length) return;
+      const x = active[0].element?.x;
+      const area = chart.chartArea;
+      if (x == null || !area) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, area.top);
+      ctx.lineTo(x, area.bottom);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(142, 142, 147, 0.45)";
+      ctx.stroke();
+      ctx.restore();
+    },
+  };
+
+  const liveHeadPlugin = {
+    id: "ppLiveHead",
+    afterDatasetsDraw(chart) {
+      const meta0 = chart.getDatasetMeta(0);
+      const meta1 = chart.getDatasetMeta(1);
+      const pts = [meta0?.data?.[meta0.data.length - 1], meta1?.data?.[meta1.data.length - 1]];
+      const colors = [chart.data.datasets[0]?.borderColor, chart.data.datasets[1]?.borderColor];
+      const ctx = chart.ctx;
+      pts.forEach((pt, idx) => {
+        if (!pt || pt.skip) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = hexAlpha(colors[idx] || "#0a84ff", 0.24);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = colors[idx] || "#0a84ff";
+        ctx.fill();
+        ctx.restore();
+      });
+    },
+  };
+
+  function makeAreaGradient(chart, color, isHome) {
+    const area = chart?.chartArea;
+    if (!area) return hexAlpha(color, 0.12);
+    const ctx = chart.ctx;
+    const grad = isHome
+      ? ctx.createLinearGradient(0, area.top, 0, area.bottom)
+      : ctx.createLinearGradient(0, area.bottom, 0, area.top);
+    grad.addColorStop(0, hexAlpha(color, 0.26));
+    grad.addColorStop(0.55, hexAlpha(color, 0.04));
+    grad.addColorStop(1, hexAlpha(color, 0.0));
+    return grad;
+  }
+
+  let chartRange = "all";
+  let chartMode = "cumulative";
+  let lastChartPayload = null;
+
+  function sliceChartSeries(chart) {
+    const labels = chart.labels || [];
+    const dang = chart.dangerous || { home: [], away: [], diff: [] };
+    const shots = chart.shots || { on_home: [], off_home: [], on_away: [], off_away: [] };
+    const idxs = [];
+    const maxMin = labels.length ? Number(labels[labels.length - 1] || 0) : 0;
+    for (let i = 0; i < labels.length; i++) {
+      const m = Number(labels[i] || 0);
+      if (chartRange === "1h" && m > 45) continue;
+      if (chartRange === "2h" && m < 45) continue;
+      if (chartRange === "15m" && m < Math.max(0, maxMin - 15)) continue;
+      idxs.push(i);
+    }
+    const pick = (arr) => idxs.map((i) => arr?.[i] ?? 0);
+    let h = pick(dang.home);
+    let a = pick(dang.away);
+    let d = pick(dang.diff);
+    if (chartMode === "momentum") {
+      const dh = [];
+      const da = [];
+      const dd = [];
+      for (let i = 0; i < h.length; i++) {
+        const prevIdx = idxs[i] - 1;
+        const prevH = prevIdx >= 0 ? (dang.home?.[prevIdx] ?? 0) : 0;
+        const prevA = prevIdx >= 0 ? (dang.away?.[prevIdx] ?? 0) : 0;
+        const vh = Math.max(0, (h[i] ?? 0) - prevH);
+        const va = Math.min(0, (a[i] ?? 0) - prevA);
+        dh.push(vh);
+        da.push(va);
+        dd.push(vh + va);
+      }
+      h = dh;
+      a = da;
+      d = dd;
+    }
+    return {
+      labels: idxs.map((i) => labels[i]),
+      dangerous: { home: h, away: a, diff: d },
+      shots: {
+        on_home: pick(shots.on_home),
+        off_home: pick(shots.off_home),
+        on_away: pick(shots.on_away),
+        off_away: pick(shots.off_away),
+      },
+    };
+  }
+
   function commonOptions(
     ySuggested,
     colors,
@@ -383,10 +492,14 @@
           backgroundColor: colors.panel,
           borderColor: colors.line,
           borderWidth: 1,
+          cornerRadius: 12,
+          padding: 10,
+          boxPadding: 5,
+          usePointStyle: true,
           titleColor: colors.text,
           bodyColor: colors.text,
-          titleFont: { family: "Prompt", weight: "600" },
-          bodyFont: { family: "Prompt" },
+          titleFont: { family: "-apple-system, BlinkMacSystemFont, Prompt, sans-serif", weight: "600", size: 12 },
+          bodyFont: { family: "-apple-system, BlinkMacSystemFont, Prompt, sans-serif", size: 12 },
           callbacks: {
             title(items) {
               const minute = items?.[0]?.label;
@@ -424,6 +537,7 @@
       },
       scales: {
         x: {
+          stacked: !!isBar,
           grid: { color: colors.grid },
           ticks: {
             color: colors.tick,
@@ -440,6 +554,7 @@
           },
         },
         y: {
+          stacked: !!isBar,
           grid: { color: colors.grid },
           ticks: {
             color: colors.tick,
@@ -462,13 +577,15 @@
   }
 
   function ensureCharts(chart, events, triggers, zones = []) {
+    lastChartPayload = { chart, events, triggers, zones };
+    const sliced = sliceChartSeries(chart);
     const colors = themeColors();
     const goals = extractGoals(events);
     const conds = triggers || [];
     const zoneRows = zones || [];
-    const labels = chart.labels;
-    const dang = chart.dangerous;
-    const shots = chart.shots;
+    const labels = sliced.labels;
+    const dang = sliced.dangerous;
+    const shots = sliced.shots;
     const maxDang = Math.max(
       8,
       ...dang.home.map(Math.abs),
@@ -491,37 +608,39 @@
       labels,
       datasets: [
         {
-          label: "Home",
+          label: chartMode === "momentum" ? t("match.chart_home_delta") : t("common.home"),
           data: dang.home,
           borderColor: colors.home,
-          backgroundColor: hexAlpha(colors.home, 0.12),
-          fill: true,
-          tension: 0.25,
+          backgroundColor: (ctx) => makeAreaGradient(ctx.chart, colors.home, true),
+          fill: "origin",
+          tension: 0.32,
           pointRadius: pointRadii(dang.home),
-          pointHoverRadius: 5,
-          borderWidth: 2.5,
+          pointHoverRadius: 6,
+          pointHoverBorderWidth: 2,
+          borderWidth: 2.25,
         },
         {
-          label: "Away",
+          label: chartMode === "momentum" ? t("match.chart_away_delta") : t("common.away"),
           data: dang.away,
           borderColor: colors.away,
-          backgroundColor: hexAlpha(colors.away, 0.12),
-          fill: true,
-          tension: 0.25,
+          backgroundColor: (ctx) => makeAreaGradient(ctx.chart, colors.away, false),
+          fill: "origin",
+          tension: 0.32,
           pointRadius: pointRadii(dang.away),
-          pointHoverRadius: 5,
-          borderWidth: 2.5,
+          pointHoverRadius: 6,
+          pointHoverBorderWidth: 2,
+          borderWidth: 2.25,
         },
         {
-          label: "Diff",
+          label: chartMode === "momentum" ? t("match.chart_net_delta") : "Diff",
           data: dang.diff,
           borderColor: colors.diff,
-          borderDash: [6, 5],
+          borderDash: [5, 4],
           fill: false,
-          tension: 0.2,
-          pointRadius: pointRadii(dang.diff),
-          pointHoverRadius: 4,
-          borderWidth: 2,
+          tension: 0.28,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          borderWidth: 1.75,
         },
       ],
     };
@@ -582,25 +701,28 @@
         type: "line",
         data: attackData,
         options: attackOpts,
-        plugins: [zonePlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin],
+        plugins: [zonePlugin, crosshairPlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin, liveHeadPlugin],
       });
     } else {
       attackChart.data = attackData;
       attackChart.options = attackOpts;
-      attackChart.update("none");
+      attackChart.update();
     }
 
-    if (!shotChart) {
-      shotChart = new Chart(document.getElementById("shotChart"), {
-        type: "bar",
-        data: shotData,
-        options: shotOpts,
-        plugins: [zonePlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin],
-      });
-    } else {
-      shotChart.data = shotData;
-      shotChart.options = shotOpts;
-      shotChart.update("none");
+    const shotCanvas = document.getElementById("shotChart");
+    if (shotCanvas) {
+      if (!shotChart) {
+        shotChart = new Chart(shotCanvas, {
+          type: "bar",
+          data: shotData,
+          options: shotOpts,
+          plugins: [zonePlugin, valueLabelPlugin, goalMarkerPlugin, condMarkerPlugin],
+        });
+      } else {
+        shotChart.data = shotData;
+        shotChart.options = shotOpts;
+        shotChart.update("none");
+      }
     }
   }
 
@@ -705,8 +827,6 @@
       <div class="period-score">${p.goals_home ?? 0} - ${p.goals_away ?? 0}</div>
       <div class="period-stats">
         <div><strong>${p.dang_attacks_home}-${p.dang_attacks_away}</strong><span>DA (${p.dang_diff >= 0 ? "+" : ""}${p.dang_diff})</span></div>
-        <div><strong>${p.shots_home}-${p.shots_away}</strong><span>Shots</span></div>
-        <div><strong>${p.shot_on_home}-${p.shot_on_away}</strong><span>On</span></div>
         <div><strong>${p.corners_home}-${p.corners_away}</strong><span>Cor</span></div>
       </div>
     `;
@@ -749,7 +869,7 @@
         <button class="signal-chip ${esc(s.side)}" type="button" data-signal-minute="${esc(s.minute)}" title="${esc(t("match.go_minute", { n: s.minute }))}">
           <strong>${esc(s.minute)}'</strong>
           <span>${s.side === "away" ? t("common.away") : t("common.home")} press</span>
-          <em>DA+${esc(s.dang_lead)} · Sh+${esc(s.shot_gain)}</em>
+          <em>DA+${esc(s.dang_lead)}</em>
           <small>${esc(s.score || "")}</small>
         </button>`
           )
@@ -795,36 +915,54 @@
           </div>
         </div>`);
     }
-    if (mk.ou) {
-      const ou = mk.ou;
-      cards.push(`
-        <div class="odds-card">
-          <div class="odds-card-head">O/U ${ou.line}</div>
-          <div class="odds-card-row two">
-            <div><span>Over</span><strong>${fmtOdd(ou.over)}</strong></div>
-            <div><span>Under</span><strong>${fmtOdd(ou.under)}</strong></div>
-          </div>
-        </div>`);
-    }
-    if (mk.btts) {
-      const b = mk.btts;
-      cards.push(`
-        <div class="odds-card">
-          <div class="odds-card-head">BTTS</div>
-          <div class="odds-card-row two">
-            <div><span>Yes</span><strong>${fmtOdd(b.yes)}</strong></div>
-            <div><span>No</span><strong>${fmtOdd(b.no)}</strong></div>
-          </div>
-        </div>`);
-    }
     if (mk.ah) {
       const ah = mk.ah;
+      cards.push(
+        ah.home != null
+          ? `<div class="odds-card">
+              <div class="odds-card-head">${ahLabel(ah.line)}</div>
+              <div class="odds-card-row two">
+                <div><span>Home</span><strong>${fmtOdd(ah.home)}</strong></div>
+                <div><span>Away</span><strong>${fmtOdd(ah.away)}</strong></div>
+              </div>
+            </div>`
+          : `<div class="odds-card">
+              <div class="odds-card-head">${t("match.odds_handicap")}</div>
+              <div class="odds-card-row two">
+                <div><span>${t("match.odds_live")}</span><strong>${esc(ah.line || "—")}</strong></div>
+                <div><span>${t("match.odds_pre")}</span><strong>${esc(ah.pre || "—")}</strong></div>
+              </div>
+            </div>`
+      );
+    }
+    if (mk.ou) {
+      const ou = mk.ou;
+      cards.push(
+        ou.over != null
+          ? `<div class="odds-card">
+              <div class="odds-card-head">O/U ${ou.line}</div>
+              <div class="odds-card-row two">
+                <div><span>Over</span><strong>${fmtOdd(ou.over)}</strong></div>
+                <div><span>Under</span><strong>${fmtOdd(ou.under)}</strong></div>
+              </div>
+            </div>`
+          : `<div class="odds-card">
+              <div class="odds-card-head">${t("match.odds_total_goals")}</div>
+              <div class="odds-card-row two">
+                <div><span>${t("match.odds_live")}</span><strong>${esc(ou.line || "—")}</strong></div>
+                <div><span>${t("match.odds_pre")}</span><strong>${esc(ou.pre || "—")}</strong></div>
+              </div>
+            </div>`
+      );
+    }
+    if (mk.corner_line) {
+      const cl = mk.corner_line;
       cards.push(`
         <div class="odds-card">
-          <div class="odds-card-head">${ahLabel(ah.line)}</div>
+          <div class="odds-card-head">${t("match.odds_corner_line")}</div>
           <div class="odds-card-row two">
-            <div><span>Home</span><strong>${fmtOdd(ah.home)}</strong></div>
-            <div><span>Away</span><strong>${fmtOdd(ah.away)}</strong></div>
+            <div><span>FT</span><strong>${esc(cl.line || "—")}</strong></div>
+            <div><span>1H</span><strong>${esc(cl.half || "—")}</strong></div>
           </div>
         </div>`);
     }
@@ -834,12 +972,10 @@
   function renderStats(m) {
     const s = m.latest || {};
     const rows = [
-      ["Dangerous Att", s.dang_attacks_home || 0, s.dang_attacks_away || 0],
-      ["Attacks", s.attacks_home || 0, s.attacks_away || 0],
-      ["On Target", s.shot_on_home || 0, s.shot_on_away || 0],
-      ["Off Target", s.shot_off_home || 0, s.shot_off_away || 0],
-      ["Corners", s.corners_home || 0, s.corners_away || 0],
-      ["Possession %", s.possession_home || 50, s.possession_away || 50],
+      [t("match.stat_da"), s.dang_attacks_home || 0, s.dang_attacks_away || 0],
+      [t("match.stat_corners"), s.corners_home || 0, s.corners_away || 0],
+      [t("match.stat_yellow"), s.yellow_home || 0, s.yellow_away || 0],
+      [t("match.stat_red"), s.red_home || 0, s.red_away || 0],
     ];
     if (!statCard) return;
     statCard.innerHTML = `
@@ -984,6 +1120,30 @@
       document.body.classList.remove("refreshing");
     }
   }
+
+  document.getElementById("chartRangeTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-range]");
+    if (!btn) return;
+    chartRange = btn.dataset.range || "all";
+    document.querySelectorAll("#chartRangeTabs .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    if (lastChartPayload) {
+      ensureCharts(lastChartPayload.chart, lastChartPayload.events, lastChartPayload.triggers, lastChartPayload.zones);
+    }
+  });
+
+  document.getElementById("chartModeTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mode]");
+    if (!btn) return;
+    chartMode = btn.dataset.mode || "cumulative";
+    document.querySelectorAll("#chartModeTabs .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    if (lastChartPayload) {
+      ensureCharts(lastChartPayload.chart, lastChartPayload.events, lastChartPayload.triggers, lastChartPayload.zones);
+    }
+  });
 
   window.addEventListener("matches:refresh", load);
   window.addEventListener("theme:change", () => {

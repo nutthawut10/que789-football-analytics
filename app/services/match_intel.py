@@ -264,17 +264,17 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
     metrics = (analysis or {}).get("metrics") or {}
     h_da = int(metrics.get("home_dang_gain") or 0)
     a_da = int(metrics.get("away_dang_gain") or 0)
-    da_lead = abs(h_da - a_da)
+    da_lead = int(metrics.get("best_lead") or abs(h_da - a_da))
     sh = int(metrics.get("shot_home_gain") or 0) + int(metrics.get("shot_away_gain") or 0)
-    on_lead = abs(_i(last, "shot_on_home") - _i(last, "shot_on_away"))
+    on_window = int(metrics.get("shot_on_home_gain") or 0) + int(metrics.get("shot_on_away_gain") or 0)
     signal = (analysis or {}).get("signal") or "wait"
     items = [
         {"key": "min15", "ok": minute >= 15, "label": _tr("intel.check_min15", n=minute)},
-        {"key": "da5", "ok": da_lead >= 5, "label": _tr("intel.check_da5", n=da_lead)},
-        {"key": "shots", "ok": sh >= 1, "label": _tr("intel.check_shots", n=sh)},
+        {"key": "da5", "ok": da_lead >= 5 or signal in {"home_pressure", "away_pressure"}, "label": _tr("intel.check_da5", n=da_lead)},
+        {"key": "shots", "ok": sh >= 1 or on_window >= 1, "label": _tr("intel.check_shots", n=max(sh, on_window))},
         {
             "key": "on",
-            "ok": on_lead >= 1 or int(metrics.get("shot_on_home") or 0) + int(metrics.get("shot_on_away") or 0) >= 1,
+            "ok": on_window >= 1 or bool(metrics.get("efficient")),
             "label": _tr("intel.check_on"),
         },
         {

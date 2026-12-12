@@ -30,6 +30,8 @@ def get_locale() -> str:
         lang = request.cookies.get(COOKIE_NAME)
         if not lang:
             lang = request.args.get("lang")
+        if not lang and request.accept_languages:
+            lang = request.accept_languages.best_match(["th", "en"])
         if not lang:
             lang = DEFAULT_LANG
     except RuntimeError:

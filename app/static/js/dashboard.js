@@ -56,26 +56,24 @@
   }
 
   function pressureSide(m) {
+    const el = Number(m.elapsed || 0);
+    // Soccer789 rule (docs.soccer789.com/basicchart): wait 15' warmup for clear game shape
+    if (el > 0 && el < 15) return "neutral";
     const s = m.stats || {};
     const diff = s.diff || 0;
-    const shots =
-      (s.shot_on_home || 0) +
-      (s.shot_off_home || 0) -
-      ((s.shot_on_away || 0) + (s.shot_off_away || 0));
-    if (diff >= 5 && shots >= 0) return "home";
-    if (diff <= -5 && shots <= 0) return "away";
+    const crnDiff = (s.corners_home || 0) - (s.corners_away || 0);
+    const goalDiff = (m.home_goals || 0) - (m.away_goals || 0);
+    // Big lead caution (e.g. 5-0): ignore losing team's late desperation attacks
+    if (diff >= 5 && crnDiff >= 0 && goalDiff > -3) return "home";
+    if (diff <= -5 && crnDiff <= 0 && goalDiff < 3) return "away";
     return "neutral";
   }
 
   function isHot(m) {
     const s = m.stats || {};
-    return (
-      (s.shot_on_home || 0) +
-        (s.shot_on_away || 0) +
-        (s.shot_off_home || 0) +
-        (s.shot_off_away || 0) >=
-      10
-    );
+    const totalDa = (s.dang_attacks_home || 0) + (s.dang_attacks_away || 0);
+    const totalCrn = (s.corners_home || 0) + (s.corners_away || 0);
+    return totalDa >= 60 || totalCrn >= 8;
   }
 
   function leagueCode(name) {
@@ -138,23 +136,30 @@
     const ou = odds.markets.ou;
     const blocked = odds.flags?.blocked ? " is-blocked" : "";
     const mode = odds.mode === "live" ? "L" : "P";
-    return {
-      ah: ah
-        ? `<div class="sb-odds ah${blocked}" title="AH ${fmtLine(ah.line)} · ${esc(
-            odds.bookmaker || ""
-          )}">
+    const ahHtml = ah
+      ? ah.home != null
+        ? `<div class="sb-odds ah${blocked}" title="AH ${fmtLine(ah.line)} · ${esc(odds.bookmaker || "")}">
             <b>${esc(fmtLine(ah.line))}</b>
             <span>${fmtOdd(ah.home)}</span>
             <span>${fmtOdd(ah.away)}</span>
           </div>`
-        : `<span class="sb-muted">—</span>`,
-      ou: ou
+        : `<div class="sb-odds ah${blocked}" title="Handicap · ${esc(odds.bookmaker || "TotalCorner")}">
+            <b>${esc(ah.line || "—")}</b>
+            ${ah.pre ? `<span class="sb-muted">(${esc(ah.pre)})</span>` : ""}
+          </div>`
+      : `<span class="sb-muted">—</span>`;
+    const ouHtml = ou
+      ? ou.over != null
         ? `<div class="sb-odds ou${blocked}" title="O/U ${esc(ou.line)} · ${mode}">
             <span>O ${fmtOdd(ou.over)}</span>
             <span>U ${fmtOdd(ou.under)}</span>
           </div>`
-        : `<span class="sb-muted">—</span>`,
-    };
+        : `<div class="sb-odds ou${blocked}" title="Total Goals · ${esc(odds.bookmaker || "TotalCorner")}">
+            <b>${esc(ou.line || "—")}</b>
+            ${ou.pre ? `<span class="sb-muted">(${esc(ou.pre)})</span>` : ""}
+          </div>`
+      : `<span class="sb-muted">—</span>`;
+    return { ah: ahHtml, ou: ouHtml };
   }
 
   function rowHTML(m) {
@@ -166,7 +171,8 @@
       m.stats.dang_attacks_home + m.stats.dang_attacks_away
     );
     const homePct = Math.round((m.stats.dang_attacks_home / totalDang) * 100);
-    const shots = shotTotals(m);
+    const crnTotal = (m.stats.corners_home || 0) + (m.stats.corners_away || 0);
+    const crnLine = m.odds?.markets?.corner_line?.line;
     const watched = !!m.watched;
     const odds = oddsCells(m.odds);
     const tone = zoneTone(m);
@@ -210,13 +216,11 @@
           </div>
           <small>${homePct}% · ${100 - homePct}%</small>
         </div>
-        <div class="c-stats">
+        <div class="c-stats" title="Corners">
           <div class="sb-statline">
-            <strong>${shots.h}:${shots.a}</strong>
-            <span>|</span>
             <strong>${esc(m.stats.corners_home)}:${esc(m.stats.corners_away)}</strong>
           </div>
-          <em class="sb-badge">${shots.total}</em>
+          <em class="sb-badge">${crnLine ? `L ${esc(crnLine)}` : crnTotal}</em>
         </div>
         <div class="c-ah">${odds.ah}</div>
         <div class="c-ou">${odds.ou}</div>
@@ -286,36 +290,34 @@
   }
 
   function oddsStrip(odds, compact = false) {
-    if (!odds || !odds.markets) return "";
-    const mk = odds.markets;
-    const mode = odds.mode === "live" ? "LIVE" : "PRE";
-    const blocked = odds.flags?.blocked ? " blocked" : "";
-    const x = mk["1x2"];
+    if (!odds) return "";
+    const mk = odds.markets || odds;
+    const ah = mk.ah;
     const ou = mk.ou;
+    const crn = mk.corner_line;
+    const x = mk["1x2"];
     const bits = [];
-    if (x) {
+    if (ah && ah.line) {
+      bits.push(`<div class="odds-ou tiny">AH ${esc(ah.line)}</div>`);
+    }
+    if (ou && ou.line) {
+      bits.push(`<div class="odds-ou tiny">O/U ${esc(ou.line)}${ou.pre ? ` (${esc(ou.pre)})` : ""}</div>`);
+    } else if (ou && ou.over != null) {
+      bits.push(`<div class="odds-ou tiny">O/U ${fmtOdd(ou.over)}/${fmtOdd(ou.under)}</div>`);
+    }
+    if (crn && crn.line) {
+      bits.push(`<div class="odds-ou tiny">CRN ${esc(crn.line)}</div>`);
+    }
+    if (x && x.home != null && !compact) {
       bits.push(`
-        <div class="odds-1x2" title="1X2 · ${esc(odds.bookmaker || "")}">
+        <div class="odds-1x2" title="1X2">
           <span><i>1</i>${fmtOdd(x.home)}</span>
           <span><i>X</i>${fmtOdd(x.draw)}</span>
           <span><i>2</i>${fmtOdd(x.away)}</span>
         </div>`);
     }
-    if (ou && !compact) {
-      bits.push(`
-        <div class="odds-ou" title="O/U ${esc(ou.line)}">
-          <span>O${esc(ou.line)} ${fmtOdd(ou.over)}</span>
-          <span>U ${fmtOdd(ou.under)}</span>
-        </div>`);
-    } else if (ou && compact) {
-      bits.push(
-        `<div class="odds-ou tiny">O/U ${fmtOdd(ou.over)}/${fmtOdd(ou.under)}</div>`
-      );
-    }
     if (!bits.length) return "";
-    return `<div class="odds-strip${blocked}"><span class="odds-mode">${mode}</span>${bits.join(
-      ""
-    )}</div>`;
+    return `<div class="odds-strip">${bits.join("")}</div>`;
   }
 
   function incomingLeagueKey(m) {

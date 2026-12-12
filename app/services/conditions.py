@@ -41,7 +41,7 @@ DEFAULT_RULES = {
     "window": 8,
     "side": "either",  # home | away | either
     "min_dang_gain_diff": 5,
-    "min_shot_gain": 1,
+    "min_shot_gain": 0,
     "min_shot_on_lead": 0,
     "min_corners_lead": 0,
     # any | drawing | trailing_side | leading_side | home_leading | away_leading
@@ -805,6 +805,16 @@ def save_notify_settings(payload: dict) -> dict:
     return out
 
 
+_BLOCKED_SIGNALS = {"avoid", "home_wasteful", "away_wasteful"}
+
+
+def _blocked_shape(rules: dict, analysis: dict) -> bool:
+    """Guide: skip oscillating games and a push that never produces a shot."""
+    if not rules.get("block_oscillating"):
+        return False
+    return (analysis.get("signal") or "") in _BLOCKED_SIGNALS
+
+
 def _score_ok(rules: dict, side: str, home_goals: int, away_goals: int) -> bool:
     mode = rules.get("score") or "any"
     if mode == "any":
@@ -835,7 +845,7 @@ def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: i
         return None
     if not _period_ok(rules, minute):
         return None
-    if rules.get("block_oscillating") and analysis.get("signal") == "avoid":
+    if _blocked_shape(rules, analysis):
         return None
 
     # Recompute window metrics with condition window if different
@@ -1169,7 +1179,7 @@ def _near_match_condition(
         return None
     if not _period_ok(rules, minute):
         return None
-    if rules.get("block_oscillating") and analysis.get("signal") == "avoid":
+    if _blocked_shape(rules, analysis):
         return None
 
     home_gain = int(metrics.get("home_dang_gain") or 0)

@@ -87,7 +87,7 @@
         </div>
         <div class="mini-stats">
           <div><strong>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</strong><span>D.Att</span></div>
-          <div><strong>${m.stats.shot_on_home}-${m.stats.shot_on_away}</strong><span>On</span></div>
+          <div><strong>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</strong><span>Cor</span></div>
           <div><strong>${m.snapshot_count || 0}</strong><span>Snaps</span></div>
           <div><strong>${m.event_count || 0}</strong><span>Events</span></div>
         </div>
@@ -118,7 +118,7 @@
         </div>
         <div class="hr-stats">
           <span><em>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</em> D.Att</span>
-          <span><em>${m.stats.shot_on_home}-${m.stats.shot_on_away}</em> On</span>
+          <span><em>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</em> Cor</span>
           <span><em>${m.snapshot_count || 0}</em> snaps</span>
         </div>
         <div class="hr-tag">${hasChart ? "Chart" : "FT"}</div>

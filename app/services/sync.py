@@ -6,8 +6,8 @@ import threading
 import time
 
 from app.config import Config
-from app.db import db_cursor
-from app.timeutil import now as app_now, parse_api_datetime
+from app.db import db_cursor, set_scrape_cache
+from app.timeutil import format_dt, now as app_now, parse_api_datetime
 from app.services.api_football import (
     ApiFootballBudgetError,
     ApiFootballClient,
@@ -19,7 +19,7 @@ from app.services.api_football import (
     synthesize_snapshots_from_events,
 )
 from app.services.demo_data import seed_demo_matches
-from app.services import api_budget, fotmob
+from app.services import api_budget, fotmob, totalcorner
 
 _last_sync_at = 0.0
 _last_sync_result: dict = {"mode": "idle", "matches": 0}
@@ -857,6 +857,161 @@ def sync_from_fotmob() -> dict:
     return {"mode": "fotmob", "matches": synced}
 
 
+def sync_from_totalcorner() -> dict:
+    """Scrape TotalCorner /match/today and persist live matches, upcoming list, and odds to MySQL."""
+    data = totalcorner.fetch_today_matches()
+    live = data.get("live") or []
+    upcoming = data.get("upcoming") or []
+    finished = data.get("finished") or []
+    odds_by_fixture = data.get("odds_by_fixture") or {}
+
+    active_ids: set[int] = set()
+    synced = 0
+    stats_ok = 0
+
+    with db_cursor(commit=True) as cur:
+        _retire_demo_matches(cur)
+        for item in live:
+            fixture_id = item.get("fixture_id")
+            if not fixture_id:
+                continue
+            league_id = _upsert_league(
+                cur,
+                item.get("league_id"),
+                item.get("league_name") or "League",
+                item.get("country") or "",
+                item.get("league_logo"),
+            )
+            home_id = _upsert_team(cur, item.get("home_id"), item.get("home_name"), None)
+            away_id = _upsert_team(cur, item.get("away_id"), item.get("away_name"), None)
+            goals = (int(item.get("home_goals") or 0), int(item.get("away_goals") or 0))
+            elapsed = int(item.get("elapsed") or 0)
+            status = item.get("status") or "1H"
+            ko_val = item.get("kickoff")
+            kickoff_dt = (
+                ko_val.replace(tzinfo=None)
+                if hasattr(ko_val, "tzinfo")
+                else _parse_kickoff(ko_val)
+            )
+            match_id = _upsert_match_row(
+                cur,
+                fixture_id=int(fixture_id),
+                league_id=league_id,
+                home_id=home_id,
+                away_id=away_id,
+                status=status,
+                elapsed=elapsed,
+                home_goals=goals[0],
+                away_goals=goals[1],
+                kickoff=kickoff_dt,
+            )
+            stats = item.get("stats") or {}
+            if _save_snapshot(cur, match_id, elapsed, goals, stats):
+                stats_ok += 1
+            if item.get("events"):
+                _replace_events(cur, match_id, item["events"])
+            if stats_have_signal(stats):
+                _write_legacy(
+                    cur,
+                    minute=elapsed,
+                    home_name=item.get("home_name"),
+                    away_name=item.get("away_name"),
+                    league=item.get("league_name"),
+                    goals=goals,
+                    stats=stats,
+                    status=status,
+                )
+            active_ids.add(int(fixture_id))
+            synced += 1
+            try:
+                cur.connection.commit()
+            except Exception:
+                pass
+
+        # Archive finished matches explicitly marked FT or missing from live list
+        if active_ids or finished:
+            if active_ids:
+                placeholders = ",".join(["%s"] * len(active_ids))
+                cur.execute(
+                    f"""
+                    UPDATE matches
+                    SET status='FT',
+                        finished_at=COALESCE(finished_at, NOW()),
+                        archive_note='totalcorner-archived',
+                        last_synced_at=NOW()
+                    WHERE is_demo=0
+                      AND status IN ('LIVE','1H','2H','HT','ET','BT','P','INT')
+                      AND (api_fixture_id IS NULL OR api_fixture_id NOT IN ({placeholders}))
+                    """,
+                    tuple(active_ids),
+                )
+            for fitem in finished:
+                fid = fitem.get("fixture_id")
+                if not fid:
+                    continue
+                cur.execute(
+                    """
+                    UPDATE matches
+                    SET status=%s,
+                        elapsed=%s,
+                        home_goals=%s,
+                        away_goals=%s,
+                        finished_at=COALESCE(finished_at, NOW()),
+                        archive_note='totalcorner-ft',
+                        last_synced_at=NOW()
+                    WHERE api_fixture_id=%s
+                    """,
+                    (
+                        fitem.get("status") or "FT",
+                        int(fitem.get("elapsed") or 90),
+                        int(fitem.get("home_goals") or 0),
+                        int(fitem.get("away_goals") or 0),
+                        int(fid),
+                    ),
+                )
+
+    # Persist upcoming & odds in MySQL scrape_cache for db-only readers (Vultr)
+    upcoming_payload = []
+    for u in upcoming:
+        ko = u.get("kickoff")
+        upcoming_payload.append(
+            {
+                "fixture_id": u["fixture_id"],
+                "status": "NS",
+                "league": u.get("league_name") or "League",
+                "country": u.get("country") or "",
+                "home_name": u.get("home_name") or "Home",
+                "away_name": u.get("away_name") or "Away",
+                "home_logo": None,
+                "away_logo": None,
+                "kickoff_at": format_dt(ko, with_tz=True) if ko else (u.get("kickoff_time_str") or ""),
+                "kickoff_ts": ko.timestamp() if ko else 0.0,
+                "source": "totalcorner",
+                "odds": u.get("odds"),
+            }
+        )
+    set_scrape_cache("totalcorner_upcoming", upcoming_payload)
+    set_scrape_cache("totalcorner_odds", {str(k): v for k, v in odds_by_fixture.items()})
+    set_scrape_cache(
+        "totalcorner_heartbeat",
+        {
+            "live": synced,
+            "upcoming": len(upcoming_payload),
+            "finished": len(finished),
+            "snapshots": stats_ok,
+            "at": format_dt(app_now(), with_tz=True),
+        },
+    )
+
+    log_sync("totalcorner", "ok", f"Synced {synced} live, {len(upcoming_payload)} upcoming, snapshots={stats_ok}")
+    return {
+        "mode": "totalcorner",
+        "matches": synced,
+        "upcoming": len(upcoming_payload),
+        "snapshots": stats_ok,
+    }
+
+
 def _replace_snapshot_series(cur, match_id: int, series: list[dict]):
     cur.execute("DELETE FROM match_snapshots WHERE match_id=%s", (match_id,))
     for row in series:
@@ -1197,15 +1352,26 @@ def _sync_live_matches_locked(force: bool) -> dict:
     global _last_sync_at, _last_sync_result
 
     source = Config.data_source()
+    if source == "db-only":
+        from app.db import get_scrape_cache
+
+        hb, _ = get_scrape_cache("totalcorner_heartbeat")
+        live_count = int((hb or {}).get("live") or 0)
+        return {**get_last_sync(), "mode": "db-only", "ok": True, "reader": True, "matches": live_count}
     try:
         if source == "demo":
             count = seed_demo_matches(force=False)
             result = {"mode": "demo", "matches": count, "ok": True}
+        elif source == "totalcorner":
+            result = {**sync_from_totalcorner(), "ok": True}
         elif source == "api-football":
             result = {**sync_from_api_football(), "ok": True}
         else:
             result = {**sync_from_fotmob(), "ok": True}
     except Exception as exc:
+        if source == "totalcorner":
+            log_sync(source, "error", str(exc))
+            raise
         # Fallback chain: fotmob -> demo only if explicitly allowed
         if source != "demo":
             try:

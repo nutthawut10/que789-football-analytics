@@ -25,8 +25,19 @@
   const charts = [];
   /** @type {Record<number, string>} */
   const periodByIdx = {};
+  let chartObserver = null;
+  let resultSort = "wr";
+  let resultFilter = "all";
+  let allLedger = [];
+  let ledgerOutcome = "all";
+  let ledgerQuery = "";
+  let ledgerLimit = 24;
 
   function destroyCharts() {
+    if (chartObserver) {
+      try { chartObserver.disconnect(); } catch (e) {}
+      chartObserver = null;
+    }
     while (charts.length) {
       try { charts.pop().destroy(); } catch (e) {}
     }
@@ -623,7 +634,7 @@
     const theme = chartTheme();
     const baseOpts = baseChartOpts(theme);
 
-    rows.forEach((row, idx) => {
+    const drawOne = (row, idx) => {
       const chart = row.chart;
       if (!chart || !(row.signals > 0)) return;
       if (!periodByIdx[idx]) periodByIdx[idx] = "signal";
@@ -720,7 +731,31 @@
       } else if (wrap) {
         wrap.hidden = true;
       }
-    });
+    };
+
+    const rendered = new Set();
+    if ("IntersectionObserver" in window) {
+      chartObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const idx = Number(el.dataset.ftIdx);
+            if (Number.isNaN(idx) || rendered.has(idx)) return;
+            rendered.add(idx);
+            chartObserver?.unobserve(el);
+            const row = rows[idx];
+            if (row) drawOne(row, idx);
+          });
+        },
+        { rootMargin: "220px 0px" }
+      );
+      ftResults.querySelectorAll(".ft-card[data-ft-idx]").forEach((card) => {
+        chartObserver.observe(card);
+      });
+    } else {
+      rows.forEach((row, idx) => drawOne(row, idx));
+    }
   }
 
   function signalRow(sig, conditionName) {
@@ -738,15 +773,84 @@
     `;
   }
 
+  function filteredResultRows(rows) {
+    let list = (rows || []).slice();
+    if (resultFilter === "active") {
+      list = list.filter((r) => (r.signals || 0) > 0);
+    } else if (resultFilter === "hot") {
+      list = list.filter((r) => r.win_rate != null && r.win_rate >= 60 && (r.signals || 0) > 0);
+    }
+    if (resultSort === "wr") {
+      list.sort((a, b) => (b.win_rate ?? -1) - (a.win_rate ?? -1) || (b.signals || 0) - (a.signals || 0));
+    } else if (resultSort === "signals") {
+      list.sort((a, b) => (b.signals || 0) - (a.signals || 0) || (b.win_rate ?? -1) - (a.win_rate ?? -1));
+    } else if (resultSort === "name") {
+      list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    }
+    return list;
+  }
+
+  function renderResultCards(rows) {
+    const viewRows = filteredResultRows(rows);
+    ftResults.innerHTML = viewRows.length
+      ? viewRows.map((row, idx) => conditionCard(row, idx).replace('<article class="ft-card', `<article data-ft-idx="${idx}" class="ft-card`)).join("")
+      : `<div class="empty-state">${t("lab.no_results")}</div>`;
+    renderConditionCharts(viewRows);
+  }
+
+  function renderLedgerView() {
+    if (!ftLedger) return;
+    const pager = document.getElementById("ledgerPager");
+    const pagerMeta = document.getElementById("ledgerPagerMeta");
+    const btnMore = document.getElementById("btnLedgerMore");
+
+    const counts = { all: allLedger.length, win: 0, draw: 0, lose: 0 };
+    allLedger.forEach((s) => {
+      const r = String(s.result || "").toLowerCase();
+      if (r === "win") counts.win++;
+      else if (r === "draw") counts.draw++;
+      else if (r === "lose") counts.lose++;
+    });
+    const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setCnt("cntAll", counts.all);
+    setCnt("cntWin", counts.win);
+    setCnt("cntDraw", counts.draw);
+    setCnt("cntLose", counts.lose);
+
+    const q = ledgerQuery.trim().toLowerCase();
+    const filtered = allLedger.filter((s) => {
+      if (ledgerOutcome !== "all" && String(s.result || "").toLowerCase() !== ledgerOutcome) return false;
+      if (q) {
+        const hay = `${s.home_name || ""} ${s.away_name || ""} ${s.league || ""} ${s.conditionName || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const visible = filtered.slice(0, ledgerLimit);
+    ftLedger.innerHTML = visible.length
+      ? visible.map((s) => signalRow(s, s.conditionName)).join("")
+      : `<div class="empty-state">${t("lab.no_signals")}</div>`;
+
+    if (pager) {
+      if (filtered.length > visible.length) {
+        pager.hidden = false;
+        if (pagerMeta) pagerMeta.textContent = `${visible.length} / ${filtered.length}`;
+        if (btnMore) btnMore.textContent = `Show more (+${Math.min(24, filtered.length - visible.length)})`;
+      } else {
+        pager.hidden = true;
+      }
+    }
+  }
+
   function renderReport(data) {
     lastReport = data;
     const rows = data.results || [];
     if ((data.tested_matches || 0) === 0) {
       destroyCharts();
       ftResults.innerHTML = `<div class="empty-state">${t("lab.empty_samples")}</div>`;
-      if (ftLedger) {
-        ftLedger.innerHTML = `<div class="empty-state">${t("lab.no_signals")}</div>`;
-      }
+      allLedger = [];
+      renderLedgerView();
       kpiWinRate.textContent = "—";
       kpiWinHint.textContent = t("lab.no_decided");
       kpiSignals.textContent = "0";
@@ -754,10 +858,7 @@
       ftGenerated.textContent = data.generated_at || "—";
       return;
     }
-    ftResults.innerHTML = rows.length
-      ? rows.map((row, idx) => conditionCard(row, idx)).join("")
-      : `<div class="empty-state">${t("lab.no_results")}</div>`;
-    renderConditionCharts(rows);
+    renderResultCards(rows);
 
     const ledger = [];
     rows.forEach((r) => {
@@ -771,9 +872,9 @@
       if (mid) return mid;
       return (b.minute || 0) - (a.minute || 0);
     });
-    ftLedger.innerHTML = ledger.length
-      ? ledger.slice(0, 40).map((s) => signalRow(s, s.conditionName)).join("")
-      : `<div class="empty-state">${t("lab.no_signals")}</div>`;
+    allLedger = ledger;
+    ledgerLimit = 24;
+    renderLedgerView();
 
     const ranked = rows
       .filter((r) => r.win_rate != null && (r.signals || 0) >= 3)
@@ -812,11 +913,13 @@
 
   async function runForwardTest() {
     setStatus(t("lab.running"), "busy");
-    document.getElementById("btnForwardTest").disabled = true;
+    const btn = document.getElementById("btnForwardTest");
+    if (btn) btn.disabled = true;
     try {
+      const limitVal = document.getElementById("ftLimit")?.value;
       const payload = {
         condition_id: ftCondition.value ? Number(ftCondition.value) : null,
-        // no limit — test every eligible finished match
+        limit_matches: limitVal != null && limitVal !== "" ? Number(limitVal) : 80,
       };
       const res = await fetch("/api/forward-test", {
         method: "POST",
@@ -831,11 +934,46 @@
       console.error(err);
       setStatus(err.message || t("lab.fail"), "bad");
     } finally {
-      document.getElementById("btnForwardTest").disabled = false;
+      if (btn) btn.disabled = false;
     }
   }
 
   document.getElementById("btnForwardTest")?.addEventListener("click", runForwardTest);
+  ftCondition?.addEventListener("change", runForwardTest);
+  document.getElementById("ftLimit")?.addEventListener("change", runForwardTest);
+
+  document.getElementById("ftSort")?.addEventListener("change", (e) => {
+    resultSort = e.target.value || "wr";
+    if (lastReport) renderResultCards(lastReport.results || []);
+  });
+
+  document.getElementById("ftResultFilter")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-rf]");
+    if (!btn) return;
+    resultFilter = btn.dataset.rf || "all";
+    document.querySelectorAll("#ftResultFilter .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    if (lastReport) renderResultCards(lastReport.results || []);
+  });
+
+  document.getElementById("ledgerSearch")?.addEventListener("input", (e) => {
+    ledgerQuery = e.target.value || "";
+    ledgerLimit = 24;
+    renderLedgerView();
+  });
+
+  document.getElementById("ledgerOutcomeTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-out]");
+    if (!btn) return;
+    ledgerOutcome = btn.dataset.out || "all";
+    ledgerLimit = 24;
+    document.querySelectorAll("#ledgerOutcomeTabs .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderLedgerView();
+  });
+
+  document.getElementById("btnLedgerMore")?.addEventListener("click", () => {
+    ledgerLimit += 24;
+    renderLedgerView();
+  });
 
   ftResults?.addEventListener("click", (e) => {
     const btn = e.target.closest(".ft-period-chips .chip");
@@ -847,7 +985,7 @@
     periodByIdx[idx] = period;
     wrap.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
     btn.classList.add("active");
-    const row = (lastReport.results || [])[idx];
+    const row = filteredResultRows(lastReport.results || [])[idx];
     if (row) renderMainChart(idx, row);
   });
 

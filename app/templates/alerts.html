@@ -8,10 +8,9 @@
     <h1>{{ t('lab.h1') }}</h1>
     <p>{{ t('lab.intro') }}</p>
     <div class="alerts-hero-actions">
-      <button class="btn btn-accent" type="button" id="btnForwardTest">{{ t('lab.run') }}</button>
+      <button class="btn btn-accent ios-pill-btn" type="button" id="btnForwardTest">{{ t('lab.run') }}</button>
       <button class="btn btn-theme" type="button" id="btnOpenAlertsLab">{{ t('lab.open_alerts') }}</button>
       <a class="btn btn-theme" href="{{ url_for('views.conditions_page') }}">{{ t('lab.edit_conditions') }}</a>
-      <a class="btn btn-theme" href="{{ url_for('views.guide_page') }}">{{ t('guide.h1') }}</a>
     </div>
   </div>
   <div class="alerts-kpi-grid">
@@ -46,6 +45,15 @@
         <option value="">{{ t('lab.every_condition') }}</option>
       </select>
     </label>
+    <label class="inline-filter">
+      {{ t('lab.samples_label') }}
+      <select id="ftLimit" class="form-control">
+        <option value="80" selected>80 FT</option>
+        <option value="150">150 FT</option>
+        <option value="300">300 FT</option>
+        <option value="0">{{ t('lab.all_ft') }}</option>
+      </select>
+    </label>
   </div>
   <div class="filter-group">
     <span class="status-chip" id="ftStatus">{{ t('lab.toolbar_hint') }}</span>
@@ -54,12 +62,24 @@
 
 <section class="alerts-lab-main">
   <article class="panel-block">
-    <div class="panel-head">
+    <div class="panel-head lab-panel-head">
       <div>
         <h2>{{ t('lab.results') }}</h2>
         <p class="muted">{{ t('lab.results_sub') }}</p>
       </div>
-      <span class="status-chip soft" id="ftGenerated">—</span>
+      <div class="lab-controls">
+        <select id="ftSort" class="form-control form-control-sm" aria-label="Sort results">
+          <option value="wr">Win Rate ↓</option>
+          <option value="signals">Signals ↓</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <div class="chart-seg" id="ftResultFilter">
+          <button type="button" class="seg-btn active" data-rf="all">All</button>
+          <button type="button" class="seg-btn" data-rf="active">Has Signals</button>
+          <button type="button" class="seg-btn" data-rf="hot">≥60% WR</button>
+        </div>
+        <span class="status-chip soft" id="ftGenerated">—</span>
+      </div>
     </div>
     <div id="ftResults" class="ft-results">
       <div class="empty-state">{{ t('lab.results_empty') }}</div>
@@ -67,14 +87,27 @@
   </article>
 
   <article class="panel-block">
-    <div class="panel-head">
+    <div class="panel-head lab-panel-head">
       <div>
         <h2>{{ t('lab.ledger') }}</h2>
         <p class="muted">{{ t('lab.ledger_sub') }}</p>
       </div>
+      <div class="lab-controls">
+        <input id="ledgerSearch" class="form-control form-control-sm" type="search" placeholder="Search team / condition..." autocomplete="off">
+        <div class="chart-seg" id="ledgerOutcomeTabs">
+          <button type="button" class="seg-btn active" data-out="all">All <span id="cntAll">0</span></button>
+          <button type="button" class="seg-btn" data-out="win">Win <span id="cntWin">0</span></button>
+          <button type="button" class="seg-btn" data-out="draw">Draw <span id="cntDraw">0</span></button>
+          <button type="button" class="seg-btn" data-out="lose">Lose <span id="cntLose">0</span></button>
+        </div>
+      </div>
     </div>
     <div id="ftLedger" class="ft-ledger">
       <div class="empty-state">{{ t('lab.no_signals') }}</div>
+    </div>
+    <div id="ledgerPager" class="ledger-pager" hidden>
+      <span class="muted" id="ledgerPagerMeta"></span>
+      <button type="button" class="btn btn-sm btn-theme" id="btnLedgerMore">Show more</button>
     </div>
   </article>
 </section>

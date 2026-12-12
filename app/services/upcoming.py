@@ -162,6 +162,24 @@ def get_upcoming_matches(limit: int = 36, force: bool = False) -> dict:
         }
 
     source = Config.data_source()
+    if source in {"totalcorner", "db-only"}:
+        from app.db import get_scrape_cache
+
+        cached_items, updated_at = get_scrape_cache("totalcorner_upcoming")
+        items = list(cached_items or [])
+        _UPCOMING_CACHE["at"] = now
+        _UPCOMING_CACHE["items"] = items
+        _UPCOMING_CACHE["source"] = "totalcorner"
+        return {
+            "ok": True,
+            "cached": True,
+            "count": len(items[:limit]),
+            "matches": items[:limit],
+            "source": "totalcorner",
+            "updated_at": str(updated_at) if updated_at else None,
+            "age_seconds": 0,
+        }
+
     items: list[dict] = []
     used = source
     try:

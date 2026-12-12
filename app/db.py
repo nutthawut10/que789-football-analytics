@@ -1,12 +1,18 @@
 from contextlib import contextmanager
+import queue
+import threading
 
 import pymysql
 from pymysql.cursors import DictCursor
 
 from app.config import Config
 
+_POOL_MAX = 8
+_pool: queue.LifoQueue = queue.LifoQueue(maxsize=_POOL_MAX)
+_pool_lock = threading.Lock()
 
-def get_connection():
+
+def _create_raw_connection():
     conn = pymysql.connect(
         host=Config.MYSQL_HOST,
         port=Config.MYSQL_PORT,
@@ -20,7 +26,6 @@ def get_connection():
         read_timeout=30,
         write_timeout=30,
     )
-    # Keep MySQL session clock aligned with app timezone (Asia/Bangkok)
     try:
         with conn.cursor() as cur:
             cur.execute("SET time_zone = %s", (Config.APP_TIMEZONE_OFFSET,))
@@ -28,6 +33,56 @@ def get_connection():
     except Exception:
         pass
     return conn
+
+
+class _PooledConnection:
+    """Thin proxy so conn.close() returns healthy connections to the pool."""
+
+    def __init__(self, raw):
+        self._raw = raw
+        self._returned = False
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+    def close(self):
+        if self._returned or self._raw is None:
+            return
+        self._returned = True
+        raw = self._raw
+        self._raw = None
+        try:
+            if raw.open:
+                try:
+                    raw.rollback()
+                except Exception:
+                    pass
+                _pool.put_nowait(raw)
+                return
+        except queue.Full:
+            pass
+        except Exception:
+            pass
+        try:
+            raw.close()
+        except Exception:
+            pass
+
+
+def get_connection():
+    while True:
+        try:
+            raw = _pool.get_nowait()
+        except queue.Empty:
+            return _PooledConnection(_create_raw_connection())
+        try:
+            raw.ping(reconnect=True)
+            return _PooledConnection(raw)
+        except Exception:
+            try:
+                raw.close()
+            except Exception:
+                pass
 
 
 @contextmanager
@@ -61,7 +116,25 @@ def execute_script(sql_text: str):
 
 
 def ensure_schema():
-    """Apply lightweight migrations for history/archive columns."""
+    """Apply lightweight migrations for history/archive columns (fast skip if already applied)."""
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT COUNT(*) AS n
+                FROM information_schema.TABLES
+                WHERE TABLE_SCHEMA=%s AND TABLE_NAME='scrape_cache'
+                """,
+                (Config.MYSQL_DATABASE,),
+            )
+            if int((cur.fetchone() or {}).get("n") or 0) > 0:
+                return
+    except Exception:
+        pass
+    finally:
+        conn.close()
+
     # Feature tables first so later ALTERs on them succeed on fresh DBs
     try:
         from app.services.conditions import ensure_condition_tables
@@ -99,6 +172,13 @@ def ensure_schema():
         "CREATE INDEX idx_snapshots_match_minute ON match_snapshots (match_id, minute)",
         # Legacy feed dedupe probe runs once per live match per sync
         "CREATE INDEX idx_tbdata_dedupe ON tb_data (home_name, away_name, date, time_inplay)",
+        """
+        CREATE TABLE IF NOT EXISTS scrape_cache (
+            cache_key VARCHAR(64) PRIMARY KEY,
+            payload_json LONGTEXT NOT NULL,
+            updated_at DATETIME NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        """,
     ]
     conn = get_connection()
     try:
@@ -112,3 +192,39 @@ def ensure_schema():
         conn.commit()
     finally:
         conn.close()
+
+
+def set_scrape_cache(cache_key: str, payload) -> None:
+    """Persist JSON payload into MySQL scrape_cache for shared reader/writer access."""
+    import json
+
+    raw = json.dumps(payload, ensure_ascii=False, default=str)
+    with db_cursor(commit=True) as cur:
+        cur.execute(
+            """
+            INSERT INTO scrape_cache (cache_key, payload_json, updated_at)
+            VALUES (%s, %s, NOW())
+            ON DUPLICATE KEY UPDATE
+              payload_json = VALUES(payload_json),
+              updated_at = NOW()
+            """,
+            (cache_key, raw),
+        )
+
+
+def get_scrape_cache(cache_key: str):
+    """Read JSON payload + updated_at from MySQL scrape_cache."""
+    import json
+
+    with db_cursor() as cur:
+        cur.execute(
+            "SELECT payload_json, updated_at FROM scrape_cache WHERE cache_key=%s",
+            (cache_key,),
+        )
+        row = cur.fetchone()
+    if not row:
+        return None, None
+    try:
+        return json.loads(row["payload_json"]), row.get("updated_at")
+    except Exception:
+        return None, row.get("updated_at")

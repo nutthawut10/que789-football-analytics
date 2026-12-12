@@ -1,16 +1,10 @@
 .env
-.env.*
-!.env.example
 __pycache__/
-*.py[cod]
+*.pyc
 *.pyo
 .venv/
 venv/
 .idea/
 .vscode/
 *.log
-*.db
-*.sqlite
-*.sqlite3
 .DS_Store
-Thumbs.db
