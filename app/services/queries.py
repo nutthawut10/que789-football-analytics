@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 from app.db import db_cursor
 from app.services.analyzer import analyze_match
 from app.services.conditions import scan_condition_triggers
@@ -8,6 +10,9 @@ from app.timeutil import format_dt
 
 LIVE_STATUSES = ("LIVE", "1H", "2H", "HT", "ET", "BT", "P", "INT")
 HISTORY_STATUSES = ("FT", "AET", "PEN")
+# Finished-match totals change slowly. Reuse them across history pages.
+_HISTORY_COUNT_TTL = 20.0
+_HISTORY_COUNTS: dict[tuple[str, str], tuple[float, int, int, int]] = {}
 
 
 def _coalesce_elapsed(status: str | None, elapsed, snap_minute=None) -> int:
@@ -283,37 +288,50 @@ def list_history_matches(
       LEFT JOIN leagues lh ON lh.id = m.league_id
     """
 
-    with db_cursor() as cur:
-        cur.execute(
-            f"SELECT COUNT(*) AS c {base_from} WHERE {where}",
-            params,
-        )
-        total = int(cur.fetchone()["c"])
+    cache_key = ((q or "").strip(), chart_mode)
+    cached_counts = _HISTORY_COUNTS.get(cache_key)
+    fresh_counts = (
+        cached_counts is not None
+        and (time.time() - cached_counts[0]) < _HISTORY_COUNT_TTL
+    )
+    if fresh_counts:
+        total, total_all, with_charts = cached_counts[1], cached_counts[2], cached_counts[3]
 
-        # Global KPIs (ignore chart filter, keep search)
-        kpi_params: list = list(HISTORY_STATUSES)
-        kpi_where = (
-            f"m.is_demo=0 AND (m.status IN ({placeholders}) OR m.finished_at IS NOT NULL)"
-        )
-        if q:
-            kpi_where += (
-                " AND (th.name LIKE %s OR ta.name LIKE %s OR lh.name LIKE %s OR lh.country LIKE %s)"
+    with db_cursor() as cur:
+        if not fresh_counts:
+            cur.execute(
+                f"SELECT COUNT(*) AS c {base_from} WHERE {where}",
+                params,
             )
-            like = f"%{q.strip()}%"
-            kpi_params.extend([like, like, like, like])
-        cur.execute(
-            f"""
-            SELECT
-              COUNT(*) AS total_all,
-              SUM(CASE WHEN (
-                SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id
-              ) >= 2 THEN 1 ELSE 0 END) AS with_charts
-            {base_from}
-            WHERE {kpi_where}
-            """,
-            kpi_params,
-        )
-        kpi = cur.fetchone() or {}
+            total = int(cur.fetchone()["c"])
+
+            # Global KPIs (ignore chart filter, keep search)
+            kpi_params: list = list(HISTORY_STATUSES)
+            kpi_where = (
+                f"m.is_demo=0 AND (m.status IN ({placeholders}) OR m.finished_at IS NOT NULL)"
+            )
+            if q:
+                kpi_where += (
+                    " AND (th.name LIKE %s OR ta.name LIKE %s OR lh.name LIKE %s OR lh.country LIKE %s)"
+                )
+                like = f"%{q.strip()}%"
+                kpi_params.extend([like, like, like, like])
+            cur.execute(
+                f"""
+                SELECT
+                  COUNT(*) AS total_all,
+                  SUM(CASE WHEN (
+                    SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id
+                  ) >= 2 THEN 1 ELSE 0 END) AS with_charts
+                {base_from}
+                WHERE {kpi_where}
+                """,
+                kpi_params,
+            )
+            kpi = cur.fetchone() or {}
+            total_all = int(kpi.get("total_all") or 0)
+            with_charts = int(kpi.get("with_charts") or 0)
+            _HISTORY_COUNTS[cache_key] = (time.time(), total, total_all, with_charts)
 
         cur.execute(
             f"""
@@ -330,8 +348,8 @@ def list_history_matches(
     page = (offset // limit) + 1
     return {
         "total": total,
-        "total_all": int(kpi.get("total_all") or 0),
-        "with_charts": int(kpi.get("with_charts") or 0),
+        "total_all": total_all,
+        "with_charts": with_charts,
         "limit": limit,
         "offset": offset,
         "page": page,
