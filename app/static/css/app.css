@@ -2184,6 +2184,22 @@ body.sb-refreshing .sb-main {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+@media (max-width: 640px) {
+  .inc-teams {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.04rem;
+  }
+  .inc-teams span {
+    max-width: 100%;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    text-align: left;
+  }
+  .inc-teams b { display: none; }
+}
 .inc-league {
   display: none;
 }
