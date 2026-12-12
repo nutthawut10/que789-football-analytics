@@ -401,6 +401,7 @@
   let chartRange = "all";
   let chartMode = "cumulative";
   let lastChartPayload = null;
+  let matchStatus = "";
 
   function sliceChartSeries(chart) {
     const labels = chart.labels || [];
@@ -408,10 +409,11 @@
     const shots = chart.shots || { on_home: [], off_home: [], on_away: [], off_away: [] };
     const idxs = [];
     const maxMin = labels.length ? Number(labels[labels.length - 1] || 0) : 0;
+    const preSecond = matchStatus === "1H" || matchStatus === "HT";
     for (let i = 0; i < labels.length; i++) {
       const m = Number(labels[i] || 0);
-      if (chartRange === "1h" && m > 45) continue;
-      if (chartRange === "2h" && m < 45) continue;
+      if (chartRange === "1h" && !preSecond && m > 45) continue;
+      if (chartRange === "2h" && (preSecond || m < 45)) continue;
       if (chartRange === "15m" && m < Math.max(0, maxMin - 15)) continue;
       idxs.push(i);
     }
@@ -1053,6 +1055,7 @@
   }
 
   function renderAll(data) {
+    matchStatus = String(data.status || "").toUpperCase();
     renderHero(data);
     renderToolbar(data);
     renderPeriods(data);
