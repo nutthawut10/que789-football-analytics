@@ -4,7 +4,7 @@ from __future__ import annotations
 
 MESSAGES: dict[str, dict[str, str]] = {
     # ── Common ──
-    "app.tagline": {"en": "Match Analytics", "th": "Match Analytics"},
+    "app.tagline": {"en": "Match Analytics", "th": "วิเคราะห์แมตช์"},
     "common.search": {"en": "Search", "th": "ค้นหา"},
     "common.alerts": {"en": "Alerts", "th": "แจ้งเตือน"},
     "common.close": {"en": "Close", "th": "ปิด"},
@@ -55,8 +55,8 @@ MESSAGES: dict[str, dict[str, str]] = {
     "common.more": {"en": "More", "th": "เพิ่มเติม"},
     "common.rules": {"en": "Rules", "th": "เงื่อนไข"},
     "common.evaluate": {"en": "Evaluate", "th": "ประเมิน"},
-    "common.sync_now": {"en": "Sync Now", "th": "Sync Now"},
-    "common.syncing": {"en": "Syncing...", "th": "กำลัง Sync..."},
+    "common.sync_now": {"en": "Sync Now", "th": "ดึงตอนนี้"},
+    "common.syncing": {"en": "Syncing...", "th": "กำลังดึง..."},
     "common.sync_failed": {"en": "Sync failed", "th": "Sync ไม่สำเร็จ"},
     "common.sync_ok": {"en": "OK ({n})", "th": "OK ({n})"},
     "common.unread": {"en": "Unread", "th": "ยังไม่อ่าน"},
@@ -68,7 +68,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     # ── Nav / shell ──
     "nav.live": {"en": "Live", "th": "สด"},
     "nav.history": {"en": "History", "th": "ประวัติ"},
-    "nav.compare": {"en": "Compare", "th": "Compare"},
+    "nav.compare": {"en": "Compare", "th": "เทียบแมตช์"},
     "nav.conditions": {"en": "Conditions", "th": "เงื่อนไข"},
     "nav.guide": {"en": "Guide", "th": "คู่มือ"},
     "nav.lab": {"en": "Lab", "th": "แล็บ"},
@@ -129,7 +129,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "sync.live_cache": {"en": "live cache", "th": "live cache"},
 
     # ── Index / Live board ──
-    "index.title": {"en": "Que789 — Live Score Board", "th": "Que789 — Live Score Board"},
+    "index.title": {"en": "Que789 — Live Score Board", "th": "Que789 — ตารางสกอร์สด"},
     "index.eyebrow": {"en": "Live analytics", "th": "วิเคราะห์สด"},
     "index.tagline": {
         "en": "Score Board · pressure · condition · odds",
@@ -199,7 +199,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "index.unwatch": {"en": "Remove Watch", "th": "เลิก Watch"},
 
     # ── Match ──
-    "match.title": {"en": "Match Analytics — Que789", "th": "Match Analytics — Que789"},
+    "match.title": {"en": "Match Analytics — Que789", "th": "กราฟแมตช์ — Que789"},
     "match.back": {"en": "← Back to matches", "th": "← กลับรายการแมตช์"},
     "match.loading": {"en": "Loading match charts...", "th": "กำลังโหลดกราฟแมตช์..."},
     "match.fail": {"en": "Failed to load match", "th": "โหลดแมตช์ไม่สำเร็จ"},
@@ -947,7 +947,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     },
 
     # ── Compare ──
-    "compare.title": {"en": "Compare — Que789", "th": "Compare — Que789"},
+    "compare.title": {"en": "Compare — Que789", "th": "เทียบแมตช์ — Que789"},
     "compare.eyebrow": {"en": "Side-by-side charts", "th": "เทียบกราฟคู่กัน"},
     "compare.h1": {"en": "Compare Matches", "th": "เทียบแมตช์"},
     "compare.intro": {
