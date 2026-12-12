@@ -31,11 +31,18 @@
       grid: cssVar("--chart-grid", "rgba(140,190,210,0.12)"),
       tick: cssVar("--muted", "#8aa3b5"),
     };
+    const labels = data.chart?.labels || [];
     const dang = data.chart?.dangerous || { home: [], away: [], diff: [] };
+    const maxAbs = Math.max(
+      8,
+      ...dang.home.map((v) => Math.abs(Number(v) || 0)),
+      ...dang.away.map((v) => Math.abs(Number(v) || 0)),
+      ...dang.diff.map((v) => Math.abs(Number(v) || 0))
+    );
     const payload = {
       type: "line",
       data: {
-        labels: data.chart?.labels || [],
+        labels,
         datasets: [
           {
             label: t("common.home"),
@@ -70,6 +77,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: labels.length > 36 ? 0 : 450 },
         plugins: {
           legend: { display: true, labels: { color: colors.tick, font: { family: "Prompt", size: 11 } } },
           tooltip: {
@@ -84,7 +92,12 @@
         },
         scales: {
           x: { ticks: { color: colors.tick, maxTicksLimit: 10 }, grid: { color: colors.grid } },
-          y: { ticks: { color: colors.tick, callback: (v) => Math.abs(v) }, grid: { color: colors.grid } },
+          y: {
+            suggestedMin: -(maxAbs + 2),
+            suggestedMax: maxAbs + 2,
+            ticks: { color: colors.tick, callback: (v) => Math.abs(v) },
+            grid: { color: colors.grid },
+          },
         },
       },
     };
@@ -113,8 +126,8 @@
     const sigs = data.signals || [];
     metaEl.innerHTML = `
       <div class="compare-period">
-        <span>1H DA ${p1?.ready ? `${p1.dang_attacks_home}-${p1.dang_attacks_away}` : "—"}</span>
-        <span>2H DA ${p2?.ready ? `${p2.dang_attacks_home}-${p2.dang_attacks_away}` : "—"}</span>
+        <span>1H ${t("history.stat_da")} ${p1?.ready ? `${p1.dang_attacks_home}-${p1.dang_attacks_away}` : "—"}</span>
+        <span>2H ${t("history.stat_da")} ${p2?.ready ? `${p2.dang_attacks_home}-${p2.dang_attacks_away}` : "—"}</span>
         <span>${t("compare.signals_n", { n: sigs.length })}</span>
       </div>
       <p class="muted">${esc(data.analysis?.title || "")}</p>

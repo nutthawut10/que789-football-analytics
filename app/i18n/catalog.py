@@ -936,16 +936,16 @@ MESSAGES: dict[str, dict[str, str]] = {
 
     # ── Compare ──
     "compare.title": {"en": "Compare — Que789", "th": "Compare — Que789"},
-    "compare.eyebrow": {"en": "Side-by-side charts", "th": "Side-by-side charts"},
-    "compare.h1": {"en": "Compare Matches", "th": "Compare Matches"},
+    "compare.eyebrow": {"en": "Side-by-side charts", "th": "เทียบกราฟคู่กัน"},
+    "compare.h1": {"en": "Compare Matches", "th": "เทียบแมตช์"},
     "compare.intro": {
         "en": "Load two match IDs to compare Dangerous Attacks charts",
-        "th": "ใส่ match id สองคู่เพื่อเทียบกราฟ Dangerous Attacks",
+        "th": "ใส่รหัสสองคู่เพื่อเทียบกราฟ Dangerous Attacks",
     },
     "compare.match_a": {"en": "Match A", "th": "แมตช์ A"},
     "compare.match_b": {"en": "Match B", "th": "แมตช์ B"},
     "compare.load": {"en": "Load comparison", "th": "โหลดเปรียบเทียบ"},
-    "compare.id_ph": {"en": "match id", "th": "match id"},
+    "compare.id_ph": {"en": "match id", "th": "รหัสแมตช์"},
     "compare.placeholder": {"en": "Select an id, then load", "th": "เลือก id แล้วกดโหลด"},
     "compare.missing": {"en": "Match not found", "th": "ไม่พบแมตช์"},
 
