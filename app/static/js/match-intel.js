@@ -430,7 +430,7 @@
       } catch (e) {}
       oddsMove.hidden = false;
       oddsMove.innerHTML = `<span class="odds-move-pill">${esc(
-        odds.mode || "odds"
+        odds.mode === "live" ? t("match.odds_live") : t("match.odds_pre")
       )}</span><span>${t("intel.odds_base")}</span>`;
       return;
     }
@@ -450,7 +450,7 @@
     oddsMove.hidden = false;
     oddsMove.innerHTML = parts.length
       ? `<span class="odds-move-pill">${t("intel.vs_session")}</span><span>${esc(parts.join(" · "))}</span>`
-      : `<span class="odds-move-pill">${esc(odds.mode || "odds")}</span><span>${t("intel.odds_flat")}</span>`;
+      : `<span class="odds-move-pill">${esc(odds.mode === "live" ? t("match.odds_live") : t("match.odds_pre"))}</span><span>${t("intel.odds_flat")}</span>`;
     // refresh baseline lightly every ~2 min
     if (Date.now() - (base.at || 0) > 120000) {
       try {

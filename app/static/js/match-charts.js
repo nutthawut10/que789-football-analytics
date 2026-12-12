@@ -905,7 +905,7 @@
       return;
     }
     oddsPanel.hidden = false;
-    const mode = odds.mode === "live" ? "LIVE" : "PRE-MATCH";
+    const mode = odds.mode === "live" ? t("match.odds_live") : t("match.odds_pre");
     const blocked = odds.flags?.blocked ? t("match.suspended") : "";
     if (oddsBadge) oddsBadge.textContent = mode + blocked;
     if (oddsMeta) {
