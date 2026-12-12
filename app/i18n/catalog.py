@@ -610,7 +610,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "cond.reset": {"en": "Reset form", "th": "ล้างฟอร์ม"},
     "cond.tg.title": {"en": "Telegram Notify", "th": "แจ้งเตือน Telegram"},
     "cond.tg.sub": {"en": "Bot Token · Chat ID · Quiet hours", "th": "โทเคนบอท · รหัสแชท · ช่วงเงียบ"},
-    "cond.tg.setup": {"en": "How to set up Telegram (Token / Chat ID)", "th": "วิธีตั้งค่า Telegram (Token / Chat ID)"},
+    "cond.tg.setup": {"en": "How to set up Telegram (Token / Chat ID)", "th": "วิธีตั้งค่า Telegram (โทเคน / รหัสแชท)"},
     "cond.tg.step1": {
         "en": "Open Telegram and search @BotFather",
         "th": "เปิด Telegram แล้วค้นหา @BotFather",
@@ -635,8 +635,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Optional: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env, then restart",
         "th": "ทางเลือก: ใส่ TELEGRAM_BOT_TOKEN และ TELEGRAM_CHAT_ID ใน .env แล้วรีสตาร์ทเซิร์ฟเวอร์",
     },
-    "cond.tg.token": {"en": "Bot Token", "th": "Bot Token"},
-    "cond.tg.chat_id": {"en": "Chat ID", "th": "Chat ID"},
+    "cond.tg.token": {"en": "Bot Token", "th": "โทเคนบอท"},
+    "cond.tg.chat_id": {"en": "Chat ID", "th": "รหัสแชท"},
+    "cond.unit_min": {"en": "min", "th": "นาที"},
     "cond.tg.chat_ph": {
         "en": "e.g. 987654321 or -10012...",
         "th": "เช่น 987654321 หรือ -10012...",
