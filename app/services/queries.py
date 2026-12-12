@@ -38,23 +38,68 @@ def _delta(latest, previous) -> int | None:
         return None
 
 
+def _span_gains(r: dict, dang_h: int, dang_a: int, tag: str) -> dict:
+    """Gains from the latest snapshot back to the row aliased as ``tag``."""
+    shot_on_h = int(r.get("shot_on_home") or 0)
+    shot_on_a = int(r.get("shot_on_away") or 0)
+    shot_off_h = int(r.get("shot_off_home") or 0)
+    shot_off_a = int(r.get("shot_off_away") or 0)
+    prev_on_h = r.get(f"{tag}_shot_on_home")
+    prev_on_a = r.get(f"{tag}_shot_on_away")
+    prev_off_h = r.get(f"{tag}_shot_off_home")
+    prev_off_a = r.get(f"{tag}_shot_off_away")
+    return {
+        "dang_h": _delta(dang_h, r.get(f"{tag}_dang_home")),
+        "dang_a": _delta(dang_a, r.get(f"{tag}_dang_away")),
+        "on_h": _delta(shot_on_h, prev_on_h),
+        "on_a": _delta(shot_on_a, prev_on_a),
+        "shot_h": _delta(
+            shot_on_h + shot_off_h,
+            None if prev_on_h is None else int(prev_on_h or 0) + int(prev_off_h or 0),
+        ),
+        "shot_a": _delta(
+            shot_on_a + shot_off_a,
+            None if prev_on_a is None else int(prev_on_a or 0) + int(prev_off_a or 0),
+        ),
+        "cor_h": _delta(r.get("corners_home") or 0, r.get(f"{tag}_corners_home")),
+        "cor_a": _delta(r.get("corners_away") or 0, r.get(f"{tag}_corners_away")),
+    }
+
+
 def _window_stats(r: dict, dang_h: int, dang_a: int) -> dict:
-    """Gains versus the snapshot about 8 minutes earlier, for the live board."""
-    dang_gain_home = _delta(dang_h, r.get("prev_dang_home"))
-    dang_gain_away = _delta(dang_a, r.get("prev_dang_away"))
+    """Gains for the 5, 8 and 10 minute windows the chart uses."""
+    w8 = _span_gains(r, dang_h, dang_a, "prev")
+    w5 = _span_gains(r, dang_h, dang_a, "p5")
+    w10 = _span_gains(r, dang_h, dang_a, "p10")
     shot_on_h = int(r.get("shot_on_home") or 0)
     shot_on_a = int(r.get("shot_on_away") or 0)
     shot_off_h = int(r.get("shot_off_home") or 0)
     shot_off_a = int(r.get("shot_off_away") or 0)
     return {
-        "dang_gain_home": dang_gain_home,
-        "dang_gain_away": dang_gain_away,
-        "shot_on_gain_home": _delta(shot_on_h, r.get("prev_shot_on_home")),
-        "shot_on_gain_away": _delta(shot_on_a, r.get("prev_shot_on_away")),
-        "shot_gain_home": _delta(shot_on_h + shot_off_h, None if r.get("prev_shot_on_home") is None else int(r.get("prev_shot_on_home") or 0) + int(r.get("prev_shot_off_home") or 0)),
-        "shot_gain_away": _delta(shot_on_a + shot_off_a, None if r.get("prev_shot_on_away") is None else int(r.get("prev_shot_on_away") or 0) + int(r.get("prev_shot_off_away") or 0)),
-        "corner_gain_home": _delta(r.get("corners_home") or 0, r.get("prev_corners_home")),
-        "corner_gain_away": _delta(r.get("corners_away") or 0, r.get("prev_corners_away")),
+        "dang_gain_home": w8["dang_h"],
+        "dang_gain_away": w8["dang_a"],
+        "shot_on_gain_home": w8["on_h"],
+        "shot_on_gain_away": w8["on_a"],
+        "shot_gain_home": w8["shot_h"],
+        "shot_gain_away": w8["shot_a"],
+        "corner_gain_home": w8["cor_h"],
+        "corner_gain_away": w8["cor_a"],
+        "dang_gain_home_5": w5["dang_h"],
+        "dang_gain_away_5": w5["dang_a"],
+        "shot_on_gain_home_5": w5["on_h"],
+        "shot_on_gain_away_5": w5["on_a"],
+        "shot_gain_home_5": w5["shot_h"],
+        "shot_gain_away_5": w5["shot_a"],
+        "corner_gain_home_5": w5["cor_h"],
+        "corner_gain_away_5": w5["cor_a"],
+        "dang_gain_home_10": w10["dang_h"],
+        "dang_gain_away_10": w10["dang_a"],
+        "shot_on_gain_home_10": w10["on_h"],
+        "shot_on_gain_away_10": w10["on_a"],
+        "shot_gain_home_10": w10["shot_h"],
+        "shot_gain_away_10": w10["shot_a"],
+        "corner_gain_home_10": w10["cor_h"],
+        "corner_gain_away_10": w10["cor_a"],
         "shots_known": (shot_on_h + shot_on_a + shot_off_h + shot_off_a) > 0,
     }
 
@@ -130,7 +175,7 @@ SELECT
   p.shot_off_away AS prev_shot_off_away,
   p.corners_home AS prev_corners_home,
   p.corners_away AS prev_corners_away,
-  {counts}
+  {extra_cols}{counts}
   w.id AS watch_id
 FROM matches m
 JOIN teams th ON th.id = m.home_team_id
@@ -150,14 +195,44 @@ LEFT JOIN match_snapshots p ON p.id = (
   ORDER BY p2.minute DESC, p2.id DESC
   LIMIT 1
 )
+{extra_joins}
 """
 
+def _snap_join(alias: str, minutes_back: int) -> str:
+    return f"""
+LEFT JOIN match_snapshots {alias} ON {alias}.id = (
+  SELECT {alias}s.id FROM match_snapshots {alias}s
+  WHERE {alias}s.match_id = m.id
+    AND {alias}s.minute <= GREATEST(0, COALESCE(s.minute, 0) - {minutes_back})
+  ORDER BY {alias}s.minute DESC, {alias}s.id DESC
+  LIMIT 1
+)
+"""
+
+
+def _snap_cols(alias: str) -> str:
+    return f"""{alias}.dang_attacks_home AS {alias}_dang_home,
+  {alias}.dang_attacks_away AS {alias}_dang_away,
+  {alias}.shot_on_home AS {alias}_shot_on_home,
+  {alias}.shot_on_away AS {alias}_shot_on_away,
+  {alias}.shot_off_home AS {alias}_shot_off_home,
+  {alias}.shot_off_away AS {alias}_shot_off_away,
+  {alias}.corners_home AS {alias}_corners_home,
+  {alias}.corners_away AS {alias}_corners_away,
+  """
+
+
 _MATCH_SELECT = _MATCH_SELECT_TMPL.format(
+    extra_cols="",
+    extra_joins="",
     counts="""(SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) AS snapshot_count,
   (SELECT COUNT(*) FROM match_events ex WHERE ex.match_id=m.id) AS event_count,"""
 )
 # Live rows only need to know whether any snapshot exists, for the clock label.
+# 5′ and 10′ joins let the board pick the same clearest window as the match page.
 _LIVE_MATCH_SELECT = _MATCH_SELECT_TMPL.format(
+    extra_cols=_snap_cols("p5") + _snap_cols("p10"),
+    extra_joins=_snap_join("p5", 5) + _snap_join("p10", 10),
     counts="""CASE WHEN s.id IS NULL THEN 0 ELSE 1 END AS snapshot_count,
   0 AS event_count,"""
 )

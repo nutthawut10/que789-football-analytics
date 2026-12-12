@@ -55,35 +55,51 @@
     return "0'";
   }
 
+  function windowFinish(s, span, side) {
+    const suffix = span === 8 ? "" : `_${span}`;
+    const cor =
+      (Number(s[`corner_gain_home${suffix}`]) || 0) -
+      (Number(s[`corner_gain_away${suffix}`]) || 0);
+    if (!s.shots_known) return side === "home" ? cor >= 1 : cor <= -1;
+    const on =
+      Number(s[side === "home" ? `shot_on_gain_home${suffix}` : `shot_on_gain_away${suffix}`]) || 0;
+    const shots =
+      Number(s[side === "home" ? `shot_gain_home${suffix}` : `shot_gain_away${suffix}`]) || 0;
+    const corLead = side === "home" ? cor >= 1 : cor <= -1;
+    return on >= 1 || (shots >= 1 && corLead);
+  }
+
   function pressureSide(m) {
     const el = Number(m.elapsed || 0);
     // Soccer789 rule: wait 15' before reading the shape.
     if (el > 0 && el < 15) return "neutral";
     const s = m.stats || {};
-    const hasWindow = s.dang_gain_home != null && s.dang_gain_away != null;
-    const lead = hasWindow
-      ? Number(s.dang_gain_home) - Number(s.dang_gain_away)
-      : Number(s.diff || 0);
-    const shotsKnown = !!s.shots_known;
-    const cor = hasWindow
-      ? (Number(s.corner_gain_home) || 0) - (Number(s.corner_gain_away) || 0)
-      : (Number(s.corners_home) || 0) - (Number(s.corners_away) || 0);
-    let finishHome;
-    let finishAway;
-    if (shotsKnown) {
-      const onH = Number(s.shot_on_gain_home) || 0;
-      const onA = Number(s.shot_on_gain_away) || 0;
-      const shH = Number(s.shot_gain_home) || 0;
-      const shA = Number(s.shot_gain_away) || 0;
-      finishHome = onH >= 1 || (shH >= 1 && cor >= 1);
-      finishAway = onA >= 1 || (shA >= 1 && cor <= -1);
-    } else {
-      finishHome = cor >= 1;
-      finishAway = cor <= -1;
+    // Same choice as the match page: largest gap of at least 5 among 5′, 8′ and 10′.
+    let best = null;
+    let sawWindow = false;
+    for (const span of [5, 8, 10]) {
+      const suffix = span === 8 ? "" : `_${span}`;
+      const home = s[`dang_gain_home${suffix}`];
+      const away = s[`dang_gain_away${suffix}`];
+      if (home == null || away == null) continue;
+      sawWindow = true;
+      const lead = Number(home) - Number(away);
+      const mag = Math.abs(lead);
+      if (mag < 5) continue;
+      const side = lead > 0 ? "home" : "away";
+      if (!best || mag > best.mag) best = { span, side, mag };
     }
-    if (lead >= 5 && finishHome) return "home";
-    if (lead <= -5 && finishAway) return "away";
-    return "neutral";
+    if (sawWindow) return best && windowFinish(s, best.span, best.side) ? best.side : "neutral";
+    const lead = Number(s.diff || 0);
+    const cor = (Number(s.corners_home) || 0) - (Number(s.corners_away) || 0);
+    if (Math.abs(lead) < 5) return "neutral";
+    const side = lead > 0 ? "home" : "away";
+    const finish = s.shots_known
+      ? false
+      : side === "home"
+        ? cor >= 1
+        : cor <= -1;
+    return finish ? side : "neutral";
   }
 
   function isHot(m) {
@@ -583,6 +599,14 @@
           s.dang_attacks_away,
           s.dang_gain_home,
           s.dang_gain_away,
+          s.dang_gain_home_5,
+          s.dang_gain_away_5,
+          s.dang_gain_home_10,
+          s.dang_gain_away_10,
+          s.corner_gain_home_5,
+          s.corner_gain_away_5,
+          s.corner_gain_home_10,
+          s.corner_gain_away_10,
           s.corners_home,
           s.corners_away,
           ah.line,
