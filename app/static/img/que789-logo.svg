@@ -1,22 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Que789">
   <defs>
-    <linearGradient id="ring" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2dd4bf"/>
-      <stop offset="100%" stop-color="#0f766e"/>
+    <linearGradient id="qbg789" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64D2FF"/>
+      <stop offset="46%" stop-color="#0A84FF"/>
+      <stop offset="100%" stop-color="#5E5CE6"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#071018"/>
-  <!-- Q body -->
-  <circle cx="29.5" cy="30" r="17" fill="none" stroke="url(#ring)" stroke-width="7"/>
-  <!-- Analytics pitch axis -->
-  <g fill="#5eead4" stroke="none">
-    <rect x="18.4" y="37.6" width="4.2" height="4.2" rx="0.9" transform="rotate(-45 20.5 39.7)"/>
-    <rect x="36.8" y="19.2" width="4.2" height="4.2" rx="0.9" transform="rotate(-45 38.9 21.3)"/>
-    <circle cx="29.5" cy="30" r="2.55"/>
-  </g>
-  <line x1="20.5" y1="39.7" x2="38.9" y2="21.3" stroke="#5eead4" stroke-width="2.15" stroke-linecap="round"/>
-  <!-- Q tail -->
-  <path d="M39.2 42.2 L49.5 53.2" stroke="url(#ring)" stroke-width="7" stroke-linecap="round"/>
-  <!-- 7 mark -->
-  <path d="M40.8 23.2 H54.2 L46.6 40.6" fill="none" stroke="#2dd4bf" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="16" fill="url(#qbg789)"/>
+  <circle cx="29" cy="29.5" r="13.2" fill="none" stroke="#fff" stroke-width="5.4"/>
+  <path d="M37.6 39.2 L47.6 50.4" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>
+  <circle cx="49.2" cy="15.2" r="4.1" fill="#30D158"/>
+  <circle cx="49.2" cy="15.2" r="4.1" fill="none" stroke="#ffffff" stroke-width="1.5"/>
 </svg>

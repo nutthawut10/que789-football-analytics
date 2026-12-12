@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="Que789">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/que789-logo.png') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/que789-logo.png') }}?v=3">
   <title>{% block title %}Que789 Live{% endblock %}</title>
   {% set seo_desc %}{% block meta_description %}{% if lang == 'th' %}Que789 วิเคราะห์บอลสดแบบเรียลไทม์สไตล์ Soccer789 ดึงข้อมูล Dangerous Attacks, เตะมุม, Handicap และ O/U จาก TotalCorner พร้อมกราฟและแจ้งเตือนอัตโนมัติ{% else %}Que789 — Real-time live football analytics inspired by Soccer789. Track Dangerous Attacks, Corners, Handicap, and O/U lines from TotalCorner with interactive charts and condition alerts.{% endif %}{% endblock %}{% endset %}
   {% set canon_url = request.base_url.replace('http://', 'https://') if request.host == '789.nutthawut.dev' else request.base_url %}
@@ -96,7 +96,7 @@
       <div class="topbar-brand-row">
         <a class="brand" href="{{ url_for('views.index') }}" title="Que789">
           <span class="brand-mark" aria-hidden="true">
-            <img class="brand-logo" src="{{ url_for('static', filename='img/que789-logo.svg') }}" alt="Que789" width="40" height="40" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/que789-logo.png') }}'">
+            <img class="brand-logo" src="{{ url_for('static', filename='img/que789-logo.svg') }}?v=3" alt="Que789" width="40" height="40" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/que789-logo.png') }}?v=3'">
           </span>
           <span class="brand-text">
             <strong>Que789</strong>

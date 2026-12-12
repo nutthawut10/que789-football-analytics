@@ -57,15 +57,32 @@
 
   function pressureSide(m) {
     const el = Number(m.elapsed || 0);
-    // Soccer789 rule (docs.soccer789.com/basicchart): wait 15' warmup for clear game shape
+    // Soccer789 rule: wait 15' before reading the shape.
     if (el > 0 && el < 15) return "neutral";
     const s = m.stats || {};
-    const diff = s.diff || 0;
-    const crnDiff = (s.corners_home || 0) - (s.corners_away || 0);
-    const goalDiff = (m.home_goals || 0) - (m.away_goals || 0);
-    // Big lead caution (e.g. 5-0): ignore losing team's late desperation attacks
-    if (diff >= 5 && crnDiff >= 0 && goalDiff > -3) return "home";
-    if (diff <= -5 && crnDiff <= 0 && goalDiff < 3) return "away";
+    const hasWindow = s.dang_gain_home != null && s.dang_gain_away != null;
+    const lead = hasWindow
+      ? Number(s.dang_gain_home) - Number(s.dang_gain_away)
+      : Number(s.diff || 0);
+    const shotsKnown = !!s.shots_known;
+    const cor = hasWindow
+      ? (Number(s.corner_gain_home) || 0) - (Number(s.corner_gain_away) || 0)
+      : (Number(s.corners_home) || 0) - (Number(s.corners_away) || 0);
+    let finishHome;
+    let finishAway;
+    if (shotsKnown) {
+      const onH = Number(s.shot_on_gain_home) || 0;
+      const onA = Number(s.shot_on_gain_away) || 0;
+      const shH = Number(s.shot_gain_home) || 0;
+      const shA = Number(s.shot_gain_away) || 0;
+      finishHome = onH >= 1 || (shH >= 1 && cor >= 1);
+      finishAway = onA >= 1 || (shA >= 1 && cor <= -1);
+    } else {
+      finishHome = cor >= 1;
+      finishAway = cor <= -1;
+    }
+    if (lead >= 5 && finishHome) return "home";
+    if (lead <= -5 && finishAway) return "away";
     return "neutral";
   }
 
@@ -166,11 +183,9 @@
     const side = pressureSide(m);
     const hot = isHot(m);
     const sig = signalLabel(side, hot);
-    const totalDang = Math.max(
-      1,
-      m.stats.dang_attacks_home + m.stats.dang_attacks_away
-    );
-    const homePct = Math.round((m.stats.dang_attacks_home / totalDang) * 100);
+    const st = m.stats || {};
+    const totalDang = Math.max(1, (st.dang_attacks_home || 0) + (st.dang_attacks_away || 0));
+    const homePct = Math.round(((st.dang_attacks_home || 0) / totalDang) * 100);
     const crnTotal = (m.stats.corners_home || 0) + (m.stats.corners_away || 0);
     const crnLine = m.odds?.markets?.corner_line?.line;
     const watched = !!m.watched;
@@ -204,8 +219,8 @@
           </div>
           <div class="sb-match-meta">
             <span>${esc(m.league || "League")}</span>
-            <span class="sb-da">DA ${esc(m.stats.dang_attacks_home)}-${esc(
-              m.stats.dang_attacks_away
+            <span class="sb-da">DA ${esc(st.dang_attacks_home || 0)}-${esc(
+              st.dang_attacks_away || 0
             )}</span>
           </div>
         </a>
@@ -218,7 +233,7 @@
         </div>
         <div class="c-stats" title="Corners">
           <div class="sb-statline">
-            <strong>${esc(m.stats.corners_home)}:${esc(m.stats.corners_away)}</strong>
+            <strong>${esc(st.corners_home || 0)}:${esc(st.corners_away || 0)}</strong>
           </div>
           <em class="sb-badge">${crnLine ? `L ${esc(crnLine)}` : crnTotal}</em>
         </div>

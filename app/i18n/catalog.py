@@ -313,6 +313,18 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Possession roughly matches Dangerous Attacks",
         "th": "Possession สอดคล้องกับ Dangerous Attacks พอสมควร",
     },
+    "intel.poss_missing": {
+        "en": "Possession is not in this feed",
+        "th": "ฟีดนี้ไม่มีตัวเลขการครองบอล",
+    },
+    "intel.false_no_feed": {
+        "en": "Shots are not in this feed — corners are the finish check",
+        "th": "ฟีดนี้ไม่มียิง — ใช้มุมเป็นการจบสกอร์",
+    },
+    "intel.check_corners": {
+        "en": "Corner gain supports the press ({n})",
+        "th": "มุมที่เพิ่มสนับสนุนการบุก ({n})",
+    },
     "intel.check_min15": {
         "en": "Minute ≥ 15 (now {n}')",
         "th": "นาที ≥ 15 (ตอนนี้ {n}')",
@@ -356,6 +368,14 @@ MESSAGES: dict[str, dict[str, str]] = {
     "analysis.away_press": {
         "en": "Away pressing clearly + shot chances",
         "th": "ทีมเยือนบุกชัด + มีโอกาสยิง",
+    },
+    "analysis.home_corners": {
+        "en": "Home pressing clearly + corner gain",
+        "th": "เจ้าบ้านบุกชัด + มุมเพิ่มในช่วงนี้",
+    },
+    "analysis.away_corners": {
+        "en": "Away pressing clearly + corner gain",
+        "th": "ทีมเยือนบุกชัด + มุมเพิ่มในช่วงนี้",
     },
     "analysis.home_false": {
         "en": "Home attacks a lot but finishes poorly",

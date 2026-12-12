@@ -135,6 +135,8 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         metrics["best_lead"] = lead
         metrics["best_side"] = side
         metrics["best_window"] = window_g["window"]
+        metrics["corner_gain_home"] = window_g["cor_home"]
+        metrics["corner_gain_away"] = window_g["cor_away"]
         shots_known = _shots_recorded(last)
         metrics["shots_known"] = shots_known
         efficient = _efficient(window_g, side) if shots_known else _corner_support(window_g, side)
@@ -152,11 +154,13 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             if shots_known
             else "Clear DA push, no corner gain in that window, and this feed has no shots"
         )
+        press_key = "analysis.home_press" if shots_known else "analysis.home_corners"
+        away_key = "analysis.away_press" if shots_known else "analysis.away_corners"
         if side == "home" and efficient:
             return _result(
                 True,
                 "home_pressure",
-                "analysis.home_press",
+                press_key,
                 "success",
                 [
                     f"Home DA +{home_gain} vs Away +{away_gain} ({span}′)",
@@ -168,7 +172,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             return _result(
                 True,
                 "away_pressure",
-                "analysis.away_press",
+                away_key,
                 "success",
                 [
                     f"Away DA +{away_gain} vs Home +{home_gain} ({span}′)",
@@ -237,7 +241,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         "neutral",
         [
             f"5–10′ DA gap stays under 5 (10′ {w10['lead_home']:+d}, 20′ {w20['lead_home']:+d})",
-            f"Possession {last.get('possession_home', 50)}% - {last.get('possession_away', 50)}%",
+            _possession_line(last),
         ],
         metrics,
     )
@@ -294,6 +298,14 @@ def _window_gains(snaps: list[dict], minute: int, window: int) -> dict:
         "cor_home": cor_h,
         "cor_away": cor_a,
     }
+
+
+def _possession_line(last: dict) -> str:
+    home = int(last.get("possession_home") or 0)
+    away = int(last.get("possession_away") or 0)
+    if home <= 0 and away <= 0:
+        return "Possession is not in this feed"
+    return f"Possession {home}% - {away}%"
 
 
 def _shots_recorded(last: dict) -> bool:

@@ -32,6 +32,13 @@ def _snap_at(snaps: list[dict], minute: int) -> dict:
     return best
 
 
+def _shots_recorded(row: dict | None) -> bool:
+    if not row:
+        return False
+    keys = ("shot_on_home", "shot_on_away", "shot_off_home", "shot_off_away")
+    return any(_i(row, key) > 0 for key in keys)
+
+
 def _i(row: dict | None, key: str, default: int = 0) -> int:
     if not row:
         return default
@@ -59,9 +66,16 @@ def _window_block(snaps: list[dict], minute: int, window: int) -> dict:
     h_cor = _i(last, "corners_home") - _i(past, "corners_home")
     a_cor = _i(last, "corners_away") - _i(past, "corners_away")
     lead = "home" if h_da - a_da >= 5 else "away" if a_da - h_da >= 5 else "neutral"
-    pressing = lead != "neutral" and (
-        (lead == "home" and h_sh >= 1) or (lead == "away" and a_sh >= 1)
-    )
+    shots_known = _shots_recorded(last)
+    if shots_known:
+        pressing = lead != "neutral" and (
+            (lead == "home" and (h_on >= 1 or (h_sh >= 1 and h_cor - a_cor >= 1)))
+            or (lead == "away" and (a_on >= 1 or (a_sh >= 1 and a_cor - h_cor >= 1)))
+        )
+    else:
+        pressing = lead != "neutral" and (
+            (lead == "home" and h_cor - a_cor >= 1) or (lead == "away" and a_cor - h_cor >= 1)
+        )
     return {
         "window": window,
         "ready": True,
@@ -97,8 +111,35 @@ def _shot_quality(snaps: list[dict]) -> dict:
     # False pressure: last 10' DA lead without shots
     minute = _i(last, "minute")
     w = _window_block(snaps, minute, 10)
-    false_home = w["side"] == "home" and w["home_shots"] <= 0 and w["da_lead"] >= 5
-    false_away = w["side"] == "away" and w["away_shots"] <= 0 and w["da_lead"] >= 5
+    shots_known = _shots_recorded(last)
+    if shots_known:
+        false_home = w["side"] == "home" and w["home_shots"] <= 0 and w["da_lead"] >= 5
+        false_away = w["side"] == "away" and w["away_shots"] <= 0 and w["da_lead"] >= 5
+        false_label = (
+            _tr("intel.false_home")
+            if false_home
+            else _tr("intel.false_away")
+            if false_away
+            else _tr("intel.false_none")
+        )
+    else:
+        false_home = (
+            w["side"] == "home"
+            and w["da_lead"] >= 5
+            and int(w.get("home_corners") or 0) - int(w.get("away_corners") or 0) < 1
+        )
+        false_away = (
+            w["side"] == "away"
+            and w["da_lead"] >= 5
+            and int(w.get("away_corners") or 0) - int(w.get("home_corners") or 0) < 1
+        )
+        false_label = (
+            _tr("intel.false_home")
+            if false_home
+            else _tr("intel.false_away")
+            if false_away
+            else _tr("intel.false_no_feed")
+        )
     return {
         "ready": True,
         "home": {
@@ -118,13 +159,7 @@ def _shot_quality(snaps: list[dict]) -> dict:
         "false_pressure": {
             "home": false_home,
             "away": false_away,
-            "label": (
-                _tr("intel.false_home")
-                if false_home
-                else _tr("intel.false_away")
-                if false_away
-                else _tr("intel.false_none")
-            ),
+            "label": false_label,
         },
     }
 
@@ -151,15 +186,23 @@ def _zone_markers(snaps: list[dict]) -> list[dict]:
             flips += 1
         if side != "neutral":
             prev_side = side
+        shots_known = _shots_recorded(snaps[-1])
+        cor_home = int(w.get("home_corners") or 0)
+        cor_away = int(w.get("away_corners") or 0)
+        corner_support = (side == "home" and cor_home - cor_away >= 1) or (
+            side == "away" and cor_away - cor_home >= 1
+        )
         # Oscillating pressure = avoid
         if flips >= 2 and side != "neutral" and abs(h - a) >= 4:
             kind, label = "avoid", _tr("intel.zone_avoid")
             flips = 0
         elif w.get("pressing") or (abs(h - a) >= 5 and (sh >= 1 or sa >= 1)):
             kind, label = "interest", _tr("intel.zone_interest")
+        elif not shots_known and abs(h - a) >= 5 and corner_support:
+            kind, label = "interest", _tr("intel.zone_interest")
         elif minute >= 60 and abs(h - a) >= 5:
             kind, label = "late", _tr("intel.zone_late")
-        elif abs(h - a) >= 6 and sh + sa == 0:
+        elif shots_known and abs(h - a) >= 6 and sh + sa == 0:
             kind, label = "avoid", _tr("intel.zone_false")
         else:
             continue
@@ -231,8 +274,8 @@ def _possession_vs_da(snaps: list[dict]) -> dict:
     if not snaps:
         return {"ready": False}
     last = snaps[-1]
-    poss_h = _i(last, "possession_home", 50)
-    poss_a = _i(last, "possession_away", 50)
+    poss_h = _i(last, "possession_home", 0)
+    poss_a = _i(last, "possession_away", 0)
     da_h = _i(last, "dang_attacks_home")
     da_a = _i(last, "dang_attacks_away")
     att_h = _i(last, "attacks_home")
@@ -247,7 +290,9 @@ def _possession_vs_da(snaps: list[dict]) -> dict:
         "poss_without_danger_home": poss_h >= 55 and da_h <= da_a,
         "poss_without_danger_away": poss_a >= 55 and da_a <= da_h,
         "note": (
-            _tr("intel.poss_home")
+            _tr("intel.poss_missing")
+            if poss_h <= 0 and poss_a <= 0
+            else _tr("intel.poss_home")
             if poss_h >= 55 and da_h <= da_a
             else _tr("intel.poss_away")
             if poss_a >= 55 and da_a <= da_h
@@ -268,15 +313,37 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
     sh = int(metrics.get("shot_home_gain") or 0) + int(metrics.get("shot_away_gain") or 0)
     on_window = int(metrics.get("shot_on_home_gain") or 0) + int(metrics.get("shot_on_away_gain") or 0)
     signal = (analysis or {}).get("signal") or "wait"
+    shots_known = metrics.get("shots_known")
+    if shots_known is False:
+        corner_gain = abs(
+            int(metrics.get("corner_gain_home") or 0) - int(metrics.get("corner_gain_away") or 0)
+        )
+        shot_item = {
+            "key": "shots",
+            "ok": bool(metrics.get("efficient")),
+            "label": _tr("intel.check_corners", n=corner_gain),
+        }
+        on_item = {
+            "key": "on",
+            "ok": bool(metrics.get("efficient")),
+            "label": _tr("intel.false_no_feed"),
+        }
+    else:
+        shot_item = {
+            "key": "shots",
+            "ok": sh >= 1 or on_window >= 1,
+            "label": _tr("intel.check_shots", n=max(sh, on_window)),
+        }
+        on_item = {
+            "key": "on",
+            "ok": on_window >= 1,
+            "label": _tr("intel.check_on"),
+        }
     items = [
         {"key": "min15", "ok": minute >= 15, "label": _tr("intel.check_min15", n=minute)},
         {"key": "da5", "ok": da_lead >= 5 or signal in {"home_pressure", "away_pressure"}, "label": _tr("intel.check_da5", n=da_lead)},
-        {"key": "shots", "ok": sh >= 1 or on_window >= 1, "label": _tr("intel.check_shots", n=max(sh, on_window))},
-        {
-            "key": "on",
-            "ok": on_window >= 1 or bool(metrics.get("efficient")),
-            "label": _tr("intel.check_on"),
-        },
+        shot_item,
+        on_item,
         {
             "key": "osc",
             "ok": signal != "avoid",

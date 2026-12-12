@@ -29,6 +29,36 @@ def _coalesce_elapsed(status: str | None, elapsed, snap_minute=None) -> int:
     return 0
 
 
+def _delta(latest, previous) -> int | None:
+    if previous is None or latest is None:
+        return None
+    try:
+        return int(latest) - int(previous)
+    except (TypeError, ValueError):
+        return None
+
+
+def _window_stats(r: dict, dang_h: int, dang_a: int) -> dict:
+    """Gains versus the snapshot about 8 minutes earlier, for the live board."""
+    dang_gain_home = _delta(dang_h, r.get("prev_dang_home"))
+    dang_gain_away = _delta(dang_a, r.get("prev_dang_away"))
+    shot_on_h = int(r.get("shot_on_home") or 0)
+    shot_on_a = int(r.get("shot_on_away") or 0)
+    shot_off_h = int(r.get("shot_off_home") or 0)
+    shot_off_a = int(r.get("shot_off_away") or 0)
+    return {
+        "dang_gain_home": dang_gain_home,
+        "dang_gain_away": dang_gain_away,
+        "shot_on_gain_home": _delta(shot_on_h, r.get("prev_shot_on_home")),
+        "shot_on_gain_away": _delta(shot_on_a, r.get("prev_shot_on_away")),
+        "shot_gain_home": _delta(shot_on_h + shot_off_h, None if r.get("prev_shot_on_home") is None else int(r.get("prev_shot_on_home") or 0) + int(r.get("prev_shot_off_home") or 0)),
+        "shot_gain_away": _delta(shot_on_a + shot_off_a, None if r.get("prev_shot_on_away") is None else int(r.get("prev_shot_on_away") or 0) + int(r.get("prev_shot_off_away") or 0)),
+        "corner_gain_home": _delta(r.get("corners_home") or 0, r.get("prev_corners_home")),
+        "corner_gain_away": _delta(r.get("corners_away") or 0, r.get("prev_corners_away")),
+        "shots_known": (shot_on_h + shot_on_a + shot_off_h + shot_off_a) > 0,
+    }
+
+
 def _serialize_match_row(r: dict) -> dict:
     dang_h = r.get("dang_attacks_home") or 0
     dang_a = r.get("dang_attacks_away") or 0
@@ -70,8 +100,9 @@ def _serialize_match_row(r: dict) -> dict:
             "shot_off_away": r.get("shot_off_away") or 0,
             "corners_home": r.get("corners_home") or 0,
             "corners_away": r.get("corners_away") or 0,
-            "possession_home": r.get("possession_home") or 50,
-            "possession_away": r.get("possession_away") or 50,
+            "possession_home": int(r.get("possession_home") or 0),
+            "possession_away": int(r.get("possession_away") or 0),
+            **_window_stats(r, dang_h, dang_a),
         },
         "last_synced_at": format_dt(r.get("last_synced_at"), with_tz=True),
     }
@@ -91,6 +122,14 @@ SELECT
   s.possession_home, s.possession_away,
   s.attacks_home, s.attacks_away,
   s.minute AS snap_minute,
+  p.dang_attacks_home AS prev_dang_home,
+  p.dang_attacks_away AS prev_dang_away,
+  p.shot_on_home AS prev_shot_on_home,
+  p.shot_on_away AS prev_shot_on_away,
+  p.shot_off_home AS prev_shot_off_home,
+  p.shot_off_away AS prev_shot_off_away,
+  p.corners_home AS prev_corners_home,
+  p.corners_away AS prev_corners_away,
   (SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) AS snapshot_count,
   (SELECT COUNT(*) FROM match_events ex WHERE ex.match_id=m.id) AS event_count,
   w.id AS watch_id
@@ -103,6 +142,13 @@ LEFT JOIN match_snapshots s ON s.id = (
   SELECT s2.id FROM match_snapshots s2
   WHERE s2.match_id = m.id
   ORDER BY s2.minute DESC, s2.id DESC
+  LIMIT 1
+)
+LEFT JOIN match_snapshots p ON p.id = (
+  SELECT p2.id FROM match_snapshots p2
+  WHERE p2.match_id = m.id
+    AND p2.minute <= GREATEST(0, COALESCE(s.minute, 0) - 8)
+  ORDER BY p2.minute DESC, p2.id DESC
   LIMIT 1
 )
 """
