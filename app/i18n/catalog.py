@@ -824,7 +824,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "guide.search_ph": {"en": "Search condition...", "th": "ค้นหาเงื่อนไข..."},
     "guide.filter.enabled": {"en": "Enabled", "th": "เปิดใช้"},
     "guide.filter.disabled": {"en": "Disabled", "th": "ปิดอยู่"},
-    "guide.filter.pack": {"en": "Soccer789 Pack", "th": "Soccer789 Pack"},
+    "guide.filter.pack": {"en": "Soccer789 Pack", "th": "ชุด Soccer789"},
     "guide.risk_low": {"en": "Low", "th": "ต่ำ"},
     "guide.risk_mid": {"en": "Medium", "th": "กลาง"},
     "guide.risk_high": {"en": "High", "th": "สูง"},

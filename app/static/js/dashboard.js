@@ -180,7 +180,7 @@
             <span>${fmtOdd(ah.home)}</span>
             <span>${fmtOdd(ah.away)}</span>
           </div>`
-        : `<div class="sb-odds ah${blocked}" title="Handicap · ${esc(odds.bookmaker || "TotalCorner")}">
+        : `<div class="sb-odds ah${blocked}" title="${esc(t("match.odds_handicap"))} · ${esc(odds.bookmaker || "TotalCorner")}">
             <b>${esc(ah.line || "—")}</b>
             ${ah.pre ? `<span class="sb-muted">(${esc(ah.pre)})</span>` : ""}
           </div>`
@@ -191,7 +191,7 @@
             <span>O ${fmtOdd(ou.over)}</span>
             <span>U ${fmtOdd(ou.under)}</span>
           </div>`
-        : `<div class="sb-odds ou${blocked}" title="Total Goals · ${esc(odds.bookmaker || "TotalCorner")}">
+        : `<div class="sb-odds ou${blocked}" title="${esc(t("match.odds_total_goals"))} · ${esc(odds.bookmaker || "TotalCorner")}">
             <b>${esc(ou.line || "—")}</b>
             ${ou.pre ? `<span class="sb-muted">(${esc(ou.pre)})</span>` : ""}
           </div>`
@@ -249,14 +249,14 @@
             )}</span>
           </div>
         </a>
-        <div class="c-attack" title="Dangerous Attacks share">
+        <div class="c-attack" title="${esc(t("match.stat_da"))}">
           <div class="sb-attack">
             <i class="home" style="width:${homePct == null ? 0 : homePct}%"></i>
             <i class="away" style="width:${awayPct == null ? 0 : awayPct}%"></i>
           </div>
           <small>${homePct == null ? "—" : `${homePct}% · ${awayPct}%`}</small>
         </div>
-        <div class="c-stats" title="Corners">
+        <div class="c-stats" title="${esc(t("match.stat_corners"))}">
           <div class="sb-statline">
             <strong>${esc(st.corners_home || 0)}:${esc(st.corners_away || 0)}</strong>
           </div>

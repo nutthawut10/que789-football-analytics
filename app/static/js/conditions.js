@@ -295,7 +295,7 @@
               a: (data.added || []).length,
             })
           : t("cond.pack_ok"),
-        "Soccer789 Pack"
+        t("cond.presets")
       );
     });
   }
