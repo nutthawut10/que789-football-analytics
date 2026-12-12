@@ -63,8 +63,11 @@
   }
 
   function pressure(m) {
-    const total = Math.max(1, m.stats.dang_attacks_home + m.stats.dang_attacks_away);
-    return Math.round((m.stats.dang_attacks_home / total) * 100);
+    const home = Number(m.stats?.dang_attacks_home) || 0;
+    const away = Number(m.stats?.dang_attacks_away) || 0;
+    const total = home + away;
+    if (total <= 0) return 50;
+    return Math.round((home / total) * 100);
   }
 
   function cardHTML(m) {
@@ -74,7 +77,7 @@
       <a class="match-card history-card" href="/match/${m.id}">
         <div class="league">
           <span>${esc(m.league || "League")}${m.country ? " · " + esc(m.country) : ""}</span>
-          <span class="ft-pill">${hasChart ? "CHART" : "FT"} · ${esc(m.elapsed || 90)}'</span>
+          <span class="ft-pill">${hasChart ? t("history.tag_chart") : t("history.tag_ft")} · ${esc(m.elapsed || 90)}'</span>
         </div>
         <div class="scoreline">
           <div class="team-name">${esc(m.home_name)}</div>
@@ -86,10 +89,10 @@
           <i style="width:${100 - homePct}%"></i>
         </div>
         <div class="mini-stats">
-          <div><strong>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</strong><span>D.Att</span></div>
-          <div><strong>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</strong><span>Cor</span></div>
-          <div><strong>${m.snapshot_count || 0}</strong><span>Snaps</span></div>
-          <div><strong>${m.event_count || 0}</strong><span>Events</span></div>
+          <div><strong>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</strong><span>${t("history.stat_da")}</span></div>
+          <div><strong>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</strong><span>${t("history.stat_cor")}</span></div>
+          <div><strong>${m.snapshot_count || 0}</strong><span>${t("history.stat_snaps")}</span></div>
+          <div><strong>${m.event_count || 0}</strong><span>${t("history.stat_events")}</span></div>
         </div>
         <span class="signal-tag neutral">${esc(fmtWhen(m))}</span>
       </a>
@@ -117,11 +120,11 @@
           </div>
         </div>
         <div class="hr-stats">
-          <span><em>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</em> D.Att</span>
-          <span><em>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</em> Cor</span>
-          <span><em>${m.snapshot_count || 0}</em> snaps</span>
+          <span><em>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</em> ${t("history.stat_da")}</span>
+          <span><em>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</em> ${t("history.stat_cor")}</span>
+          <span><em>${m.snapshot_count || 0}</em> ${t("history.stat_snaps")}</span>
         </div>
-        <div class="hr-tag">${hasChart ? "Chart" : "FT"}</div>
+        <div class="hr-tag">${hasChart ? t("history.tag_chart") : t("history.tag_ft")}</div>
       </a>
     `;
   }
