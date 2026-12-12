@@ -102,11 +102,15 @@
     return finish ? side : "neutral";
   }
 
+  function totalDa(m) {
+    const s = m.stats || {};
+    return (s.dang_attacks_home || 0) + (s.dang_attacks_away || 0);
+  }
+
   function isHot(m) {
     const s = m.stats || {};
-    const totalDa = (s.dang_attacks_home || 0) + (s.dang_attacks_away || 0);
     const totalCrn = (s.corners_home || 0) + (s.corners_away || 0);
-    return totalDa >= 60 || totalCrn >= 8;
+    return totalDa(m) >= 60 || totalCrn >= 8;
   }
 
   function leagueCode(name) {
@@ -479,7 +483,7 @@
     if (filter === "watch") list = list.filter((m) => m.watched);
     if (filter === "home") list = list.filter((m) => pressureSide(m) === "home");
     if (filter === "away") list = list.filter((m) => pressureSide(m) === "away");
-    if (filter === "hot") list = list.filter((m) => isHot(m));
+    if (filter === "hot") list = list.filter((m) => totalDa(m) >= 60);
     return list;
   }
 
