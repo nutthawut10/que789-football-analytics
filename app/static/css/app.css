@@ -1481,6 +1481,7 @@ html[data-theme="light"] .sb-rail {
   border: 1px solid var(--line);
   background: var(--chip-bg);
 }
+.sb-odd-k { display: none; }
 .sb-table { width: 100%; max-width: 100%; }
 @media (min-width: 981px) {
   .sb-table { overflow-x: auto; }
@@ -1753,8 +1754,15 @@ body.sb-refreshing .sb-main {
   .sb-row .c-match { grid-area: match; }
   .sb-row .c-attack { grid-area: atk; }
   .sb-row .c-stats { grid-area: st; justify-content: flex-start; }
-  .sb-row .c-ah { grid-area: ah; }
-  .sb-row .c-ou { grid-area: ou; }
+  .sb-row .c-ah { grid-area: ah; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 0; }
+  .sb-row .c-ou { grid-area: ou; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 0; }
+  .sb-odd-k {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
   .sb-row .c-sig { grid-area: sig; align-self: start; }
   .sb-match-meta { display: flex; }
   .c-attack small { text-align: left; }

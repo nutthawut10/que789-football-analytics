@@ -176,7 +176,10 @@
             ${ou.pre ? `<span class="sb-muted">(${esc(ou.pre)})</span>` : ""}
           </div>`
       : `<span class="sb-muted">—</span>`;
-    return { ah: ahHtml, ou: ouHtml };
+    return {
+      ah: `<span class="sb-odd-k">AH</span>${ahHtml}`,
+      ou: `<span class="sb-odd-k">O/U</span>${ouHtml}`,
+    };
   }
 
   function rowHTML(m) {
@@ -237,7 +240,7 @@
           <div class="sb-statline">
             <strong>${esc(st.corners_home || 0)}:${esc(st.corners_away || 0)}</strong>
           </div>
-          <em class="sb-badge">${crnLine ? `L ${esc(crnLine)}` : crnTotal}</em>
+          <em class="sb-badge">${crnLine ? `C ${esc(crnLine)}` : crnTotal}</em>
         </div>
         <div class="c-ah">${odds.ah}</div>
         <div class="c-ou">${odds.ou}</div>
