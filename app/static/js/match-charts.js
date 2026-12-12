@@ -145,7 +145,10 @@
         group.forEach((g, gi) => {
           const sideColor = g.side === "away" ? colors.away : colors.home;
           const badgeY = chartArea.top + 14 + gi * 22;
-          const badgeW = 46;
+          const own = g.ownGoal ? " · " + t("match.ev.own_goal") : "";
+          const badgeText = `⚽ ${minute}'${own}`;
+          ctx.font = "700 10px Prompt, sans-serif";
+          const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 16;
           const badgeH = 18;
           const bx = Math.min(
             Math.max(x - badgeW / 2, chartArea.left + 2),
@@ -170,11 +173,9 @@
           ctx.stroke();
 
           ctx.fillStyle = "#041018";
-          ctx.font = "700 10px Prompt, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          const own = g.ownGoal ? " OG" : "";
-          ctx.fillText(`⚽ ${minute}'${own}`, bx + badgeW / 2, badgeY);
+          ctx.fillText(badgeText, bx + badgeW / 2, badgeY);
         });
       });
       ctx.restore();
@@ -508,9 +509,9 @@
               const atGoal = (goals || []).filter((g) => Number(g.minute) === Number(minute));
               atGoal.forEach((g) => {
                 lines.push(
-                  `⚽ ${g.side === "away" ? t("common.away") : t("common.home")}${g.ownGoal ? " OG" : ""}${
-                    g.player ? " · " + g.player : ""
-                  }`
+                  `⚽ ${g.side === "away" ? t("common.away") : t("common.home")}${
+                    g.ownGoal ? " · " + t("match.ev.own_goal") : ""
+                  }${g.player ? " · " + g.player : ""}`
                 );
               });
               const atTrig = (triggers || []).filter(
@@ -644,14 +645,14 @@
       labels,
       datasets: [
         {
-          label: "Home On",
+          label: `${t("common.home")} · ${t("match.on_target")}`,
           data: shots.on_home,
           backgroundColor: colors.shotOn,
           borderSkipped: false,
           borderRadius: 3,
         },
         {
-          label: "Home Off",
+          label: `${t("common.home")} · ${t("match.off_target")}`,
           data: shots.off_home,
           backgroundColor: colors.shotOff,
           borderColor: colors.shotOffBorder,
@@ -660,14 +661,14 @@
           borderRadius: 3,
         },
         {
-          label: "Away On",
+          label: `${t("common.away")} · ${t("match.on_target")}`,
           data: shots.on_away,
           backgroundColor: colors.shotOn,
           borderSkipped: false,
           borderRadius: 3,
         },
         {
-          label: "Away Off",
+          label: `${t("common.away")} · ${t("match.off_target")}`,
           data: shots.off_away,
           backgroundColor: colors.shotOff,
           borderColor: colors.shotOffBorder,
