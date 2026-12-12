@@ -1008,6 +1008,26 @@
     `;
   }
 
+  function eventTypeLabel(type) {
+    const key = {
+      corner: "match.ev.corner",
+      goal: "match.ev.goal",
+      "own goal": "match.ev.own_goal",
+      yellow: "match.ev.yellow",
+      "yellow card": "match.ev.yellow",
+      red: "match.ev.red",
+      "red card": "match.ev.red",
+    }[String(type || "").toLowerCase()];
+    return key ? t(key) : type || "";
+  }
+
+  function eventSideLabel(side) {
+    const value = String(side || "").toLowerCase();
+    if (value === "home") return t("common.home");
+    if (value === "away") return t("common.away");
+    return side || "";
+  }
+
   function renderEvents(m) {
     if (!eventCard) return;
     const events = m.events || [];
@@ -1016,13 +1036,16 @@
       ${
         events.length
           ? `<ul class="event-list">${events
-              .map(
-                (e) => `
+              .map((e) => {
+                const detail = String(e.detail || "");
+                const sameAsType = detail.toLowerCase() === String(e.event_type || "").toLowerCase();
+                const extra = e.player_name || (sameAsType ? "" : detail);
+                return `
               <li>
-                <span><span class="min">${esc(e.minute)}'</span> ${esc(e.event_type)} · ${esc(e.team_side)}</span>
-                <span>${esc(e.player_name || e.detail || "")}</span>
-              </li>`
-              )
+                <span><span class="min">${esc(e.minute)}'</span> ${esc(eventTypeLabel(e.event_type))} · ${esc(eventSideLabel(e.team_side))}</span>
+                <span>${esc(extra)}</span>
+              </li>`;
+              })
               .join("")}</ul>`
           : `<div class="empty-state" style="padding:1rem 0">${t("match.no_events")}</div>`
       }
