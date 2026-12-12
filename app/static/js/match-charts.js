@@ -999,8 +999,8 @@
       <div class="stat-rows">
         ${rows
           .map(([label, h, a]) => {
-            const total = Math.max(1, h + a);
-            const hp = Math.round((h / total) * 100);
+            const total = Number(h) + Number(a);
+            const hp = total > 0 ? Math.round((h / total) * 100) : 50;
             return `
             <div class="stat-row">
               <b>${h}</b>
