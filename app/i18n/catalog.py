@@ -379,6 +379,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "th": "เข้าเงื่อนไขที่เปิดใช้อย่างน้อย 1 รายการ",
     },
     "intel.verdict_ready": {"en": "Ready to consider", "th": "พร้อมพิจารณา"},
+    "intel.verdict_finished": {"en": "Finished", "th": "จบแล้ว"},
     "intel.verdict_wait": {"en": "Criteria not met yet", "th": "ยังไม่ครบเกณฑ์"},
 
     "quality.from_events": {"en": "From events", "th": "จากเหตุการณ์"},

@@ -297,7 +297,9 @@ def _possession_vs_da(snaps: list[dict]) -> dict:
     }
 
 
-def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
+def _checklist(
+    snaps: list[dict], analysis: dict, probes: list[dict], status: str | None = None
+) -> dict:
     if not snaps:
         return {"ready": False, "items": [], "score": 0}
     last = snaps[-1]
@@ -355,14 +357,22 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
     scored = [i for i in items if not i.get("neutral")]
     score = sum(1 for i in scored if i["ok"])
     # A clear push with no finish is not a readable attack, even if other boxes are ticked.
-    readable = signal in {"home_pressure", "away_pressure"}
+    # A finished match keeps the shape, but it is no longer a decision.
+    finished = (status or "").upper() in {"FT", "AET", "PEN"}
+    readable = (not finished) and signal in {"home_pressure", "away_pressure"}
+    if finished:
+        verdict = _tr("intel.verdict_finished")
+    elif readable:
+        verdict = _tr("intel.verdict_ready")
+    else:
+        verdict = _tr("intel.verdict_wait")
     return {
         "ready": True,
         "score": score,
         "total": len(scored),
         "pass": readable,
         "items": items,
-        "verdict": _tr("intel.verdict_ready") if readable else _tr("intel.verdict_wait"),
+        "verdict": verdict,
     }
 
 
@@ -511,7 +521,7 @@ def build_match_intel(
         "corners": _corners_timeline(snaps),
         "attacks_series": _attacks_series(snaps),
         "possession": _possession_vs_da(snaps),
-        "checklist": _checklist(snaps, analysis, proximity),
+        "checklist": _checklist(snaps, analysis, proximity, match.get("status")),
         # The match page has no similar-match panel, so skip the extra query.
         "similar": [],
         "export": {
