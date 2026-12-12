@@ -208,7 +208,6 @@
     const totalDang = homeDa + awayDa;
     const homePct = totalDang > 0 ? Math.round((homeDa / totalDang) * 100) : null;
     const awayPct = homePct == null ? null : 100 - homePct;
-    const crnTotal = (m.stats.corners_home || 0) + (m.stats.corners_away || 0);
     const crnLine = m.odds?.markets?.corner_line?.line;
     const watched = !!m.watched;
     const odds = oddsCells(m.odds);
@@ -257,7 +256,7 @@
           <div class="sb-statline">
             <strong>${esc(st.corners_home || 0)}:${esc(st.corners_away || 0)}</strong>
           </div>
-          <em class="sb-badge">${crnLine ? `C ${esc(crnLine)}` : crnTotal}</em>
+          ${crnLine ? `<em class="sb-badge">C ${esc(crnLine)}</em>` : ""}
         </div>
         <div class="c-ah">${odds.ah}</div>
         <div class="c-ou">${odds.ou}</div>
