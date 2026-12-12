@@ -294,26 +294,26 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
             "th": "รอ ≥15' ความต่าง Dangerous Attack ≥5 ในหน้าต่าง จบสกอร์คือยิงเข้ากรอบ หรือยิงพร้อมมุมนำ หรือมุมนำเมื่อฟีดไม่มียิง",
         },
         "triggers": [
-            {"en": "HP · Ticker 1x", "th": "HP · Ticker 1x"},
-            {"en": "Home · DA≥5 · finish in 8′", "th": "Home · DA≥5 · จบใน 8′"},
+            {"en": "HP · Ticker 1x", "th": "HP · สัญญาณครั้งเดียว"},
+            {"en": "Home · DA≥5 · finish in 8′", "th": "เจ้าบ้าน · DA≥5 · จบใน 8′"},
             {"en": "15–85'", "th": "15–85'"},
         ],
         "pros": [
             {"en": "Matches the guide", "th": "ตรงคู่มือ"},
-            {"en": "Easy to read on the chart as Home(+)", "th": "อ่านง่ายบนกราฟ Home(+)"},
-            {"en": "Does not spam", "th": "ไม่ spam"},
+            {"en": "Easy to read on the chart as Home(+)", "th": "อ่านง่ายบนกราฟฝั่งเจ้าบ้าน (+)"},
+            {"en": "Does not spam", "th": "ไม่ยิงสัญญาณซ้ำ"},
         ],
         "cons": [
-            {"en": "Can miss a second wave", "th": "พลาด wave รอบสอง"},
+            {"en": "Can miss a second wave", "th": "พลาดคลื่นรอบสอง"},
             {"en": "Jumpy-stats leagues can false-positive", "th": "ลีกสถิติกระตุกมี false positive"},
         ],
         "best_for": {
             "en": "Next Goal Home",
-            "th": "Next Goal Home",
+            "th": "ล่าประตูเจ้าบ้าน",
         },
         "avoid_when": {
             "en": "Home already leads big and eases off · no shots",
-            "th": "Home นำขาดแล้วผ่อนเกม · ไม่มียิง",
+            "th": "เจ้าบ้านนำขาดแล้วผ่อนเกม",
         },
         "tip": {
             "en": "Watch shot on trailing the DA spike",
@@ -332,19 +332,19 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
             "th": "เกณฑ์เดียวกับ HP แต่โฟกัสฝั่งเยือน",
         },
         "triggers": [
-            {"en": "AP · Ticker 1x", "th": "AP · Ticker 1x"},
-            {"en": "Away · DA≥5 · finish in 8′", "th": "Away · DA≥5 · จบใน 8′"},
+            {"en": "AP · Ticker 1x", "th": "AP · สัญญาณครั้งเดียว"},
+            {"en": "Away · DA≥5 · finish in 8′", "th": "ทีมเยือน · DA≥5 · จบใน 8′"},
         ],
         "pros": [
             {"en": "Catches underdog / counter pressure", "th": "จับ underdog / counter"},
-            {"en": "Does not spam", "th": "ไม่ spam"},
+            {"en": "Does not spam", "th": "ไม่ยิงสัญญาณซ้ำ"},
         ],
         "cons": [
-            {"en": "Away can press briefly then get countered", "th": "Away กดสั้นแล้วโดนสวน"},
+            {"en": "Away can press briefly then get countered", "th": "ทีมเยือนกดสั้นแล้วโดนสวน"},
         ],
         "best_for": {
             "en": "Away Next Goal",
-            "th": "Away Next Goal",
+            "th": "ล่าประตูทีมเยือน",
         },
         "avoid_when": {
             "en": "Away sitting in a deep block",
@@ -368,17 +368,17 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "HPm · Multi", "th": "HPm · Multi"},
-            {"en": "Home · DA≥5 · finish in the window", "th": "Home · DA≥5 · จบในหน้าต่าง"},
+            {"en": "Home · DA≥5 · finish in the window", "th": "เจ้าบ้าน · DA≥5 · จบในหน้าต่าง"},
         ],
         "pros": [
-            {"en": "Won't miss consecutive waves", "th": "ไม่พลาด wave ต่อเนื่อง"},
+            {"en": "Won't miss consecutive waves", "th": "ไม่พลาดคลื่นต่อเนื่อง"},
         ],
         "cons": [
             {"en": "More alerts than once-mode", "th": "แจ้งเตือนบ่อยขึ้น"},
         ],
         "best_for": {
             "en": "Matches where Home presses for long spells",
-            "th": "คู่ Home กดยาว",
+            "th": "คู่ที่เจ้าบ้านกดยาว",
         },
         "avoid_when": {
             "en": "You only want a single signal",
@@ -402,7 +402,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "APm · Multi", "th": "APm · Multi"},
-            {"en": "Away · DA≥5 · finish in the window", "th": "Away · DA≥5 · จบในหน้าต่าง"},
+            {"en": "Away · DA≥5 · finish in the window", "th": "ทีมเยือน · DA≥5 · จบในหน้าต่าง"},
         ],
         "pros": [
             {"en": "Tracks sustained Away pressure", "th": "ไล่แรงกดเยือนต่อเนื่อง"},
@@ -516,7 +516,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         ],
         "best_for": {
             "en": "Home late · Over 2H",
-            "th": "Home late · Over 2H",
+            "th": "เจ้าบ้านท้ายเกม · สูงครึ่งหลัง",
         },
         "avoid_when": {
             "en": "Home already leads big",
@@ -608,7 +608,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "H1 · 1x", "th": "H1 · 1x"},
-            {"en": "1H · 15–45' · Home DA≥5", "th": "1H · 15–45' · Home DA≥5"},
+            {"en": "1H · 15–45' · Home DA≥5", "th": "ครึ่งแรก · 15–45' · เจ้าบ้าน DA≥5"},
         ],
         "pros": [
             {"en": "Skips the early feel-out minutes", "th": "ตัดนาทีแรกที่ยังลองเชิง"},
@@ -706,7 +706,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "what": {
             "en": "Mirror of Late Home, on the away side",
-            "th": "กระจกของ Late Home ฝั่งทีมเยือน",
+            "th": "กระจกของเจ้าบ้านท้ายเกม แต่เป็นฝั่งทีมเยือน",
         },
         "triggers": [
             {"en": "LA · 1x", "th": "LA · 1x"},
@@ -740,7 +740,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "what": {
             "en": "Mirror of Home Rescue. The push needs a corner lead while Away is behind.",
-            "th": "กระจกของ Home Rescue ทีมเยือนต้องตามสกอร์และมีมุมนำ",
+            "th": "กระจกของเจ้าบ้านไล่ตาม ทีมเยือนต้องตามสกอร์และมีมุมนำ",
         },
         "triggers": [
             {"en": "AR · 1x", "th": "AR · 1x"},
