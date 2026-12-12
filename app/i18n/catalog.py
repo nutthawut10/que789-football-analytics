@@ -406,6 +406,72 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "DA is level, only away is finishing",
         "th": "DA ใกล้กัน มีแต่ทีมเยือนที่ได้จบสกอร์",
     },
+    "analysis.side_home": {"en": "Home", "th": "เจ้าบ้าน"},
+    "analysis.side_away": {"en": "Away", "th": "ทีมเยือน"},
+    "analysis.b_minute": {"en": "Minute {minute}", "th": "นาทีที่ {minute}"},
+    "analysis.b_wait": {
+        "en": "Read DA and shots on target over the last 5–10′ after minute 15",
+        "th": "หลังนาทีที่ 15 ให้อ่าน DA และยิงเข้ากรอบในช่วง 5–10 นาทีล่าสุด",
+    },
+    "analysis.b_osc_1": {
+        "en": "Diff reverses by ≥5 across two or more short windows",
+        "th": "Diff กลับทิศอย่างน้อย 5 ในช่วงสั้นสองช่วงขึ้นไป",
+    },
+    "analysis.b_osc_2": {
+        "en": "Attack and defend keep swapping — skip",
+        "th": "รุกกับรับสลับกัน — ข้าม",
+    },
+    "analysis.b_flip_burst": {"en": "{side} +{dang} DA in 4′", "th": "{side} +{dang} DA ใน 4′"},
+    "analysis.b_flip_cash": {
+        "en": "Previous 10′ belonged to {side} — cash out that read",
+        "th": "10 นาทีก่อนหน้าเป็นของ {side} — ถอนการลงฝั่งนั้น",
+    },
+    "analysis.b_da": {
+        "en": "{side} DA +{gain} vs {other} +{other_gain} ({span}′)",
+        "th": "{side} DA +{gain} เทียบ {other} +{other_gain} ({span}′)",
+    },
+    "analysis.b_on": {
+        "en": "Shots on target in window +{home} / +{away}",
+        "th": "ยิงเข้ากรอบในหน้าต่าง +{home} / +{away}",
+    },
+    "analysis.b_corner_gain": {
+        "en": "No shot feed — corner gain in {span}′ home {home:+d} / away {away:+d}",
+        "th": "ฟีดไม่มียิง — มุมเพิ่มใน {span}′ เจ้าบ้าน {home:+d} / ทีมเยือน {away:+d}",
+    },
+    "analysis.b_miss_shot": {
+        "en": "Clear DA push but no shot on target in that window",
+        "th": "DA นำชัด แต่ไม่มียิงเข้ากรอบในหน้าต่างนั้น",
+    },
+    "analysis.b_miss_corner": {
+        "en": "Clear DA push, no corner gain in that window, and this feed has no shots",
+        "th": "DA นำชัด แต่ไม่มีมุมนำในหน้าต่างนั้น และฟีดนี้ไม่มียิง",
+    },
+    "analysis.b_totals": {
+        "en": "Corners {ch}-{ca} | On target {oh}-{oa}",
+        "th": "มุม {ch}-{ca} | เข้ากรอบ {oh}-{oa}",
+    },
+    "analysis.b_corners_only": {"en": "Corners {ch}-{ca}", "th": "มุม {ch}-{ca}"},
+    "analysis.b_level": {
+        "en": "10′ DA Home +{home} / Away +{away} (gap under 5)",
+        "th": "10′ DA เจ้าบ้าน +{home} / ทีมเยือน +{away} (ห่างกันไม่ถึง 5)",
+    },
+    "analysis.b_only_home": {
+        "en": "Only home is finishing (on target +{n})",
+        "th": "มีแต่เจ้าบ้านที่ได้จบ (เข้ากรอบ +{n})",
+    },
+    "analysis.b_only_away": {
+        "en": "Only away is finishing (on target +{n})",
+        "th": "มีแต่ทีมเยือนที่ได้จบ (เข้ากรอบ +{n})",
+    },
+    "analysis.b_gap": {
+        "en": "5–10′ DA gap stays under 5 (5′ {w5:+d}, 8′ {w8:+d}, 10′ {w10:+d})",
+        "th": "ช่อง DA ช่วง 5–10′ ยังไม่ถึง 5 (5′ {w5:+d}, 8′ {w8:+d}, 10′ {w10:+d})",
+    },
+    "analysis.b_poss_missing": {
+        "en": "Possession is not in this feed",
+        "th": "ฟีดนี้ไม่มีเปอร์เซ็นต์ครองบอล",
+    },
+    "analysis.b_poss": {"en": "Possession {home}% - {away}%", "th": "ครองบอล {home}% - {away}%"},
 
     # ── Conditions ──
     "cond.title": {"en": "Que789 — Conditions", "th": "Que789 — Conditions"},

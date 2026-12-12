@@ -92,8 +92,8 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             "analysis.wait_15",
             "warning",
             [
-                f"minute {minute}",
-                "Read DA and shots on target over the last 5–10′ after minute 15",
+                _tr("analysis.b_minute", minute=minute),
+                _tr("analysis.b_wait"),
             ],
             metrics,
         )
@@ -107,8 +107,8 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             "analysis.oscillate",
             "danger",
             [
-                "Diff reverses by ≥5 across two or more short windows",
-                "Examples 5–6: attack and defend keep swapping — skip",
+                _tr("analysis.b_osc_1"),
+                _tr("analysis.b_osc_2"),
             ],
             metrics,
         )
@@ -118,16 +118,20 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         metrics["shape_flip"] = True
         metrics["cash_out_side"] = "away" if flip == "home" else "home"
         burst = _window_gains(snaps, minute, 4)
-        new_side = "Home" if flip == "home" else "Away"
-        old_side = "Away" if flip == "home" else "Home"
+        new_side = _tr("analysis.side_home") if flip == "home" else _tr("analysis.side_away")
+        old_side = _tr("analysis.side_away") if flip == "home" else _tr("analysis.side_home")
         return _result(
             True,
             "avoid",
             "analysis.shape_flip",
             "warning",
             [
-                f"{new_side} +{burst['home_dang'] if flip == 'home' else burst['away_dang']} DA in 4′",
-                f"Previous 10′ belonged to {old_side} — cash out that read",
+                _tr(
+                    "analysis.b_flip_burst",
+                    side=new_side,
+                    dang=burst["home_dang"] if flip == "home" else burst["away_dang"],
+                ),
+                _tr("analysis.b_flip_cash", side=old_side),
             ],
             metrics,
         )
@@ -148,15 +152,34 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         away_gain = window_g["away_dang"]
         span = window_g["window"]
         finish_line = (
-            f"Shots on target in window +{window_g['shot_on_home']} / +{window_g['shot_on_away']}"
+            _tr(
+                "analysis.b_on",
+                home=window_g["shot_on_home"],
+                away=window_g["shot_on_away"],
+            )
             if shots_known
-            else f"No shot feed — corner gain in {span}′ home {window_g['cor_home']:+d} / away {window_g['cor_away']:+d}"
+            else _tr(
+                "analysis.b_corner_gain",
+                span=span,
+                home=window_g["cor_home"],
+                away=window_g["cor_away"],
+            )
         )
-        miss_line = (
-            "Clear DA push but no shot on target in that window"
-            if shots_known
-            else "Clear DA push, no corner gain in that window, and this feed has no shots"
-        )
+        miss_line = _tr("analysis.b_miss_shot") if shots_known else _tr("analysis.b_miss_corner")
+        if shots_known:
+            totals_line = _tr(
+                "analysis.b_totals",
+                ch=metrics["corners_home"],
+                ca=metrics["corners_away"],
+                oh=metrics["shot_on_home"],
+                oa=metrics["shot_on_away"],
+            )
+        else:
+            totals_line = _tr(
+                "analysis.b_corners_only",
+                ch=metrics["corners_home"],
+                ca=metrics["corners_away"],
+            )
         press_key = "analysis.home_press" if shots_known else "analysis.home_corners"
         away_key = "analysis.away_press" if shots_known else "analysis.away_corners"
         if side == "home" and efficient:
@@ -166,7 +189,14 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 press_key,
                 "success",
                 [
-                    f"Home DA +{home_gain} vs Away +{away_gain} ({span}′)",
+                    _tr(
+                        "analysis.b_da",
+                        side=_tr("analysis.side_home"),
+                        gain=home_gain,
+                        other=_tr("analysis.side_away"),
+                        other_gain=away_gain,
+                        span=span,
+                    ),
                     finish_line,
                 ],
                 metrics,
@@ -178,7 +208,14 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 away_key,
                 "success",
                 [
-                    f"Away DA +{away_gain} vs Home +{home_gain} ({span}′)",
+                    _tr(
+                        "analysis.b_da",
+                        side=_tr("analysis.side_away"),
+                        gain=away_gain,
+                        other=_tr("analysis.side_home"),
+                        other_gain=home_gain,
+                        span=span,
+                    ),
                     finish_line,
                 ],
                 metrics,
@@ -191,7 +228,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 "warning",
                 [
                     miss_line,
-                    f"Corners {metrics['corners_home']}-{metrics['corners_away']} | On target {metrics['shot_on_home']}-{metrics['shot_on_away']}",
+                    totals_line,
                 ],
                 metrics,
             )
@@ -202,7 +239,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             "warning",
             [
                 miss_line,
-                f"Corners {metrics['corners_home']}-{metrics['corners_away']} | On target {metrics['shot_on_home']}-{metrics['shot_on_away']}",
+                totals_line,
             ],
             metrics,
         )
@@ -220,8 +257,8 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 "analysis.finish_home",
                 "success",
                 [
-                    f"10′ DA Home +{w10['home_dang']} / Away +{w10['away_dang']} (gap under 5)",
-                    f"Only home is finishing (on target +{w10['shot_on_home']})",
+                    _tr("analysis.b_level", home=w10["home_dang"], away=w10["away_dang"]),
+                    _tr("analysis.b_only_home", n=w10["shot_on_home"]),
                 ],
                 metrics,
             )
@@ -231,8 +268,8 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             "analysis.finish_away",
             "success",
             [
-                f"10′ DA Home +{w10['home_dang']} / Away +{w10['away_dang']} (gap under 5)",
-                f"Only away is finishing (on target +{w10['shot_on_away']})",
+                _tr("analysis.b_level", home=w10["home_dang"], away=w10["away_dang"]),
+                _tr("analysis.b_only_away", n=w10["shot_on_away"]),
             ],
             metrics,
         )
@@ -243,7 +280,12 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         "analysis.balanced",
         "neutral",
         [
-            f"5–10′ DA gap stays under 5 (5′ {w5['lead_home']:+d}, 8′ {w8['lead_home']:+d}, 10′ {w10['lead_home']:+d})",
+            _tr(
+                "analysis.b_gap",
+                w5=w5["lead_home"],
+                w8=w8["lead_home"],
+                w10=w10["lead_home"],
+            ),
             _possession_line(last),
         ],
         metrics,
@@ -307,8 +349,8 @@ def _possession_line(last: dict) -> str:
     home = int(last.get("possession_home") or 0)
     away = int(last.get("possession_away") or 0)
     if home <= 0 and away <= 0:
-        return "Possession is not in this feed"
-    return f"Possession {home}% - {away}%"
+        return _tr("analysis.b_poss_missing")
+    return _tr("analysis.b_poss", home=home, away=away)
 
 
 def _shots_recorded(last: dict) -> bool:
