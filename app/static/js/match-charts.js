@@ -318,7 +318,11 @@
           const { x, y } = el.getProps(["x", "y"], true);
           const label = String(Math.abs(Math.round(raw)));
           const padY = isBar ? (raw >= 0 ? -4 : 12) : 0;
-          const lx = isLast && !isBar ? x + 14 : x;
+          let lx = x;
+          if (isLast && !isBar) {
+            const half = ctx.measureText(label).width / 2;
+            lx = Math.min(x + 14, chart.width - half - 2);
+          }
           const ly = y + padY;
 
           // Halo for readability on both themes
