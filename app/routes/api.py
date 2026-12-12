@@ -104,7 +104,7 @@ def health():
 def live_matches():
     auto = request.args.get("sync", "0") == "1"
     if not auto:
-        cached = _cache_get("live", ttl=8.0)
+        cached = _cache_get("live", ttl=15.0)
         if cached is not None:
             return jsonify(cached)
     sync_info = None

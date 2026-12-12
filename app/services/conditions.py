@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, time
+from time import monotonic
 from typing import Any
 
 import requests
@@ -417,6 +418,7 @@ def sync_soccer789_pack() -> dict:
                 )
                 added.append(pack["name"])
 
+    _invalidate_condition_cache()
     return {
         "ok": True,
         "added": added,
@@ -475,7 +477,25 @@ def _signal_once(rules: dict) -> bool:
     return (rules.get("signal_mode") or "multi").lower() == "once"
 
 
+_LIST_CACHE: dict[str, tuple[float, list]] = {}
+_LIST_TTL = 15.0
+
+
+def _invalidate_condition_cache() -> None:
+    _LIST_CACHE.clear()
+
+
 def list_conditions() -> list[dict]:
+    cached = _LIST_CACHE.get("all")
+    now = monotonic()
+    if cached and now - cached[0] < _LIST_TTL:
+        return cached[1]
+    rows = _load_conditions()
+    _LIST_CACHE["all"] = (now, rows)
+    return rows
+
+
+def _load_conditions() -> list[dict]:
     with db_cursor() as cur:
         cur.execute(
             """
@@ -557,6 +577,7 @@ def create_condition(payload: dict) -> dict:
             ),
         )
         cid = cur.lastrowid
+    _invalidate_condition_cache()
     return get_condition(cid)
 
 
@@ -586,13 +607,17 @@ def update_condition(condition_id: int, payload: dict) -> dict | None:
                 condition_id,
             ),
         )
+    _invalidate_condition_cache()
     return get_condition(condition_id)
 
 
 def delete_condition(condition_id: int) -> bool:
     with db_cursor(commit=True) as cur:
         cur.execute("DELETE FROM alert_conditions WHERE id=%s", (condition_id,))
-        return cur.rowcount > 0
+        deleted = cur.rowcount > 0
+    if deleted:
+        _invalidate_condition_cache()
+    return deleted
 
 
 def list_alerts(limit: int = 50, unread_only: bool = False) -> list[dict]:
@@ -1316,6 +1341,7 @@ def live_condition_zone() -> dict:
     if not conditions:
         return {"count": 0, "hits": 0, "near": 0, "items": []}
 
+    snaps_by_match: dict[int, list[dict]] = {}
     with db_cursor() as cur:
         cur.execute(
             """
@@ -1333,14 +1359,11 @@ def live_condition_zone() -> dict:
             """
         )
         matches = cur.fetchall()
+        if not matches:
+            return {"count": 0, "hits": 0, "near": 0, "items": []}
 
-    if not matches:
-        return {"count": 0, "hits": 0, "near": 0, "items": []}
-
-    match_ids = [m["id"] for m in matches]
-    snaps_by_match: dict[int, list[dict]] = {}
-    placeholders = ",".join(["%s"] * len(match_ids))
-    with db_cursor() as cur:
+        match_ids = [m["id"] for m in matches]
+        placeholders = ",".join(["%s"] * len(match_ids))
         # Oscillation looks back ~24 minutes. The rest of the match is unused here.
         cur.execute(
             f"""

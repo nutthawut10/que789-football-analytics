@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 import queue
 import threading
+import time
 
 import pymysql
 from pymysql.cursors import DictCursor
@@ -57,6 +58,7 @@ class _PooledConnection:
                     raw.rollback()
                 except Exception:
                     pass
+                raw._que_used = time.monotonic()
                 _pool.put_nowait(raw)
                 return
         except queue.Full:
@@ -75,6 +77,10 @@ def get_connection():
             raw = _pool.get_nowait()
         except queue.Empty:
             return _PooledConnection(_create_raw_connection())
+        # Remote MySQL: a ping on every checkout costs a full round trip.
+        # A connection used in the last few seconds is still the one we just returned.
+        if time.monotonic() - getattr(raw, "_que_used", 0) < 20:
+            return _PooledConnection(raw)
         try:
             raw.ping(reconnect=True)
             return _PooledConnection(raw)
