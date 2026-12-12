@@ -486,25 +486,35 @@ def _invalidate_condition_cache() -> None:
     _LIST_CACHE.clear()
 
 
-def list_conditions() -> list[dict]:
-    cached = _LIST_CACHE.get("all")
+def list_conditions(*, with_hits: bool = True) -> list[dict]:
+    """Condition rows. Chart scans skip the hit-count subqueries."""
     now = monotonic()
+    key = "all" if with_hits else "rules"
+    cached = _LIST_CACHE.get(key)
     if cached and now - cached[0] < _LIST_TTL:
         return cached[1]
-    rows = _load_conditions()
-    _LIST_CACHE["all"] = (now, rows)
+    if not with_hits:
+        full = _LIST_CACHE.get("all")
+        if full and now - full[0] < _LIST_TTL:
+            return full[1]
+    rows = _load_conditions(with_hits=with_hits)
+    _LIST_CACHE[key] = (now, rows)
     return rows
 
 
-def _load_conditions() -> list[dict]:
-    with db_cursor() as cur:
-        cur.execute(
-            """
-            SELECT c.*,
+def _load_conditions(*, with_hits: bool = True) -> list[dict]:
+    hit_sql = ""
+    if with_hits:
+        hit_sql = """
               (SELECT COUNT(*) FROM alert_hits h WHERE h.condition_id=c.id) AS hit_count,
               (SELECT COUNT(*) FROM alert_hits h
                WHERE h.condition_id=c.id AND h.created_at >= (NOW() - INTERVAL 1 DAY)
-              ) AS hits_24h
+              ) AS hits_24h,"""
+    with db_cursor() as cur:
+        cur.execute(
+            f"""
+            SELECT c.*,{hit_sql}
+            1 AS _ok
             FROM alert_conditions c
             ORDER BY c.is_enabled DESC, c.id ASC
             """
@@ -526,8 +536,8 @@ def _load_conditions() -> list[dict]:
                 "is_enabled": bool(r["is_enabled"]),
                 "cooldown_minutes": r["cooldown_minutes"],
                 "notify_line": bool(r["notify_line"]),
-                "hit_count": int(r["hit_count"] or 0),
-                "hits_24h": int(r["hits_24h"] or 0),
+                "hit_count": int(r.get("hit_count") or 0),
+                "hits_24h": int(r.get("hits_24h") or 0),
                 "updated_at": format_dt(r.get("updated_at"), with_tz=True),
             }
         )
@@ -1143,7 +1153,7 @@ def scan_condition_triggers(
     if len(snaps) < 3:
         return []
 
-    conditions = list_conditions()
+    conditions = list_conditions(with_hits=False)
     if enabled_only:
         conditions = [c for c in conditions if c.get("is_enabled")]
     if not conditions:
@@ -1288,7 +1298,7 @@ def probe_match_conditions(snapshots: list[dict], conditions: list[dict] | None 
     if len(snaps) < 3:
         return []
     conds = conditions if conditions is not None else [
-        c for c in list_conditions() if c.get("is_enabled")
+        c for c in list_conditions(with_hits=False) if c.get("is_enabled")
     ]
     if not conds:
         return []
@@ -1342,7 +1352,7 @@ def live_condition_zone(matches: list[dict] | None = None) -> dict:
     Pass the live-board rows to skip a second match query.
     """
     ensure_condition_tables()
-    conditions = [c for c in list_conditions() if c.get("is_enabled")]
+    conditions = [c for c in list_conditions(with_hits=False) if c.get("is_enabled")]
     if not conditions:
         return {"count": 0, "hits": 0, "near": 0, "items": []}
 
@@ -1461,7 +1471,7 @@ def live_condition_zone(matches: list[dict] | None = None) -> dict:
 def evaluate_live_conditions() -> dict:
     """Evaluate enabled conditions against current live matches."""
     ensure_condition_tables()
-    conditions = [c for c in list_conditions() if c["is_enabled"]]
+    conditions = [c for c in list_conditions(with_hits=False) if c["is_enabled"]]
     if not conditions:
         return {"checked": 0, "hits": 0}
 

@@ -679,7 +679,7 @@ def forward_test_condition(
         cond = get_condition(condition_id)
         conditions = [cond] if cond else []
     else:
-        conditions = list_conditions()
+        conditions = list_conditions(with_hits=False)
         if not include_disabled:
             conditions = [
                 c

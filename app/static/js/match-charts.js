@@ -580,8 +580,9 @@
     const labels = sliced.labels;
     const dang = sliced.dangerous;
     const shots = sliced.shots;
+    const scaleFloor = chartMode === "momentum" ? 2 : 8;
     const maxDang = Math.max(
-      8,
+      scaleFloor,
       ...dang.home.map(Math.abs),
       ...dang.away.map(Math.abs),
       ...dang.diff.map(Math.abs)

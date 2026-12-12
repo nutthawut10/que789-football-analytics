@@ -475,7 +475,7 @@ def build_match_intel(
     if best not in windows:
         best = "8"
     primary = windows[best]
-    enabled = [c for c in list_conditions() if c.get("is_enabled")]
+    enabled = [c for c in list_conditions(with_hits=False) if c.get("is_enabled")]
     by_id = {c["id"]: c for c in enabled}
     probes = probe_match_conditions(snaps, enabled)
     proximity = []
