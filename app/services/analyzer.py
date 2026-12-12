@@ -8,6 +8,8 @@ Rules encoded from that guide:
   inside a 5–10 minute window.
 - A push with no shot on target (and no shot + corner support) is a
   false press — do not treat it as a readable attack.
+- If the feed has recorded no shots at all, use a corner gain in the
+  same window as the finish check instead of calling every push wasteful.
 - If both sides gain DA but only one side is finishing, read the
   finishing side (example 1).
 - A ~10-attack burst in ~4 minutes that reverses the previous 10
@@ -133,11 +135,23 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         metrics["best_lead"] = lead
         metrics["best_side"] = side
         metrics["best_window"] = window_g["window"]
-        efficient = _efficient(window_g, side)
+        shots_known = _shots_recorded(last)
+        metrics["shots_known"] = shots_known
+        efficient = _efficient(window_g, side) if shots_known else _corner_support(window_g, side)
         metrics["efficient"] = efficient
         home_gain = window_g["home_dang"]
         away_gain = window_g["away_dang"]
         span = window_g["window"]
+        finish_line = (
+            f"Shots on target in window +{window_g['shot_on_home']} / +{window_g['shot_on_away']}"
+            if shots_known
+            else f"No shot feed — corner gain in {span}′ home {window_g['cor_home']:+d} / away {window_g['cor_away']:+d}"
+        )
+        miss_line = (
+            "Clear DA push but no shot on target in that window"
+            if shots_known
+            else "Clear DA push, no corner gain in that window, and this feed has no shots"
+        )
         if side == "home" and efficient:
             return _result(
                 True,
@@ -146,7 +160,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 "success",
                 [
                     f"Home DA +{home_gain} vs Away +{away_gain} ({span}′)",
-                    f"Shots on target in window +{window_g['shot_on_home']} / +{window_g['shot_on_away']}",
+                    finish_line,
                 ],
                 metrics,
             )
@@ -158,7 +172,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 "success",
                 [
                     f"Away DA +{away_gain} vs Home +{home_gain} ({span}′)",
-                    f"Shots on target in window +{window_g['shot_on_away']} / +{window_g['shot_on_home']}",
+                    finish_line,
                 ],
                 metrics,
             )
@@ -169,7 +183,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
                 "analysis.home_false",
                 "warning",
                 [
-                    "Clear DA push but no shot on target in that window",
+                    miss_line,
                     f"Corners {metrics['corners_home']}-{metrics['corners_away']} | On target {metrics['shot_on_home']}-{metrics['shot_on_away']}",
                 ],
                 metrics,
@@ -180,7 +194,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
             "analysis.away_false",
             "warning",
             [
-                "Clear DA push but no shot on target in that window",
+                miss_line,
                 f"Corners {metrics['corners_home']}-{metrics['corners_away']} | On target {metrics['shot_on_home']}-{metrics['shot_on_away']}",
             ],
             metrics,
@@ -280,6 +294,18 @@ def _window_gains(snaps: list[dict], minute: int, window: int) -> dict:
         "cor_home": cor_h,
         "cor_away": cor_a,
     }
+
+
+def _shots_recorded(last: dict) -> bool:
+    keys = ("shot_on_home", "shot_on_away", "shot_off_home", "shot_off_away")
+    return any(int(last.get(key) or 0) > 0 for key in keys)
+
+
+def _corner_support(gains: dict, side: str) -> bool:
+    """Used only when the feed has no shot counts at all."""
+    if side == "home":
+        return gains["cor_home"] - gains["cor_away"] >= 1
+    return gains["cor_away"] - gains["cor_home"] >= 1
 
 
 def _efficient(gains: dict, side: str) -> bool:
