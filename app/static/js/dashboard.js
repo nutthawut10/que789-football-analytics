@@ -333,8 +333,8 @@
     const crn = mk.corner_line;
     const x = mk["1x2"];
     const bits = [];
-    if (ah && ah.line) {
-      bits.push(`<div class="odds-ou tiny">AH ${esc(ah.line)}</div>`);
+    if (ah && ah.line != null && ah.line !== "") {
+      bits.push(`<div class="odds-ou tiny">AH ${esc(fmtLine(ah.line))}</div>`);
     }
     if (ou && ou.line) {
       bits.push(`<div class="odds-ou tiny">O/U ${esc(ou.line)}${ou.pre ? ` (${esc(ou.pre)})` : ""}</div>`);
@@ -342,7 +342,7 @@
       bits.push(`<div class="odds-ou tiny">O/U ${fmtOdd(ou.over)}/${fmtOdd(ou.under)}</div>`);
     }
     if (crn && crn.line) {
-      bits.push(`<div class="odds-ou tiny">CRN ${esc(crn.line)}</div>`);
+      bits.push(`<div class="odds-ou tiny">C ${esc(crn.line)}</div>`);
     }
     if (x && x.home != null && !compact) {
       bits.push(`
@@ -690,6 +690,7 @@
         .map((m) => {
           const ah = m.odds?.markets?.ah || {};
           const ou = m.odds?.markets?.ou || {};
+          const crn = m.odds?.markets?.corner_line || {};
           return [
             m.id,
             m.kickoff_at,
@@ -702,6 +703,7 @@
             ou.line,
             ou.over,
             ou.under,
+            crn.line,
           ].join(",");
         })
         .join(";");
