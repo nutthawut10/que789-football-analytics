@@ -95,7 +95,7 @@ def _window_block(snaps: list[dict], minute: int, window: int) -> dict:
         "label": (
             _tr("intel.pressing")
             if pressing
-            else (_tr("intel.near_press") if lead != "neutral" else _tr("intel.balanced"))
+            else (_tr("intel.no_finish") if lead != "neutral" else _tr("intel.balanced"))
         ),
     }
 
@@ -352,13 +352,15 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
         },
     ]
     score = sum(1 for i in items if i["ok"])
+    # A clear push with no finish is not a readable attack, even if other boxes are ticked.
+    readable = signal in {"home_pressure", "away_pressure"}
     return {
         "ready": True,
         "score": score,
         "total": len(items),
-        "pass": score >= 4,
+        "pass": readable,
         "items": items,
-        "verdict": _tr("intel.verdict_ready") if score >= 4 else _tr("intel.verdict_wait"),
+        "verdict": _tr("intel.verdict_ready") if readable else _tr("intel.verdict_wait"),
     }
 
 

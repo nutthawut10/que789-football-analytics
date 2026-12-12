@@ -293,6 +293,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "intel.corner_n": {"en": "Cor {n}", "th": "มุม {n}"},
     "intel.shot_n": {"en": "Sh {s} · On {o}", "th": "ยิง {s} · เข้า {o}"},
     "intel.near_press": {"en": "Near press", "th": "ใกล้กด"},
+    "intel.no_finish": {"en": "No finish", "th": "บุกไม่จบ"},
     "intel.balanced": {"en": "Balanced", "th": "สมดุล"},
     "intel.false_home": {"en": "Home attacks but no shots", "th": "Home บุกแต่ไม่ยิง"},
     "intel.false_away": {"en": "Away attacks but no shots", "th": "Away บุกแต่ไม่ยิง"},
