@@ -58,7 +58,7 @@ SOCCER789_PACK: list[dict] = [
     _item(
         "HP",
         "Home Press",
-        "S789 · Home DA lead ≥5 in 8 min · has shot · Ticker 1x",
+        "S789 · Home DA lead ≥5 in 8 min · finish in the window · Ticker 1x",
         {"side": "home", "signal_mode": "once"},
         aliases=[
             "Home Press (Soccer789)",
@@ -70,7 +70,7 @@ SOCCER789_PACK: list[dict] = [
     _item(
         "AP",
         "Away Press",
-        "S789 · Away DA lead ≥5 in 8 min · has shot · Ticker 1x",
+        "S789 · Away DA lead ≥5 in 8 min · finish in the window · Ticker 1x",
         {"side": "away", "signal_mode": "once"},
         aliases=[
             "Away Press (Soccer789)",
@@ -267,16 +267,16 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "tag": "S789 · HP",
         "risk": "medium",
         "summary": {
-            "en": "Home DA lead ≥5 in 8 min + has shot · Ticker 1x — core signal per the guide",
-            "th": "Home กด DA ≥5 ใน 8 นาที + มีการยิง · Ticker 1x — สัญญาณหลักตามคู่มือ",
+            "en": "Home DA lead ≥5 in 8 min, with a finish in that window · Ticker 1x",
+            "th": "Home กด DA ≥5 ใน 8 นาที และมีการจบในหน้าต่างนั้น · Ticker 1x",
         },
         "what": {
-            "en": "Wait until ≥15'. Watch a short window for Dangerous Attack diff ≥5 and require a shot. Block oscillating attack–defend games.",
-            "th": "รอ ≥15' ดูหน้าต่างสั้น ๆ ความต่าง Dangerous Attack ≥5 และต้องมีการยิง บล็อกเกมสลับรุก–รับ",
+            "en": "Wait until ≥15'. Dangerous Attack lead ≥5 in the window. Finish means a shot on target, a shot plus a corner lead, or a corner lead when the feed has no shots.",
+            "th": "รอ ≥15' ความต่าง Dangerous Attack ≥5 ในหน้าต่าง จบสกอร์คือยิงเข้ากรอบ หรือยิงพร้อมมุมนำ หรือมุมนำเมื่อฟีดไม่มียิง",
         },
         "triggers": [
             {"en": "HP · Ticker 1x", "th": "HP · Ticker 1x"},
-            {"en": "Home · DA≥5 · shot≥1 · win 8m", "th": "Home · DA≥5 · shot≥1 · win 8m"},
+            {"en": "Home · DA≥5 · finish in 8′", "th": "Home · DA≥5 · จบใน 8′"},
             {"en": "15–85'", "th": "15–85'"},
         ],
         "pros": [
@@ -305,8 +305,8 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "tag": "S789 · AP",
         "risk": "medium",
         "summary": {
-            "en": "Away DA lead ≥5 + shot · Ticker 1x — mirror of HP",
-            "th": "Away กด DA ≥5 + ยิง · Ticker 1x — กระจกของ HP",
+            "en": "Away DA lead ≥5, with a finish in that window · Ticker 1x — mirror of HP",
+            "th": "Away กด DA ≥5 และมีการจบในหน้าต่างนั้น · Ticker 1x — กระจกของ HP",
         },
         "what": {
             "en": "Same thresholds as HP, focused on the Away side",
@@ -314,7 +314,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "AP · Ticker 1x", "th": "AP · Ticker 1x"},
-            {"en": "Away · DA≥5 · shot≥1", "th": "Away · DA≥5 · shot≥1"},
+            {"en": "Away · DA≥5 · finish in 8′", "th": "Away · DA≥5 · จบใน 8′"},
         ],
         "pros": [
             {"en": "Catches underdog / counter pressure", "th": "จับ underdog / counter"},
@@ -349,7 +349,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "HPm · Multi", "th": "HPm · Multi"},
-            {"en": "Home · DA≥5 · shot≥1", "th": "Home · DA≥5 · shot≥1"},
+            {"en": "Home · DA≥5 · finish in the window", "th": "Home · DA≥5 · จบในหน้าต่าง"},
         ],
         "pros": [
             {"en": "Won't miss consecutive waves", "th": "ไม่พลาด wave ต่อเนื่อง"},
@@ -383,7 +383,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "APm · Multi", "th": "APm · Multi"},
-            {"en": "Away · DA≥5 · shot≥1", "th": "Away · DA≥5 · shot≥1"},
+            {"en": "Away · DA≥5 · finish in the window", "th": "Away · DA≥5 · จบในหน้าต่าง"},
         ],
         "pros": [
             {"en": "Tracks sustained Away pressure", "th": "ไล่แรงกดเยือนต่อเนื่อง"},
@@ -452,7 +452,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         },
         "triggers": [
             {"en": "DB · 1x", "th": "DB · 1x"},
-            {"en": "drawing · DA≥5 · shot≥1", "th": "drawing · DA≥5 · shot≥1"},
+            {"en": "drawing · DA≥5 · finish in the window", "th": "เสมอ · DA≥5 · จบในหน้าต่าง"},
         ],
         "pros": [
             {"en": "Aligns with Next Goal", "th": "ตรง Next Goal"},

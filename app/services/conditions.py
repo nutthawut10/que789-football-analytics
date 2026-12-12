@@ -836,6 +836,13 @@ def _score_ok(rules: dict, side: str, home_goals: int, away_goals: int) -> bool:
     return True
 
 
+def _window_finish_ok(shots_known, shot_gain: int, on_gain: int, cor_lead: int) -> bool:
+    """Chart finish: on-target, or a shot plus a corner lead. Corners stand in when shots are missing."""
+    if shots_known is False:
+        return cor_lead >= 1
+    return on_gain >= 1 or (int(shot_gain) >= 1 and cor_lead >= 1)
+
+
 def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: int) -> dict | None:
     metrics = analysis.get("metrics") or {}
     minute = int(metrics.get("minute") or 0)
@@ -854,10 +861,10 @@ def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: i
     away_gain = int(metrics.get("away_dang_gain") or 0)
     shot_home = int(metrics.get("shot_home_gain") or 0)
     shot_away = int(metrics.get("shot_away_gain") or 0)
-    shot_on_h = int(metrics.get("shot_on_home") or 0)
-    shot_on_a = int(metrics.get("shot_on_away") or 0)
-    cor_h = int(metrics.get("corners_home") or 0)
-    cor_a = int(metrics.get("corners_away") or 0)
+    shot_on_h = int(metrics.get("shot_on_home_gain") or 0)
+    shot_on_a = int(metrics.get("shot_on_away_gain") or 0)
+    cor_h = int(metrics.get("corner_gain_home") or 0)
+    cor_a = int(metrics.get("corner_gain_away") or 0)
 
     min_diff = int(rules.get("min_dang_gain_diff") or 0)
     min_shot = int(rules.get("min_shot_gain") or 0)
@@ -872,7 +879,7 @@ def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: i
                 "home",
                 home_gain - away_gain,
                 shot_home,
-                shot_on_h - shot_on_a,
+                shot_on_h,
                 cor_h - cor_a,
             )
         )
@@ -882,11 +889,16 @@ def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: i
                 "away",
                 away_gain - home_gain,
                 shot_away,
-                shot_on_a - shot_on_h,
+                shot_on_a,
                 cor_a - cor_h,
             )
         )
 
+    # Presets that do not set their own shot or corner floor still need a finish.
+    # Same rule as the chart: on-target, or a shot plus a corner lead.
+    # When the feed has no shots, a corner lead in the window is the finish.
+    default_finish = min_shot <= 0 and min_on_lead <= 0 and min_cor_lead <= 0
+    shots_known = metrics.get("shots_known")
     for side, dang_lead, shot_gain, on_lead, cor_lead in candidates:
         if dang_lead < min_diff:
             continue
@@ -895,6 +907,8 @@ def _match_condition(rules: dict, analysis: dict, home_goals: int, away_goals: i
         if on_lead < min_on_lead:
             continue
         if cor_lead < min_cor_lead:
+            continue
+        if default_finish and not _window_finish_ok(shots_known, shot_gain, on_lead, cor_lead):
             continue
         if not _score_ok(rules, side, home_goals, away_goals):
             continue
@@ -1045,25 +1059,34 @@ def build_window_analysis(
     analysis = base_analysis or analyze_match(snaps, target)
     last = snaps[-1]
     past = _snap_at_or_before(snaps, max(0, target - window))
+
+    def _gain(key: str) -> int:
+        try:
+            return int(last.get(key) or 0) - int(past.get(key) or 0)
+        except (TypeError, ValueError):
+            return 0
+
     return {
         **analysis,
         "metrics": {
             **(analysis.get("metrics") or {}),
             "minute": target,
             "window": window,
-            "home_dang_gain": last["dang_attacks_home"] - past["dang_attacks_home"],
-            "away_dang_gain": last["dang_attacks_away"] - past["dang_attacks_away"],
-            "shot_home_gain": (last["shot_on_home"] + last["shot_off_home"])
-            - (past["shot_on_home"] + past["shot_off_home"]),
-            "shot_away_gain": (last["shot_on_away"] + last["shot_off_away"])
-            - (past["shot_on_away"] + past["shot_off_away"]),
-            "shot_on_home": last["shot_on_home"],
-            "shot_on_away": last["shot_on_away"],
-            "corners_home": last["corners_home"],
-            "corners_away": last["corners_away"],
-            "dang_home": last["dang_attacks_home"],
-            "dang_away": last["dang_attacks_away"],
-            "diff_now": last["dang_attacks_home"] - last["dang_attacks_away"],
+            "home_dang_gain": _gain("dang_attacks_home"),
+            "away_dang_gain": _gain("dang_attacks_away"),
+            "shot_home_gain": _gain("shot_on_home") + _gain("shot_off_home"),
+            "shot_away_gain": _gain("shot_on_away") + _gain("shot_off_away"),
+            "shot_on_home_gain": _gain("shot_on_home"),
+            "shot_on_away_gain": _gain("shot_on_away"),
+            "corner_gain_home": _gain("corners_home"),
+            "corner_gain_away": _gain("corners_away"),
+            "shot_on_home": int(last.get("shot_on_home") or 0),
+            "shot_on_away": int(last.get("shot_on_away") or 0),
+            "corners_home": int(last.get("corners_home") or 0),
+            "corners_away": int(last.get("corners_away") or 0),
+            "dang_home": int(last.get("dang_attacks_home") or 0),
+            "dang_away": int(last.get("dang_attacks_away") or 0),
+            "diff_now": int(last.get("dang_attacks_home") or 0) - int(last.get("dang_attacks_away") or 0),
             "home_goals_at": last.get("home_goals"),
             "away_goals_at": last.get("away_goals"),
         },
@@ -1186,23 +1209,33 @@ def _near_match_condition(
     away_gain = int(metrics.get("away_dang_gain") or 0)
     shot_home = int(metrics.get("shot_home_gain") or 0)
     shot_away = int(metrics.get("shot_away_gain") or 0)
+    on_h = int(metrics.get("shot_on_home_gain") or 0)
+    on_a = int(metrics.get("shot_on_away_gain") or 0)
+    cor_h = int(metrics.get("corner_gain_home") or 0)
+    cor_a = int(metrics.get("corner_gain_away") or 0)
     min_diff = int(rules.get("min_dang_gain_diff") or 0)
     min_shot = int(rules.get("min_shot_gain") or 0)
+    min_on_lead = int(rules.get("min_shot_on_lead") or 0)
+    min_cor_lead = int(rules.get("min_corners_lead") or 0)
     wanted = (rules.get("side") or "either").lower()
+    default_finish = min_shot <= 0 and min_on_lead <= 0 and min_cor_lead <= 0
+    shots_known = metrics.get("shots_known")
 
     candidates = []
     if wanted in {"home", "either"}:
-        candidates.append(("home", home_gain - away_gain, shot_home))
+        candidates.append(("home", home_gain - away_gain, shot_home, on_h, cor_h - cor_a))
     if wanted in {"away", "either"}:
-        candidates.append(("away", away_gain - home_gain, shot_away))
+        candidates.append(("away", away_gain - home_gain, shot_away, on_a, cor_a - cor_h))
 
     # Approaching: ≥70% of DA lead and shots within 1 of threshold
     need_da = max(1, int(round(min_diff * 0.7))) if min_diff else 1
     need_sh = max(0, min_shot - 1)
-    for side, dang_lead, shot_gain in candidates:
+    for side, dang_lead, shot_gain, on_gain, cor_lead in candidates:
         if dang_lead < need_da:
             continue
         if shot_gain < need_sh:
+            continue
+        if default_finish and not _window_finish_ok(shots_known, shot_gain, on_gain, cor_lead):
             continue
         if not _score_ok(rules, side, home_goals, away_goals):
             continue
