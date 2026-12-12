@@ -944,8 +944,8 @@
           ? `<div class="odds-card">
               <div class="odds-card-head">${ahLabel(ah.line)}</div>
               <div class="odds-card-row two">
-                <div><span>Home</span><strong>${fmtOdd(ah.home)}</strong></div>
-                <div><span>Away</span><strong>${fmtOdd(ah.away)}</strong></div>
+                <div><span>${t("common.home")}</span><strong>${fmtOdd(ah.home)}</strong></div>
+                <div><span>${t("common.away")}</span><strong>${fmtOdd(ah.away)}</strong></div>
               </div>
             </div>`
           : `<div class="odds-card">
@@ -962,10 +962,10 @@
       cards.push(
         ou.over != null
           ? `<div class="odds-card">
-              <div class="odds-card-head">O/U ${ou.line}</div>
+              <div class="odds-card-head">${t("match.odds_ou_short")} ${ou.line}</div>
               <div class="odds-card-row two">
-                <div><span>Over</span><strong>${fmtOdd(ou.over)}</strong></div>
-                <div><span>Under</span><strong>${fmtOdd(ou.under)}</strong></div>
+                <div><span>${t("match.odds_over")}</span><strong>${fmtOdd(ou.over)}</strong></div>
+                <div><span>${t("match.odds_under")}</span><strong>${fmtOdd(ou.under)}</strong></div>
               </div>
             </div>`
           : `<div class="odds-card">
@@ -983,8 +983,8 @@
         <div class="odds-card">
           <div class="odds-card-head">${t("match.odds_corner_line")}</div>
           <div class="odds-card-row two">
-            <div><span>FT</span><strong>${esc(cl.line || "—")}</strong></div>
-            <div><span>1H</span><strong>${esc(cl.half || "—")}</strong></div>
+            <div><span>${t("match.tag_ft")}</span><strong>${esc(cl.line || "—")}</strong></div>
+            <div><span>${t("match.odds_1h")}</span><strong>${esc(cl.half || "—")}</strong></div>
           </div>
         </div>`);
     }
