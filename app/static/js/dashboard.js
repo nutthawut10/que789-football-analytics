@@ -184,8 +184,10 @@
     const hot = isHot(m);
     const sig = signalLabel(side, hot);
     const st = m.stats || {};
-    const totalDang = Math.max(1, (st.dang_attacks_home || 0) + (st.dang_attacks_away || 0));
-    const homePct = Math.round(((st.dang_attacks_home || 0) / totalDang) * 100);
+    const homeDa = st.dang_attacks_home || 0;
+    const awayDa = st.dang_attacks_away || 0;
+    const totalDang = homeDa + awayDa;
+    const homePct = totalDang > 0 ? Math.round((homeDa / totalDang) * 100) : 50;
     const crnTotal = (m.stats.corners_home || 0) + (m.stats.corners_away || 0);
     const crnLine = m.odds?.markets?.corner_line?.line;
     const watched = !!m.watched;
