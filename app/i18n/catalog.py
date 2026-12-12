@@ -106,6 +106,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "{league} | {home} {score} {away} @{minute}' | DA lead +{lead} / shots +{shots} (window {window}m)",
         "th": "{league} | {home} {score} {away} @{minute}' | DA นำ +{lead} / ยิง +{shots} (หน้าต่าง {window}′)",
     },
+    "alerts.hit_msg_corners": {
+        "en": "{league} | {home} {score} {away} @{minute}' | DA lead +{lead} / corners {corners} (window {window}m)",
+        "th": "{league} | {home} {score} {away} @{minute}' | DA นำ +{lead} / มุม {corners} (หน้าต่าง {window}′)",
+    },
     "alerts.league_fallback": {"en": "League", "th": "ลีก"},
     "alerts.unread_meta": {"en": "{n} unread", "th": "มี {n} รายการยังไม่อ่าน"},
     "alerts.eval_done": {"en": "Evaluate done · hits {n}", "th": "ประเมินแล้ว · เข้าเงื่อนไข {n}"},

@@ -633,24 +633,37 @@ def delete_condition(condition_id: int) -> bool:
     return deleted
 
 
+def _signed(value: int) -> str:
+    return f"+{value}" if value >= 0 else str(value)
+
+
 def _alert_message(row: dict, metrics: dict) -> str:
-    """Show a stored hit in the current language. The saved text stays English."""
+    """Show a stored hit in the current language. The saved text stays English.
+
+    This feed often has no shots. A stored shot gain of 0 is missing data,
+    so the line uses the corner lead instead of saying there were no shots.
+    """
     lead = metrics.get("dang_lead")
-    shots = metrics.get("shot_gain")
-    if lead is None or shots is None:
+    if lead is None:
         return row.get("message") or ""
+    nested = metrics.get("metrics") if isinstance(metrics.get("metrics"), dict) else {}
+    shots_known = nested.get("shots_known")
     minute = row.get("minute")
-    return _tr(
-        "alerts.hit_msg",
-        league=row.get("league_name") or _tr("alerts.league_fallback"),
-        home=row.get("home_name") or "",
-        score=f"{row.get('home_goals') or 0}-{row.get('away_goals') or 0}",
-        away=row.get("away_name") or "",
-        minute=minute if minute is not None else "—",
-        lead=lead,
-        shots=shots,
-        window=metrics.get("window") or 8,
-    )
+    fields = {
+        "league": row.get("league_name") or _tr("alerts.league_fallback"),
+        "home": row.get("home_name") or "",
+        "score": f"{row.get('home_goals') or 0}-{row.get('away_goals') or 0}",
+        "away": row.get("away_name") or "",
+        "minute": minute if minute is not None else "—",
+        "lead": lead,
+        "window": metrics.get("window") or 8,
+    }
+    if shots_known:
+        return _tr("alerts.hit_msg", shots=metrics.get("shot_gain") or 0, **fields)
+    corners = metrics.get("cor_lead")
+    if corners is None:
+        return row.get("message") or ""
+    return _tr("alerts.hit_msg_corners", corners=_signed(int(corners)), **fields)
 
 
 def list_alerts(limit: int = 50, unread_only: bool = False) -> list[dict]:
