@@ -219,7 +219,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "match.shot_quality": {"en": "Shot Quality", "th": "Shot Quality"},
     "match.shape": {"en": "Shape", "th": "Shape"},
     "match.poss_da": {"en": "Possession vs DA", "th": "Possession vs DA"},
-    "match.corners": {"en": "Corners Timeline", "th": "Corners Timeline"},
+    "match.corners": {"en": "Corners Timeline", "th": "เส้นเตะมุม"},
     "match.corners_sub": {
         "en": "Cumulative + per-minute bars · use with CS (Corner Storm)",
         "th": "มุมสะสม + แท่งเพิ่มต่อนาที · ใช้กับ CS (Corner Storm)",
@@ -269,7 +269,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "No HIT / NEAR from enabled conditions",
         "th": "ยังไม่มี HIT / NEAR จากเงื่อนไขที่เปิด",
     },
-    "intel.proximity_active": {"en": "{n} active", "th": "{n} active"},
+    "intel.proximity_active": {"en": "{n} active", "th": "{n} รายการ"},
     "intel.goal_empty": {"en": "No goals / post-goal context yet", "th": "ยังไม่มีประตู / บริบทหลังประตู"},
     "intel.similar_empty": {"en": "No similar matches in this league", "th": "ยังไม่พบคู่คล้ายในลีกนี้"},
     "intel.notes_empty": {

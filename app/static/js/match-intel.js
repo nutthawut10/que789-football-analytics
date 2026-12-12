@@ -137,12 +137,13 @@
       .map((p) => {
         const hit = p.status === "hit";
         const prog = Math.max(4, Math.min(100, Number(p.progress) || (hit ? 100 : 0)));
+        const sideName = p.side === "away" ? t("common.away") : p.side === "home" ? t("common.home") : "";
         return `
         <button type="button" class="prox-row ${hit ? "hit" : "near"}" data-focus-minute="${esc(p.minute)}">
           <span class="prox-code">${esc(p.code || "—")}</span>
           <span class="prox-main">
-            <strong>${hit ? "HIT" : "NEAR"} · ${esc(p.name || "")}</strong>
-            <small>${esc((p.side || "").toUpperCase())} @${esc(p.minute)}' · DA+${esc(p.dang_lead ?? 0)}</small>
+            <strong>${hit ? t("dash.zone.hit") : t("dash.zone.near")} · ${esc(p.name || "")}</strong>
+            <small>${esc(sideName)} @${esc(p.minute)}' · DA+${esc(p.dang_lead ?? 0)}</small>
             <i class="prox-bar"><b style="width:${prog}%"></b></i>
           </span>
           <span class="prox-pct">${hit ? "100" : prog}%</span>
@@ -276,7 +277,7 @@
     }
     cornerPanel.hidden = false;
     if (cornerMeta) {
-      cornerMeta.textContent = `Cor ${c.latest.home}-${c.latest.away}`;
+      cornerMeta.textContent = `${t("history.stat_cor")} ${c.latest.home}-${c.latest.away}`;
     }
     const canvas = document.getElementById("cornerChart");
     if (!canvas) return;
@@ -292,6 +293,11 @@
       cornerChart.data.datasets[1].data = c.cumulative.away;
       cornerChart.data.datasets[2].data = c.delta.home;
       cornerChart.data.datasets[3].data = c.delta.away;
+      cornerChart.data.datasets[0].borderColor = theme.home;
+      cornerChart.data.datasets[1].borderColor = theme.away;
+      cornerChart.data.datasets[2].backgroundColor = theme.home;
+      cornerChart.data.datasets[3].backgroundColor = theme.away;
+      cornerChart.options.animation.duration = c.labels.length > 36 ? 0 : 350;
       cornerChart.update("none");
       return;
     }
@@ -302,7 +308,7 @@
         datasets: [
           {
             type: "line",
-            label: "Home cum",
+            label: t("common.home"),
             data: c.cumulative.home,
             borderColor: theme.home,
             backgroundColor: "rgba(48, 209, 88, 0.12)",
@@ -315,7 +321,7 @@
           },
           {
             type: "line",
-            label: "Away cum",
+            label: t("common.away"),
             data: c.cumulative.away,
             borderColor: theme.away,
             backgroundColor: "rgba(10, 132, 255, 0.12)",
@@ -328,7 +334,7 @@
           },
           {
             type: "bar",
-            label: "Home +",
+            label: `${t("common.home")} +`,
             data: c.delta.home,
             backgroundColor: theme.home,
             borderRadius: 5,
@@ -338,7 +344,7 @@
           },
           {
             type: "bar",
-            label: "Away +",
+            label: `${t("common.away")} +`,
             data: c.delta.away,
             backgroundColor: theme.away,
             borderRadius: 5,
@@ -351,7 +357,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 350, easing: "easeOutQuart" },
+        animation: { duration: c.labels.length > 36 ? 0 : 350, easing: "easeOutQuart" },
         interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { display: false },

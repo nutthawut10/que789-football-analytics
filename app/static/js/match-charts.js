@@ -854,14 +854,17 @@
       parts.push(
         `<div class="trigger-row">${triggers
           .map(
-            (tr) => `
+            (tr) => {
+              const sideName = tr.side === "away" ? t("common.away") : t("common.home");
+              return `
           <button class="signal-chip trigger ${esc(tr.side)}" type="button"
             data-signal-minute="${esc(tr.minute)}"
-            title="${esc(tr.name || tr.label)} · ${esc(tr.side)} @${esc(tr.minute)}'">
+            title="${esc(tr.name || tr.label)} · ${esc(sideName)} @${esc(tr.minute)}'">
             <strong>${esc(tr.minute)}'</strong>
             <span>${esc(tr.label || tr.name)}</span>
-            <em>${tr.side === "away" ? "A" : "H"} · DA+${esc(tr.dang_lead ?? 0)}</em>
-          </button>`
+            <em>${esc(sideName)} · DA+${esc(tr.dang_lead ?? 0)}</em>
+          </button>`;
+            }
           )
           .join("")}</div>`
       );
