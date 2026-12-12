@@ -796,7 +796,7 @@
   function renderHero(m) {
     if (!hero) return;
     hero.innerHTML = `
-      <div class="league-line">${esc(m.league || "-")}${m.country ? " · " + esc(m.country) : ""}${m.is_demo ? " · DEMO" : ""}${m.is_history ? " · HISTORY" : ""} · ${m.is_history ? `<span class="ft-pill">FT ${esc(m.elapsed || 90)}'</span>` : `<span class="live-dot">${esc(m.elapsed)}'</span>`}</div>
+      <div class="league-line">${esc(m.league || "-")}${m.country ? " · " + esc(m.country) : ""}${m.is_demo ? " · " + esc(t("match.tag_demo")) : ""} · ${m.is_history ? `<span class="ft-pill">${esc(t("match.tag_ft"))} ${esc(m.elapsed || 90)}'</span>` : `<span class="live-dot">${esc(m.elapsed)}'</span>`}</div>
       <div class="scoreline">
         <div class="team-name" title="${esc(m.home_name)}">${esc(m.home_name)}</div>
         <div class="score">${esc(m.home_goals)} - ${esc(m.away_goals)}</div>
@@ -812,7 +812,11 @@
     if (qualityBadge) {
       qualityBadge.textContent = q.label || "—";
       qualityBadge.className = `quality-badge level-${q.level || "unknown"}`;
-      qualityBadge.title = `source: ${q.source || "unknown"} · snaps ${q.snapshot_count || 0}`;
+      const sourceName = !q.source || q.source === "unknown" ? t("quality.unknown") : q.source;
+      qualityBadge.title = t("quality.tip", {
+        source: sourceName,
+        n: q.snapshot_count || 0,
+      });
     }
     if (btnWatchMatch) {
       btnWatchMatch.textContent = m.watched ? t("match.watching_btn") : t("match.watch_btn");
