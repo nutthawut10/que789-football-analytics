@@ -137,7 +137,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "index.filter.watch": {"en": "★ Watch", "th": "★ Watch"},
     "index.filter.home": {"en": "Home press", "th": "เจ้าบ้านกด"},
     "index.filter.away": {"en": "Away press", "th": "เยือนกด"},
-    "index.filter.hot": {"en": "High shots", "th": "ยิงเยอะ"},
+    "index.filter.hot": {"en": "High DA", "th": "DA สูง"},
     "index.filter.league": {"en": "All leagues", "th": "ทุกลีก"},
     "index.filter.league_title": {"en": "Filter league", "th": "กรองลีก"},
     "index.zone.eyebrow": {"en": "Live radar", "th": "Live radar"},
