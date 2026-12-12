@@ -66,8 +66,15 @@
     const home = Number(m.stats?.dang_attacks_home) || 0;
     const away = Number(m.stats?.dang_attacks_away) || 0;
     const total = home + away;
-    if (total <= 0) return 50;
+    if (total <= 0) return null;
     return Math.round((home / total) * 100);
+  }
+
+  function barHTML(homePct, slim) {
+    const home = homePct == null ? 0 : homePct;
+    const away = homePct == null ? 0 : 100 - homePct;
+    const cls = slim ? "pressure-bar slim" : "pressure-bar";
+    return `<div class="${cls}"><i style="width:${home}%"></i><i style="width:${away}%"></i></div>`;
   }
 
   function cardHTML(m) {
@@ -84,10 +91,7 @@
           <div class="score">${esc(m.home_goals)} - ${esc(m.away_goals)}</div>
           <div class="team-name away">${esc(m.away_name)}</div>
         </div>
-        <div class="pressure-bar">
-          <i style="width:${homePct}%"></i>
-          <i style="width:${100 - homePct}%"></i>
-        </div>
+        ${barHTML(homePct, false)}
         <div class="mini-stats">
           <div><strong>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</strong><span>${t("history.stat_da")}</span></div>
           <div><strong>${m.stats.corners_home ?? 0}-${m.stats.corners_away ?? 0}</strong><span>${t("history.stat_cor")}</span></div>
@@ -114,10 +118,7 @@
             <b>${esc(m.home_goals)} - ${esc(m.away_goals)}</b>
             <span class="away" title="${esc(m.away_name)}">${esc(m.away_name)}</span>
           </div>
-          <div class="pressure-bar slim">
-            <i style="width:${homePct}%"></i>
-            <i style="width:${100 - homePct}%"></i>
-          </div>
+          ${barHTML(homePct, true)}
         </div>
         <div class="hr-stats">
           <span><em>${m.stats.dang_attacks_home}-${m.stats.dang_attacks_away}</em> ${t("history.stat_da")}</span>
