@@ -1205,6 +1205,8 @@
     if (lastChartPayload) {
       ensureCharts(lastChartPayload.chart, lastChartPayload.events, lastChartPayload.triggers, lastChartPayload.zones);
     }
+    window.Que789ChartRange = chartRange;
+    window.dispatchEvent(new CustomEvent("que789:chart-range"));
   });
 
   document.getElementById("chartModeTabs")?.addEventListener("click", (e) => {

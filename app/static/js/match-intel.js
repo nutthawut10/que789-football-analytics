@@ -268,10 +268,41 @@
       .join("");
   }
 
+  function sliceCorners(c) {
+    const range = window.Que789ChartRange || "all";
+    if (!c?.labels?.length || range === "all") return c;
+    const labels = c.labels;
+    const maxMin = Number(labels[labels.length - 1] || 0);
+    const status = String(matchMeta?.status || "").toUpperCase();
+    const preSecond = status === "1H" || status === "HT";
+    const keep = [];
+    labels.forEach((lab, i) => {
+      const minute = Number(lab || 0);
+      if (range === "1h" && !preSecond && minute > 45) return;
+      if (range === "2h" && (preSecond || minute < 45)) return;
+      if (range === "15m" && minute < Math.max(0, maxMin - 15)) return;
+      keep.push(i);
+    });
+    const pick = (arr) => keep.map((i) => arr?.[i] ?? 0);
+    return {
+      ...c,
+      labels: pick(labels),
+      cumulative: {
+        home: pick(c.cumulative?.home),
+        away: pick(c.cumulative?.away),
+      },
+      delta: {
+        home: pick(c.delta?.home),
+        away: pick(c.delta?.away),
+      },
+    };
+  }
+
   function renderCorners() {
-    const c = intel?.corners;
+    const full = intel?.corners;
+    const c = sliceCorners(full);
     if (!cornerPanel || !window.Chart) return;
-    if (!c?.labels?.length) {
+    if (!full?.labels?.length) {
       cornerPanel.hidden = true;
       return;
     }
@@ -529,6 +560,10 @@
     renderCorners();
     renderOddsMove(data.odds, data);
   }
+
+  window.addEventListener("que789:chart-range", () => {
+    if (intel) renderCorners();
+  });
 
   window.addEventListener("theme:change", () => {
     // corner chart caches theme colors — force recreate with new CSS vars

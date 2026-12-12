@@ -129,6 +129,10 @@
       <h2>{{ t('match.corners') }}</h2>
       <p>{{ t('match.corners_sub') }}</p>
     </div>
+    <div class="legend">
+      <span class="lg home">{{ t('common.home') }}</span>
+      <span class="lg away">{{ t('common.away') }}</span>
+    </div>
     <span class="status-chip soft" id="cornerMeta">—</span>
   </div>
   <div class="chart-box chart-box-sm">
@@ -168,6 +172,6 @@
 <script>
   window.MATCH_ID = {{ match_id }};
 </script>
-<script src="{{ url_for('static', filename='js/match-intel.js', v='12') }}"></script>
-<script src="{{ url_for('static', filename='js/match-charts.js', v='23') }}"></script>
+<script src="{{ url_for('static', filename='js/match-intel.js', v='13') }}"></script>
+<script src="{{ url_for('static', filename='js/match-charts.js', v='24') }}"></script>
 {% endblock %}
