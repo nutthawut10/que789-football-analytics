@@ -122,7 +122,7 @@ def live_matches():
         for m in matches:
             m.setdefault("odds", None)
     try:
-        zone = live_condition_zone()
+        zone = live_condition_zone(matches)
     except Exception as exc:
         zone = {"count": 0, "hits": 0, "near": 0, "items": [], "error": str(exc)}
     payload = {

@@ -1298,12 +1298,13 @@ def probe_match_conditions(snapshots: list[dict], conditions: list[dict] | None 
     away_g = int(last.get("away_goals") or 0)
     analysis_cache: dict[int, dict] = {}
     hits: list[dict] = []
+    base = analyze_match(snaps, minute)
 
     for cond in conds:
         rules = dict(cond.get("rules") or {})
         window = int(rules.get("window") or 8)
         if window not in analysis_cache:
-            analysis_cache[window] = build_window_analysis(snaps, minute, window, None)
+            analysis_cache[window] = build_window_analysis(snaps, minute, window, base)
         probe = _near_match_condition(rules, analysis_cache[window], home_g, away_g)
         if not probe:
             continue
@@ -1334,8 +1335,11 @@ def probe_match_conditions(snapshots: list[dict], conditions: list[dict] | None 
     return hits
 
 
-def live_condition_zone() -> dict:
-    """Board of live matches currently hitting or approaching conditions."""
+def live_condition_zone(matches: list[dict] | None = None) -> dict:
+    """Board of live matches currently hitting or approaching conditions.
+
+    Pass the live-board rows to skip a second match query.
+    """
     ensure_condition_tables()
     conditions = [c for c in list_conditions() if c.get("is_enabled")]
     if not conditions:
@@ -1343,22 +1347,40 @@ def live_condition_zone() -> dict:
 
     snaps_by_match: dict[int, list[dict]] = {}
     with db_cursor() as cur:
-        cur.execute(
-            """
-            SELECT m.id, m.elapsed, m.home_goals, m.away_goals, m.status,
-                   m.api_fixture_id,
-                   th.name AS home_name, ta.name AS away_name,
-                   lh.name AS league_name, lh.country AS league_country
-            FROM matches m
-            JOIN teams th ON th.id = m.home_team_id
-            JOIN teams ta ON ta.id = m.away_team_id
-            LEFT JOIN leagues lh ON lh.id = m.league_id
-            WHERE m.status IN ('LIVE','1H','2H','HT','ET','BT','P','INT')
-              AND m.is_demo=0
-            ORDER BY m.elapsed DESC, m.id DESC
-            """
-        )
-        matches = cur.fetchall()
+        if matches is None:
+            cur.execute(
+                """
+                SELECT m.id, m.elapsed, m.home_goals, m.away_goals, m.status,
+                       m.api_fixture_id,
+                       th.name AS home_name, ta.name AS away_name,
+                       lh.name AS league_name, lh.country AS league_country
+                FROM matches m
+                JOIN teams th ON th.id = m.home_team_id
+                JOIN teams ta ON ta.id = m.away_team_id
+                LEFT JOIN leagues lh ON lh.id = m.league_id
+                WHERE m.status IN ('LIVE','1H','2H','HT','ET','BT','P','INT')
+                  AND m.is_demo=0
+                ORDER BY m.elapsed DESC, m.id DESC
+                """
+            )
+            matches = cur.fetchall()
+        else:
+            matches = [
+                {
+                    "id": m.get("id"),
+                    "elapsed": m.get("elapsed") or 0,
+                    "home_goals": m.get("home_goals") or 0,
+                    "away_goals": m.get("away_goals") or 0,
+                    "status": m.get("status"),
+                    "api_fixture_id": m.get("api_fixture_id"),
+                    "home_name": m.get("home_name"),
+                    "away_name": m.get("away_name"),
+                    "league_name": m.get("league_name") or m.get("league"),
+                    "league_country": m.get("league_country") or m.get("country"),
+                }
+                for m in matches
+                if m.get("id") and not m.get("is_demo")
+            ]
         if not matches:
             return {"count": 0, "hits": 0, "near": 0, "items": []}
 

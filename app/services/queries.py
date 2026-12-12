@@ -108,7 +108,7 @@ def _serialize_match_row(r: dict) -> dict:
     }
 
 
-_MATCH_SELECT = """
+_MATCH_SELECT_TMPL = """
 SELECT
   m.id, m.api_fixture_id, m.status, m.elapsed, m.home_goals, m.away_goals, m.is_demo,
   m.last_synced_at, m.kickoff_at, m.finished_at, m.league_id, m.chart_source,
@@ -130,8 +130,7 @@ SELECT
   p.shot_off_away AS prev_shot_off_away,
   p.corners_home AS prev_corners_home,
   p.corners_away AS prev_corners_away,
-  (SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) AS snapshot_count,
-  (SELECT COUNT(*) FROM match_events ex WHERE ex.match_id=m.id) AS event_count,
+  {counts}
   w.id AS watch_id
 FROM matches m
 JOIN teams th ON th.id = m.home_team_id
@@ -153,13 +152,23 @@ LEFT JOIN match_snapshots p ON p.id = (
 )
 """
 
+_MATCH_SELECT = _MATCH_SELECT_TMPL.format(
+    counts="""(SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) AS snapshot_count,
+  (SELECT COUNT(*) FROM match_events ex WHERE ex.match_id=m.id) AS event_count,"""
+)
+# Live rows only need to know whether any snapshot exists, for the clock label.
+_LIVE_MATCH_SELECT = _MATCH_SELECT_TMPL.format(
+    counts="""CASE WHEN s.id IS NULL THEN 0 ELSE 1 END AS snapshot_count,
+  0 AS event_count,"""
+)
+
 
 def list_live_matches() -> list[dict]:
     placeholders = ",".join(["%s"] * len(LIVE_STATUSES))
     with db_cursor() as cur:
         cur.execute(
             f"""
-            {_MATCH_SELECT}
+            {_LIVE_MATCH_SELECT}
             WHERE m.status IN ({placeholders})
             ORDER BY (w.id IS NULL) ASC, m.is_demo ASC, m.elapsed DESC, m.id DESC
             """,
