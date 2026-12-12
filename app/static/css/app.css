@@ -5699,9 +5699,10 @@ html[data-theme="dark"] .seg-btn.active {
 /* ── Alerts Lab Multi-Column Grid ── */
 .ft-results {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 0.85rem;
   align-items: stretch;
+  min-width: 0;
 }
 
 .ft-results > .empty-state,
@@ -5713,6 +5714,7 @@ html[data-theme="dark"] .seg-btn.active {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
   background: var(--bg2);
   border: 1px solid var(--line);
   border-radius: 14px;

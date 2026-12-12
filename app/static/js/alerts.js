@@ -116,9 +116,9 @@
         <div class="ft-bar"><i style="width:${bar}%"></i></div>
         <div class="ft-stats">
           <span><b>${row.signals}</b> ${t("lab.signals").toLowerCase()}</span>
-          <span class="win"><b>${row.wins}</b> W</span>
-          <span class="draw"><b>${row.draws}</b> D</span>
-          <span class="lose"><b>${row.losses}</b> L</span>
+          <span class="win"><b>${row.wins}</b> ${t("lab.out_win")}</span>
+          <span class="draw"><b>${row.draws}</b> ${t("lab.out_draw")}</span>
+          <span class="lose"><b>${row.losses}</b> ${t("lab.out_lose")}</span>
           <span><b>${row.no_lose_rate ?? "—"}%</b> ${t("lab.stat_nolose")}</span>
           <span><b>${row.score_after_rate ?? "—"}%</b> ${t("lab.stat_gd")}</span>
           <span><b>${decided}</b> ${t("lab.stat_decided")}</span>

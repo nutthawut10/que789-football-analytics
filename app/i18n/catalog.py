@@ -676,12 +676,12 @@ MESSAGES: dict[str, dict[str, str]] = {
     "cond.from_preset": {"en": "From preset: {name}", "th": "สร้างจาก preset: {name}"},
 
     # ── Alerts lab ──
-    "lab.title": {"en": "Alerts Lab — Que789", "th": "Alerts Lab — Que789"},
-    "lab.h1": {"en": "Alerts Lab", "th": "Alerts Lab"},
+    "lab.title": {"en": "Alerts Lab — Que789", "th": "แล็บแจ้งเตือน — Que789"},
+    "lab.h1": {"en": "Alerts Lab", "th": "แล็บแจ้งเตือน"},
     "lab.eyebrow": {"en": "Soccer789 Strategy · Real Match Stats", "th": "กลยุทธ์ Soccer789 · ทดสอบจากสถิติจริง"},
     "lab.intro": {
         "en": "Forward-test real finished stats for win rate · live alerts open from the Alerts button in the nav",
-        "th": "Forward test จากสถิติจริงเพื่อวัด win rate · แจ้งเตือนสดเปิดจากปุ่ม Alerts (modal) บนแถบเมนู",
+        "th": "ทดสอบย้อนหลังจากสถิติจริง เพื่อวัดอัตราชนะโดยไม่นับเสมอ · แจ้งเตือนสดเปิดจากปุ่มแจ้งเตือนบนแถบเมนู",
     },
     "lab.run": {"en": "Run Forward Test", "th": "รัน Forward Test"},
     "lab.open_alerts": {"en": "Open Alerts", "th": "เปิด Alerts"},
@@ -703,7 +703,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "lab.results": {"en": "Forward Test Results", "th": "ผล Forward Test"},
     "lab.results_sub": {
         "en": "Win rate from real finished charts only (no synthetic samples)",
-        "th": "วิเคราะห์ win rate จากแมตช์จบที่มีสถิติจริงเท่านั้น",
+        "th": "อัตราชนะจากกราฟแมตช์จบจริง คิดจากชนะต่อแพ้ ไม่นับเสมอ",
     },
     "lab.results_empty": {
         "en": "Press Run Forward Test to evaluate win rate from real data",
@@ -727,7 +727,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     },
     "lab.mode_once": {"en": "once", "th": "ครั้งเดียว"},
     "lab.mode_multi": {"en": "multi", "th": "หลายครั้ง"},
-    "lab.win_rate": {"en": "win rate", "th": "อัตราชนะ"},
+    "lab.win_rate": {"en": "wins / decided", "th": "ชนะต่อที่รู้ผล"},
     "lab.stat_nolose": {"en": "no-lose", "th": "ไม่แพ้"},
     "lab.stat_gd": {"en": "+GD after", "th": "+GD หลังสัญญาณ"},
     "lab.stat_decided": {"en": "decided", "th": "ที่รู้ผล"},
