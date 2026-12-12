@@ -1123,8 +1123,9 @@ def scan_condition_triggers(
     if not conditions:
         return []
 
-    # Per-minute analysis only (never reuse final-match "avoid" signal)
+    # One shape read per minute, then a cheap gain overlay per window.
     analysis_cache: dict[tuple[int, int], dict] = {}
+    base_by_minute: dict[int, dict] = {}
     out: list[dict] = []
 
     for cond in conditions:
@@ -1149,10 +1150,11 @@ def scan_condition_triggers(
                 continue
             key = (minute, window)
             if key not in analysis_cache:
-                upto = [s for s in snaps if int(s.get("minute") or 0) <= minute]
-                analysis_cache[key] = build_window_analysis(
-                    upto, minute, window, None
-                )
+                base = base_by_minute.get(minute)
+                if base is None:
+                    base = analyze_match(snaps, minute)
+                    base_by_minute[minute] = base
+                analysis_cache[key] = build_window_analysis(snaps, minute, window, base)
             hit = _match_condition(
                 rules,
                 analysis_cache[key],

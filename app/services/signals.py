@@ -127,6 +127,14 @@ def signal_timeline(
     if len(snaps) < 3:
         return []
 
+    shots_known = any(
+        int(s.get("shot_on_home") or 0)
+        + int(s.get("shot_on_away") or 0)
+        + int(s.get("shot_off_home") or 0)
+        + int(s.get("shot_off_away") or 0)
+        > 0
+        for s in snaps
+    )
     out: list[dict] = []
     last_emit = -999
     for s in snaps:
@@ -146,14 +154,26 @@ def signal_timeline(
         shot_a = (int(s["shot_on_away"]) + int(s["shot_off_away"])) - (
             int(past["shot_on_away"]) + int(past["shot_off_away"])
         )
+        cor_h = int(s.get("corners_home") or 0) - int(past.get("corners_home") or 0)
+        cor_a = int(s.get("corners_away") or 0) - int(past.get("corners_away") or 0)
+        on_h = int(s.get("shot_on_home") or 0) - int(past.get("shot_on_home") or 0)
+        on_a = int(s.get("shot_on_away") or 0) - int(past.get("shot_on_away") or 0)
         home_lead = home_gain - away_gain
         away_lead = away_gain - home_gain
+
+        def _finished(shot: int, on_target: int, cor_lead: int) -> bool:
+            if not shots_known:
+                return cor_lead >= 1
+            if min_shot_gain <= 0:
+                return True
+            return on_target >= 1 or (shot >= min_shot_gain and cor_lead >= 1)
+
         side = None
         dang_lead = 0
         shot_gain = 0
-        if home_lead >= min_dang_diff and shot_h >= min_shot_gain:
+        if home_lead >= min_dang_diff and _finished(shot_h, on_h, cor_h - cor_a):
             side, dang_lead, shot_gain = "home", home_lead, shot_h
-        elif away_lead >= min_dang_diff and shot_a >= min_shot_gain:
+        elif away_lead >= min_dang_diff and _finished(shot_a, on_a, cor_a - cor_h):
             side, dang_lead, shot_gain = "away", away_lead, shot_a
         if not side:
             continue

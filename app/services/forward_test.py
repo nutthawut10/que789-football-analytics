@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from app.db import db_cursor
 from app.i18n import translate
 from app.timeutil import app_tz, now as app_now
+from app.services.analyzer import analyze_match
 from app.services.conditions import (
     _match_condition,
     _parse_rules,
@@ -22,9 +23,20 @@ from app.services.conditions import (
 from app.services.sync import _names_match, _replace_snapshot_series
 
 
-def _build_analysis_at(snapshots: list[dict], minute: int, window: int) -> dict:
+def _build_analysis_at(
+    snapshots: list[dict],
+    minute: int,
+    window: int,
+    base_cache: dict | None = None,
+) -> dict:
     """Analysis at historical minute — same builder as live window probes."""
-    return build_window_analysis(snapshots, minute, window, None)
+    base = None
+    if base_cache is not None:
+        base = base_cache.get(minute)
+        if base is None:
+            base = analyze_match(snapshots, minute)
+            base_cache[minute] = base
+    return build_window_analysis(snapshots, minute, window, base)
 
 
 def _outcome(side: str, home_goals: int, away_goals: int) -> str:
@@ -738,8 +750,9 @@ def forward_test_condition(
             continue
         tested += 1
 
-        # Cache per-(minute, window) analysis, shared across conditions
+        # One shape read per minute, shared across every condition window.
         analysis_cache: dict[tuple[int, int], dict] = {}
+        base_cache: dict[int, dict] = {}
         state = [
             {"p": p, "done": False, "last_hit": -999, "hit_in_match": False}
             for p in parsed
@@ -761,7 +774,7 @@ def forward_test_condition(
                 key = (minute, p["window"])
                 if key not in analysis_cache:
                     analysis_cache[key] = _build_analysis_at(
-                        snapshots, minute, p["window"]
+                        snapshots, minute, p["window"], base_cache
                     )
                 hit = _match_condition(
                     p["rules"],

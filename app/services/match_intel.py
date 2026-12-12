@@ -188,21 +188,15 @@ def _zone_markers(snaps: list[dict]) -> list[dict]:
         if side != "neutral":
             prev_side = side
         shots_known = _shots_recorded(snaps[-1])
-        cor_home = int(w.get("home_corners") or 0)
-        cor_away = int(w.get("away_corners") or 0)
-        corner_support = (side == "home" and cor_home - cor_away >= 1) or (
-            side == "away" and cor_away - cor_home >= 1
-        )
         # Oscillating pressure = avoid
         if flips >= 2 and side != "neutral" and abs(h - a) >= 4:
             kind, label = "avoid", _tr("intel.zone_avoid")
             flips = 0
-        elif w.get("pressing") or (abs(h - a) >= 5 and (sh >= 1 or sa >= 1)):
-            kind, label = "interest", _tr("intel.zone_interest")
-        elif not shots_known and abs(h - a) >= 5 and corner_support:
-            kind, label = "interest", _tr("intel.zone_interest")
-        elif minute >= 60 and abs(h - a) >= 5:
-            kind, label = "late", _tr("intel.zone_late")
+        elif w.get("pressing"):
+            if minute >= 60:
+                kind, label = "late", _tr("intel.zone_late")
+            else:
+                kind, label = "interest", _tr("intel.zone_interest")
         elif shots_known and abs(h - a) >= 6 and sh + sa == 0:
             kind, label = "avoid", _tr("intel.zone_false")
         else:
