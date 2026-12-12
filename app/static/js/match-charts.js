@@ -710,7 +710,23 @@
     }
 
     const shotCanvas = document.getElementById("shotChart");
-    if (shotCanvas) {
+    const shotPanel = document.getElementById("shotPanel");
+    const shotKnown = [shots.on_home, shots.off_home, shots.on_away, shots.off_away].some(
+      (series) => (series || []).some((v) => Math.abs(Number(v) || 0) > 0)
+    );
+    const shotMissing = document.getElementById("shotMissing");
+    const shotBox = shotPanel?.querySelector(".chart-box");
+    const shotLegend = shotPanel?.querySelector(".legend");
+    const shotSub = shotPanel?.querySelector(".panel-head p");
+    if (shotMissing) shotMissing.hidden = shotKnown;
+    if (shotBox) shotBox.hidden = !shotKnown;
+    if (shotLegend) shotLegend.hidden = !shotKnown;
+    if (shotSub) shotSub.hidden = !shotKnown;
+    if (!shotKnown && shotChart) {
+      try { shotChart.destroy(); } catch (e) {}
+      shotChart = null;
+    }
+    if (shotKnown && shotCanvas) {
       if (!shotChart) {
         shotChart = new Chart(shotCanvas, {
           type: "bar",

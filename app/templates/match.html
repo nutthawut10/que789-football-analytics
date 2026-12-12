@@ -117,6 +117,7 @@
       <span class="lg away">− {{ t('common.away') }}</span>
     </div>
   </div>
+  <p id="shotMissing" class="chart-feed-note" hidden>{{ t('intel.false_no_feed') }}</p>
   <div class="chart-box chart-box-sm">
     <canvas id="shotChart"></canvas>
   </div>
@@ -168,5 +169,5 @@
   window.MATCH_ID = {{ match_id }};
 </script>
 <script src="{{ url_for('static', filename='js/match-intel.js', v='4') }}"></script>
-<script src="{{ url_for('static', filename='js/match-charts.js', v='4') }}"></script>
+<script src="{{ url_for('static', filename='js/match-charts.js', v='5') }}"></script>
 {% endblock %}

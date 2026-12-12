@@ -1482,6 +1482,11 @@ html[data-theme="light"] .sb-rail {
   background: var(--chip-bg);
 }
 .sb-odd-k { display: none; }
+.chart-feed-note {
+  margin: 0.2rem 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
 .sb-table { width: 100%; max-width: 100%; }
 @media (min-width: 981px) {
   .sb-table { overflow-x: auto; }
