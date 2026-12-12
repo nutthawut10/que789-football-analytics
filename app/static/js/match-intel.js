@@ -366,6 +366,12 @@
             padding: 10,
             boxPadding: 5,
             usePointStyle: true,
+            callbacks: {
+              label(ctx) {
+                const shown = Math.abs(ctx.parsed.y);
+                return ` ${ctx.dataset.label}: ${shown}`;
+              },
+            },
           },
         },
         scales: {
@@ -375,13 +381,23 @@
           },
           y: {
             position: "left",
-            ticks: { color: theme.tick, font: { size: 10 } },
+            ticks: {
+              color: theme.tick,
+              font: { size: 10 },
+              stepSize: 1,
+              callback: (v) => Math.abs(v),
+            },
             grid: { color: theme.grid },
           },
           y1: {
             position: "right",
             grid: { drawOnChartArea: false },
-            ticks: { color: theme.tick, font: { size: 10 } },
+            ticks: {
+              color: theme.tick,
+              font: { size: 10 },
+              stepSize: 1,
+              callback: (v) => Math.abs(v),
+            },
           },
         },
       },
