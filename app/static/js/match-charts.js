@@ -302,6 +302,7 @@
 
         const values = ds.data || [];
         const n = values.length;
+        const dense = n > 20;
         ctx.save();
         ctx.font = "600 11px Prompt, sans-serif";
         ctx.textAlign = "center";
@@ -311,7 +312,7 @@
           const raw = Number(values[i]);
           if (!Number.isFinite(raw) || raw === 0) continue;
           const isLast = i === n - 1;
-          if (!isLast && i % step !== 0) continue;
+          if (!isLast && (dense || i % step !== 0)) continue;
 
           const el = meta.data[i];
           if (!el) continue;
@@ -458,14 +459,14 @@
   function commonOptions(
     ySuggested,
     colors,
-    { isBar = false, goals = [], triggers = [], zones = [] } = {}
+    { isBar = false, goals = [], triggers = [], zones = [], pointCount = 0 } = {}
   ) {
     const topPad = goals.length ? 28 : 10;
     const bottomPad = triggers.length ? 22 : 2;
     return {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 450, easing: "easeOutQuart" },
+      animation: { duration: pointCount > 36 ? 0 : 450, easing: "easeOutQuart" },
       interaction: { mode: "index", intersect: false },
       layout: { padding: { top: topPad, right: 28, bottom: bottomPad, left: 4 } },
       onClick(evt, elements, chart) {
@@ -674,12 +675,14 @@
       goals,
       triggers: conds,
       zones: zoneRows,
+      pointCount: labels.length,
     });
     const shotOpts = commonOptions(maxShot + 1, colors, {
       isBar: true,
       goals,
       triggers: conds,
       zones: zoneRows,
+      pointCount: labels.length,
     });
 
     if (!attackChart) {
@@ -795,9 +798,9 @@
     hero.innerHTML = `
       <div class="league-line">${esc(m.league || "-")}${m.country ? " · " + esc(m.country) : ""}${m.is_demo ? " · DEMO" : ""}${m.is_history ? " · HISTORY" : ""} · ${m.is_history ? `<span class="ft-pill">FT ${esc(m.elapsed || 90)}'</span>` : `<span class="live-dot">${esc(m.elapsed)}'</span>`}</div>
       <div class="scoreline">
-        <div class="team-name">${esc(m.home_name)}</div>
+        <div class="team-name" title="${esc(m.home_name)}">${esc(m.home_name)}</div>
         <div class="score">${esc(m.home_goals)} - ${esc(m.away_goals)}</div>
-        <div class="team-name away">${esc(m.away_name)}</div>
+        <div class="team-name away" title="${esc(m.away_name)}">${esc(m.away_name)}</div>
       </div>
     `;
   }
