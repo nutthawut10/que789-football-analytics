@@ -408,16 +408,16 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "tag": "S789 · OW",
         "risk": "medium",
         "summary": {
-            "en": "One-way quality attack — DA + shots + on-target",
-            "th": "บุกทิศทางเดียวมีคุณภาพ — DA + ยิง + on-target",
+            "en": "One-way attack — DA lead ≥7 and a corner lead ≥1 · one signal",
+            "th": "บุกทิศทางเดียว · DA นำ ≥7 และมุมนำ ≥1 · สัญญาณครั้งเดียว",
         },
         "what": {
-            "en": "Filters for real chances, not pressure alone",
-            "th": "กรองโอกาสจริง ไม่ใช่แค่แรงกด",
+            "en": "A wider Dangerous Attack gap than the base press, confirmed by the corner lead in that window",
+            "th": "ช่อง Dangerous Attack กว้างกว่าแรงกดพื้นฐาน และมีมุมนำในหน้าต่างเดียวกัน",
         },
         "triggers": [
             {"en": "OW · 1x", "th": "OW · 1x"},
-            {"en": "DA≥5 · shots≥2 · on lead≥1", "th": "DA≥5 · shots≥2 · on lead≥1"},
+            {"en": "DA≥7 · corner lead≥1", "th": "DA≥7 · มุมนำ≥1"},
         ],
         "pros": [
             {"en": "Closer to the game shapes the guide favors", "th": "ใกล้รูปเกมที่คู่มือชม"},
@@ -431,8 +431,8 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
             "th": "ยืนยันก่อนเข้าไม้",
         },
         "avoid_when": {
-            "en": "On-target shots but from tight angles",
-            "th": "ยิง on แต่มุมแคบ",
+            "en": "The corner lead is a single kick and the attack is already fading",
+            "th": "มุมนำแค่ลูกเดียวแล้วแรงกดเริ่มแผ่ว",
         },
         "tip": {
             "en": "Overlap with HP/AP = high weight",
@@ -512,16 +512,16 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "tag": "S789 · HR",
         "risk": "high",
         "summary": {
-            "en": "Home trailing but pressing hard — comeback push",
-            "th": "Home ตามสกอร์แต่กดหนัก — ทวงคืน",
+            "en": "Home trailing, DA lead ≥6 and corner lead ≥1 · one signal",
+            "th": "เจ้าบ้านตามสกอร์ · DA นำ ≥6 และมุมนำ ≥1 · สัญญาณครั้งเดียว",
         },
         "what": {
-            "en": "trailing + DA + shots≥2",
-            "th": "trailing + DA + shots≥2",
+            "en": "Only while Home is behind. The push needs a corner lead, not a shot count.",
+            "th": "ทำงานเมื่อเจ้าบ้านตามสกอร์ การกดต้องมีมุมนำ ไม่ได้นับจำนวนยิง",
         },
         "triggers": [
             {"en": "HR · 1x", "th": "HR · 1x"},
-            {"en": "Home trailing · DA≥5 · shots≥2", "th": "Home trailing · DA≥5 · shots≥2"},
+            {"en": "Home trailing · DA≥6 · corner lead≥1", "th": "เจ้าบ้านตาม · DA≥6 · มุมนำ≥1"},
         ],
         "pros": [
             {"en": "Comeback prices are often attractive", "th": "ราคา comeback มักคุ้ม"},
@@ -608,6 +608,176 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "tip": {
             "en": "If 1H is sharp and 2H keeps pressing → watch LH",
             "th": "ถ้า 1H คม แล้ว 2H ยังกด → ดู LH",
+        },
+    },
+    "A1": {
+        "tag": "S789 · A1",
+        "risk": "medium",
+        "summary": {
+            "en": "First half 15–45' · Away DA lead ≥5 with a finish in the window · one signal",
+            "th": "ครึ่งแรก 15–45' · ทีมเยือนนำ DA ≥5 และมีการจบในหน้าต่าง · สัญญาณครั้งเดียว",
+        },
+        "what": {
+            "en": "Same finish rule as the chart, limited to the first half after minute 15",
+            "th": "ใช้เกณฑ์จบสกอร์เดียวกับกราฟ แต่จำกัดครึ่งแรกหลังนาที 15",
+        },
+        "triggers": [
+            {"en": "A1 · 1x", "th": "A1 · 1x"},
+            {"en": "1H · 15–45' · Away DA≥5 · finish", "th": "ครึ่งแรก · 15–45' · เยือน DA≥5 · มีจบ"},
+        ],
+        "pros": [
+            {"en": "Reads the away side before the break", "th": "อ่านฝั่งเยือนก่อนพัก"},
+        ],
+        "cons": [
+            {"en": "First half is volatile", "th": "ครึ่งแรกผันผวน"},
+        ],
+        "best_for": {
+            "en": "Away pressure before half-time",
+            "th": "แรงกดเยือนก่อนพักครึ่ง",
+        },
+        "avoid_when": {
+            "en": "Before minute 15",
+            "th": "ยังไม่ครบ 15'",
+        },
+        "tip": {
+            "en": "If the press continues after the break, watch LA",
+            "th": "ถ้าหลังพักยังกดต่อ ดู LA",
+        },
+    },
+    "G1": {
+        "tag": "S789 · G1",
+        "risk": "medium",
+        "summary": {
+            "en": "First half 20–42' while drawing · DA lead ≥6 and corner lead ≥1 · one signal",
+            "th": "ครึ่งแรก 20–42' สกอร์เสมอ · DA นำ ≥6 และมุมนำ ≥1 · สัญญาณครั้งเดียว",
+        },
+        "what": {
+            "en": "Looks for a first-half goal while the score is level. Window is 8 minutes.",
+            "th": "หาประตูครึ่งแรกตอนสกอร์เสมอ หน้าต่าง 8 นาที",
+        },
+        "triggers": [
+            {"en": "G1 · 1x", "th": "G1 · 1x"},
+            {"en": "1H · 20–42' · drawing · DA≥6 · corner lead≥1", "th": "ครึ่งแรก · 20–42' · เสมอ · DA≥6 · มุมนำ≥1"},
+        ],
+        "pros": [
+            {"en": "Skips the opening and the last minutes of the half", "th": "ตัดช่วงเปิดเกมและนาทีท้ายของครึ่ง"},
+        ],
+        "cons": [
+            {"en": "A corner lead is not a shot", "th": "มุมนำไม่ใช่การยิง"},
+        ],
+        "best_for": {
+            "en": "Level games that are opening up",
+            "th": "เกมเสมอที่เริ่มเปิด",
+        },
+        "avoid_when": {
+            "en": "Score is no longer level",
+            "th": "สกอร์ไม่เสมอแล้ว",
+        },
+        "tip": {
+            "en": "The corner lead is the finish this preset asks for",
+            "th": "มุมนำคือการจบที่เงื่อนไขนี้กำหนด",
+        },
+    },
+    "LA": {
+        "tag": "S789 · LA",
+        "risk": "medium",
+        "summary": {
+            "en": "Second half 60–85' · Away DA lead ≥5 in a 10-minute window, with a finish · one signal",
+            "th": "ครึ่งหลัง 60–85' · ทีมเยือนนำ DA ≥5 ในหน้าต่าง 10 นาที และมีการจบ · สัญญาณครั้งเดียว",
+        },
+        "what": {
+            "en": "Mirror of Late Home, on the away side",
+            "th": "กระจกของ Late Home ฝั่งทีมเยือน",
+        },
+        "triggers": [
+            {"en": "LA · 1x", "th": "LA · 1x"},
+            {"en": "2H · 60–85' · window 10' · Away DA≥5 · finish", "th": "ครึ่งหลัง · 60–85' · หน้าต่าง 10' · เยือน DA≥5 · มีจบ"},
+        ],
+        "pros": [
+            {"en": "Late away push after the game has settled", "th": "แรงกดเยือนช่วงท้าย หลังรูปเกมนิ่ง"},
+        ],
+        "cons": [
+            {"en": "Entering late may be too slow", "th": "เข้าช้าอาจไม่ทัน"},
+        ],
+        "best_for": {
+            "en": "Away pressure late in the second half",
+            "th": "แรงกดเยือนช่วงท้ายครึ่งหลัง",
+        },
+        "avoid_when": {
+            "en": "Away already leads by a wide margin",
+            "th": "เยือนนำขาดอยู่แล้ว",
+        },
+        "tip": {
+            "en": "A level score after 70' is the clearer read",
+            "th": "สกอร์เสมอหลัง 70' อ่านง่ายกว่าตอนนำ",
+        },
+    },
+    "AR": {
+        "tag": "S789 · AR",
+        "risk": "high",
+        "summary": {
+            "en": "Away trailing, DA lead ≥6 and corner lead ≥1 · one signal",
+            "th": "ทีมเยือนตามสกอร์ · DA นำ ≥6 และมุมนำ ≥1 · สัญญาณครั้งเดียว",
+        },
+        "what": {
+            "en": "Mirror of Home Rescue. The push needs a corner lead while Away is behind.",
+            "th": "กระจกของ Home Rescue ทีมเยือนต้องตามสกอร์และมีมุมนำ",
+        },
+        "triggers": [
+            {"en": "AR · 1x", "th": "AR · 1x"},
+            {"en": "Away trailing · DA≥6 · corner lead≥1", "th": "เยือนตาม · DA≥6 · มุมนำ≥1"},
+        ],
+        "pros": [
+            {"en": "Flags a comeback push from the away side", "th": "จับจังหวะทวงคืนของทีมเยือน"},
+        ],
+        "cons": [
+            {"en": "A team that is behind can be countered", "th": "ทีมที่ตามอยู่เสี่ยงโดนสวน"},
+        ],
+        "best_for": {
+            "en": "Away trailing by one and still attacking",
+            "th": "เยือนตามหนึ่งลูกแล้วยังบุก",
+        },
+        "avoid_when": {
+            "en": "Trailing by two or more with little time left",
+            "th": "ตามสองลูกขึ้นไปและเวลาเหลือน้อย",
+        },
+        "tip": {
+            "en": "Check red cards before treating it as a comeback",
+            "th": "เช็กใบแดงก่อนอ่านว่าเป็นเกมทวงคืน",
+        },
+    },
+    "LC": {
+        "tag": "S789 · LC",
+        "risk": "high",
+        "summary": {
+            "en": "Minutes 70–88' · DA lead ≥5 and corner lead ≥2 in an 8-minute window · one signal",
+            "th": "นาที 70–88' · DA นำ ≥5 และมุมนำ ≥2 ในหน้าต่าง 8 นาที · สัญญาณครั้งเดียว",
+        },
+        "what": {
+            "en": "Late corner pressure. Two corners ahead in the window, with a Dangerous Attack lead.",
+            "th": "แรงกดมุมช่วงท้าย ต้องนำมุมอย่างน้อย 2 ในหน้าต่าง พร้อมช่อง Dangerous Attack",
+        },
+        "triggers": [
+            {"en": "LC · 1x", "th": "LC · 1x"},
+            {"en": "2H · 70–88' · window 8' · DA≥5 · corner lead≥2", "th": "ครึ่งหลัง · 70–88' · หน้าต่าง 8' · DA≥5 · มุมนำ≥2"},
+        ],
+        "pros": [
+            {"en": "Marks a late set-piece wave", "th": "ชี้คลื่นมุมช่วงท้าย"},
+        ],
+        "cons": [
+            {"en": "Corners are not goals", "th": "มุมไม่ใช่ประตู"},
+        ],
+        "best_for": {
+            "en": "Late corner races",
+            "th": "เกมช่วงท้ายที่มุมถี่",
+        },
+        "avoid_when": {
+            "en": "The corner count is flat",
+            "th": "มุมไม่ขยับ",
+        },
+        "tip": {
+            "en": "Read it next to CS, which uses the same corner gap earlier in the match",
+            "th": "อ่านคู่กับ CS ที่ใช้ช่องมุมแบบเดียวกันแต่ไม่จำกัดช่วงท้าย",
         },
     },
 }
