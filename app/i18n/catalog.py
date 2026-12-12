@@ -281,6 +281,9 @@ MESSAGES: dict[str, dict[str, str]] = {
     },
     "intel.vs_session": {"en": "vs session", "th": "vs session"},
     "intel.pressing": {"en": "Pressing", "th": "กำลังกด"},
+    "intel.lead": {"en": "lead {n} · {w}′", "th": "นำ {n} · {w}′"},
+    "intel.corner_n": {"en": "Cor {n}", "th": "มุม {n}"},
+    "intel.shot_n": {"en": "Sh {s} · On {o}", "th": "ยิง {s} · เข้า {o}"},
     "intel.near_press": {"en": "Near press", "th": "ใกล้กด"},
     "intel.balanced": {"en": "Balanced", "th": "สมดุล"},
     "intel.false_home": {"en": "Home attacks but no shots", "th": "Home บุกแต่ไม่ยิง"},
@@ -341,7 +344,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     },
     "intel.check_da5": {
         "en": "DA lead ≥ 5 (now {n})",
-        "th": "DA lead ≥ 5 (ตอนนี้ {n})",
+        "th": "ช่อง DA ≥ 5 (ตอนนี้ {n})",
     },
     "intel.check_shots": {
         "en": "Shots in the window (shots {n})",

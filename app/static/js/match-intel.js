@@ -64,12 +64,12 @@
     const side = w.side || "neutral";
     const homeFinish =
       w.shots_known === false
-        ? `Cor ${esc(w.home_corners)}`
-        : `Sh ${esc(w.home_shots)} · On ${esc(w.home_on)}`;
+        ? t("intel.corner_n", { n: esc(w.home_corners) })
+        : t("intel.shot_n", { s: esc(w.home_shots), o: esc(w.home_on) });
     const awayFinish =
       w.shots_known === false
-        ? `Cor ${esc(w.away_corners)}`
-        : `Sh ${esc(w.away_shots)} · On ${esc(w.away_on)}`;
+        ? t("intel.corner_n", { n: esc(w.away_corners) })
+        : t("intel.shot_n", { s: esc(w.away_shots), o: esc(w.away_on) });
     const tone =
       w.pressing ? "hot" : side === "neutral" ? "calm" : "warm";
     pressureBody.innerHTML = `
@@ -81,8 +81,10 @@
         </div>
         <div class="pressure-mid">
           <em>${esc(w.label)}</em>
-          <strong>${side === "neutral" ? t("intel.even") : side.toUpperCase()}</strong>
-          <small>lead ${esc(w.da_lead)} · ${esc(w.window)}'</small>
+          <strong>${
+            side === "away" ? t("common.away") : side === "home" ? t("common.home") : t("intel.even")
+          }</strong>
+          <small>${t("intel.lead", { n: esc(w.da_lead), w: esc(w.window) })}</small>
         </div>
         <div class="pressure-side away">
           <span>${t("common.away")}</span>
@@ -91,8 +93,8 @@
         </div>
       </div>
       <div class="pressure-bars">
-        <div><i style="width:${Math.min(100, (w.home_da || 0) * 8)}%"></i><b>H DA</b></div>
-        <div class="away"><i style="width:${Math.min(100, (w.away_da || 0) * 8)}%"></i><b>A DA</b></div>
+        <div><i style="width:${Math.min(100, (w.home_da || 0) * 8)}%"></i><b>${t("common.home")}</b></div>
+        <div class="away"><i style="width:${Math.min(100, (w.away_da || 0) * 8)}%"></i><b>${t("common.away")}</b></div>
       </div>
     `;
   }
