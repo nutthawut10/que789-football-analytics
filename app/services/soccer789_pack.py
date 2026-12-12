@@ -261,6 +261,25 @@ for _p in SOCCER789_PACK:
     for _a in _p["aliases"]:
         CODE_BY_NAME[_a] = _p["code"]
 
+# Short names for lists and chips. The stored condition name stays English.
+LABEL_BY_CODE: dict[str, dict[str, str]] = {
+    "HP": {"en": "Home Press", "th": "เจ้าบ้านกด"},
+    "AP": {"en": "Away Press", "th": "ทีมเยือนกด"},
+    "HPm": {"en": "Home Press Multi", "th": "เจ้าบ้านกดซ้ำ"},
+    "APm": {"en": "Away Press Multi", "th": "ทีมเยือนกดซ้ำ"},
+    "OW": {"en": "One-way", "th": "บุกทางเดียว"},
+    "DB": {"en": "Draw Break", "th": "เจาะตอนเสมอ"},
+    "LH": {"en": "Late Home", "th": "เจ้าบ้านท้ายเกม"},
+    "HR": {"en": "Home Rescue", "th": "เจ้าบ้านไล่ตาม"},
+    "CS": {"en": "Corner Storm", "th": "มุมถล่ม"},
+    "H1": {"en": "1H Home", "th": "ครึ่งแรกเจ้าบ้าน"},
+    "A1": {"en": "1H Away", "th": "ครึ่งแรกทีมเยือน"},
+    "G1": {"en": "1H Goal Hunt", "th": "ล่าประตูครึ่งแรก"},
+    "LA": {"en": "Late Away", "th": "ทีมเยือนท้ายเกม"},
+    "AR": {"en": "Away Rescue", "th": "ทีมเยือนไล่ตาม"},
+    "LC": {"en": "Late Corner Rush", "th": "มุมท้ายเกม"},
+}
+
 # Bilingual guides — EN is source of truth; TH optional via localize_guide().
 GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
     "HP": {
@@ -813,6 +832,19 @@ def localize_guide(guide: dict, lang: str | None = None) -> dict:
         if isinstance(items, list):
             out[key] = [_pick_locale_text(item, locale) for item in items]
     return out
+
+
+def pack_label(code: str | None, fallback: str = "") -> str:
+    """Localized short name for a pack code. Unknown codes keep fallback."""
+    entry = LABEL_BY_CODE.get(str(code or ""))
+    if not entry:
+        return fallback
+    try:
+        lang = get_locale()
+    except RuntimeError:
+        lang = DEFAULT_LANG
+    picked = _pick_locale_text(entry, normalize_lang(lang))
+    return str(picked or fallback)
 
 
 def normalize_code(raw: Any) -> str:

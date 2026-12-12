@@ -917,7 +917,7 @@
       const current = ftCondition.value;
       ftCondition.innerHTML =
         `<option value="">${t("lab.every_condition")}</option>` +
-        rows.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+        rows.map((c) => `<option value="${esc(c.id)}">${esc(c.display_name || c.name)}</option>`).join("");
       if (current) ftCondition.value = current;
     } catch (err) {
       console.error(err);

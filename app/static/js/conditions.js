@@ -137,7 +137,7 @@
     document.getElementById("ruleBlockOsc").checked = r.block_oscillating ?? true;
     const code = c?.code || r.code;
     formTitle.textContent = c?.id
-      ? t("cond.edit_title", { name: `${code ? code + " · " : ""}${c.name}` })
+      ? t("cond.edit_title", { name: `${code ? code + " · " : ""}${c.display_name || c.name}` })
       : t("cond.create_new");
     updatePeriodHint();
   }
@@ -153,10 +153,10 @@
         <div class="cond-body">
           <div class="cond-title-row">
             <span class="cond-code">${esc(c.code || r.code || "—")}</span>
-            <strong>${esc(c.name)}</strong>
+            <strong>${esc(c.display_name || c.name)}</strong>
             <span class="cond-badge ${c.is_enabled ? "on" : "off"}">${c.is_enabled ? t("cond.badge_on") : t("cond.badge_off")}</span>
           </div>
-          <p class="muted">${esc(c.description || "-")}</p>
+          <p class="muted">${esc(c.display_description || c.description || "-")}</p>
           <div class="cond-chips">
             <span>${esc(sideLabel(r.side))}</span>
             <span>${scoreLabel(r.score)}</span>
@@ -254,7 +254,7 @@
             const code = p.code || p.rules?.code || "";
             return `<button class="chip" type="button" data-preset="${i}" title="${esc(
               p.description || ""
-            )}"><em>${esc(code || mode)}</em> ${esc(p.name)}</button>`;
+            )}"><em>${esc(code || mode)}</em> ${esc(p.display_name || p.name)}</button>`;
           })
           .join("")}
       </div>`;
@@ -273,7 +273,7 @@
         });
         document.getElementById("condId").value = "";
         formTitle.textContent = t("cond.from_preset", {
-          name: `${p.code || ""} ${p.name}`.trim(),
+          name: `${p.code || ""} ${p.display_name || p.name}`.trim(),
         });
         document.getElementById("conditionForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });

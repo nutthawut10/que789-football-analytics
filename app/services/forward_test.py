@@ -20,6 +20,7 @@ from app.services.conditions import (
     get_condition,
     list_conditions,
 )
+from app.services.soccer789_pack import pack_label, resolve_code
 from app.services.sync import _names_match, _replace_snapshot_series
 
 
@@ -832,7 +833,10 @@ def forward_test_condition(
         results.append(
             {
                 "condition_id": p["cond"]["id"],
-                "name": p["cond"]["name"],
+                "name": pack_label(
+                    resolve_code(p["cond"].get("name"), p["rules"]),
+                    p["cond"]["name"],
+                ),
                 "rules": p["rules"],
                 "sample_matches": tested,
                 "matches_hit": p["matches_hit"],

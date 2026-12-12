@@ -488,7 +488,7 @@ def build_match_intel(
             {
                 **p,
                 "code": code or p.get("label") or short_label(p.get("name"), {}),
-                "name": (cond or {}).get("name") or p.get("name"),
+                "name": p.get("name") or (cond or {}).get("name"),
             }
         )
 

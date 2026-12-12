@@ -101,7 +101,7 @@
       if (String(g.name || "").startsWith("ZZ ·")) return false;
       if (f === "s789" && !g.pack) return false;
       if (!q) return true;
-      const hay = `${g.code || ""} ${g.name} ${g.tag || ""} ${g.summary || ""} ${g.description || ""}`.toLowerCase();
+      const hay = `${g.code || ""} ${g.name} ${g.canonical_name || ""} ${g.tag || ""} ${g.summary || ""} ${g.description || ""}`.toLowerCase();
       return hay.includes(q);
     });
   }

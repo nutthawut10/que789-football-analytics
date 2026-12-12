@@ -22,6 +22,7 @@ from app.services.soccer789_pack import (
     SOCCER789_PACK,
     localize_guide,
     normalize_code,
+    pack_label,
     presets_for_api,
     resolve_code,
     short_label,
@@ -178,7 +179,8 @@ def list_condition_guides(conditions: list[dict] | None = None) -> list[dict]:
         guide = get_condition_guide(name, rules, desc)
         out.append(
             {
-                "name": name,
+                "name": pack_label(code, name),
+                "canonical_name": name,
                 "code": code or short_label(name, rules),
                 "condition_id": (row or {}).get("id"),
                 "is_enabled": bool((row or {}).get("is_enabled")) if row else False,
@@ -1203,7 +1205,7 @@ def scan_condition_triggers(
             out.append(
                 {
                     "condition_id": cond.get("id"),
-                    "name": name,
+                    "name": pack_label(resolve_code(name, rules), name),
                     "label": _short_condition_label(name, rules),
                     "minute": minute,
                     "side": hit.get("side") or "home",
@@ -1323,7 +1325,7 @@ def probe_match_conditions(snapshots: list[dict], conditions: list[dict] | None 
         hits.append(
             {
                 "condition_id": cond.get("id"),
-                "name": name,
+                "name": pack_label(resolve_code(name, rules), name),
                 "label": _short_condition_label(name, rules),
                 "status": probe.get("status") or "near",
                 "side": probe.get("side") or "home",

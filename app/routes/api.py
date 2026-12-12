@@ -13,6 +13,7 @@ from app.services.conditions import (
     get_notify_settings,
     list_alerts,
     install_missing_presets,
+    get_condition_guide,
     list_condition_guides,
     list_conditions,
     live_condition_zone,
@@ -31,6 +32,7 @@ from app.services.queries import (
     list_live_matches,
     search_matches,
 )
+from app.services.soccer789_pack import pack_label
 from app.services.sync import backfill_history_archives, get_last_sync, sync_live_matches
 from app.services.upcoming import get_upcoming_matches
 from app.services.watchlist import add_watch, list_watchlist, remove_watch
@@ -399,14 +401,33 @@ def history_backfill():
         return jsonify({"ok": False, "error": str(exc)}), 500
 
 
+def _present_condition(row: dict) -> dict:
+    """Copy a condition row and attach the locale label. The stored name stays put."""
+    shown = dict(row)
+    code = shown.get("code") or ""
+    shown["display_name"] = pack_label(code, shown.get("name") or "")
+    guide = get_condition_guide(
+        shown.get("name") or "", shown.get("rules") or {}, shown.get("description")
+    )
+    summary = guide.get("summary") if isinstance(guide, dict) else ""
+    if summary:
+        shown["display_description"] = summary
+    return shown
+
+
 @api_bp.get("/conditions")
 def conditions_list():
     rows = list_conditions()
+    presets = []
+    for preset in PRESETS:
+        item = dict(preset)
+        item["display_name"] = pack_label(preset.get("code"), preset.get("name") or "")
+        presets.append(item)
     return jsonify(
         {
             "ok": True,
-            "conditions": rows,
-            "presets": PRESETS,
+            "conditions": [_present_condition(row) for row in rows],
+            "presets": presets,
             "guides": list_condition_guides(rows),
         }
     )
@@ -426,14 +447,14 @@ def conditions_get(condition_id: int):
     row = get_condition(condition_id)
     if not row:
         return jsonify({"ok": False, "error": "Not found"}), 404
-    return jsonify({"ok": True, "condition": row})
+    return jsonify({"ok": True, "condition": _present_condition(row)})
 
 
 @api_bp.post("/conditions")
 def conditions_create():
     payload = request.get_json(silent=True) or {}
     row = create_condition(payload)
-    return jsonify({"ok": True, "condition": row}), 201
+    return jsonify({"ok": True, "condition": _present_condition(row)}), 201
 
 
 @api_bp.put("/conditions/<int:condition_id>")
@@ -442,7 +463,7 @@ def conditions_update(condition_id: int):
     row = update_condition(condition_id, payload)
     if not row:
         return jsonify({"ok": False, "error": "Not found"}), 404
-    return jsonify({"ok": True, "condition": row})
+    return jsonify({"ok": True, "condition": _present_condition(row)})
 
 
 @api_bp.delete("/conditions/<int:condition_id>")
