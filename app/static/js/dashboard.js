@@ -569,6 +569,9 @@
     const matchPart = rows
       .map((m) => {
         const s = m.stats || {};
+        const ah = m.odds?.markets?.ah || {};
+        const ou = m.odds?.markets?.ou || {};
+        const crn = m.odds?.markets?.corner_line || {};
         return [
           m.id,
           m.elapsed,
@@ -576,15 +579,21 @@
           m.away_goals,
           m.status,
           m.watched ? 1 : 0,
-          m.zone || "",
-          s.dang_home,
-          s.dang_away,
+          s.dang_attacks_home,
+          s.dang_attacks_away,
           s.dang_gain_home,
           s.dang_gain_away,
           s.corners_home,
           s.corners_away,
-          s.pressure_side || "",
-          m.analysis?.signal || "",
+          ah.line,
+          ah.pre,
+          ah.home,
+          ah.away,
+          ou.line,
+          ou.pre,
+          ou.over,
+          ou.under,
+          crn.line,
         ].join(":");
       })
       .join("|");
