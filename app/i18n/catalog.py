@@ -176,6 +176,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "index.meta.matches": {"en": "{n} matches", "th": "{n} คู่"},
     "index.meta.incoming": {"en": "{n} fixtures · today–tomorrow", "th": "{n} คู่ · วันนี้–พรุ่งนี้"},
     "index.zone.view_chart": {"en": "Open chart", "th": "ดูกราฟ"},
+    "index.zone.count": {"en": "{n} conditions · {side}", "th": "{n} เงื่อนไข · {side}"},
     "index.zone.near_progress": {"en": "Near condition {n}%", "th": "ใกล้เข้าเงื่อนไข {n}%"},
     "index.zone.sub_hit": {
         "en": "{h} hit · {n} near — tap a card for the chart",

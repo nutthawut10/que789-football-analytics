@@ -441,9 +441,10 @@
         }
         <div class="zone-card-cta">
           <span>${t("index.zone.view_chart")}</span>
-          <span>${m.condition_count || conds.length} condition · ${
-            (m.side || "home") === "away" ? t("common.away") : t("common.home")
-          }</span>
+          <span>${t("index.zone.count", {
+            n: m.condition_count || conds.length,
+            side: (m.side || "home") === "away" ? t("common.away") : t("common.home"),
+          })}</span>
         </div>
       </a>`;
   }

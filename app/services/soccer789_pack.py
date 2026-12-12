@@ -287,7 +287,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Home DA lead ≥5 in 8 min, with a finish in that window · Ticker 1x",
-            "th": "Home กด DA ≥5 ใน 8 นาที และมีการจบในหน้าต่างนั้น · Ticker 1x",
+            "th": "เจ้าบ้านกด · DA นำ ≥5 ใน 8 นาที และมีการจบในหน้าต่าง · สัญญาณครั้งเดียว",
         },
         "what": {
             "en": "Wait until ≥15'. Dangerous Attack lead ≥5 in the window. Finish means a shot on target, a shot plus a corner lead, or a corner lead when the feed has no shots.",
@@ -325,7 +325,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Away DA lead ≥5, with a finish in that window · Ticker 1x — mirror of HP",
-            "th": "Away กด DA ≥5 และมีการจบในหน้าต่างนั้น · Ticker 1x — กระจกของ HP",
+            "th": "ทีมเยือนกด · DA นำ ≥5 และมีการจบในหน้าต่าง · สัญญาณครั้งเดียว",
         },
         "what": {
             "en": "Same thresholds as HP, focused on the Away side",
@@ -360,7 +360,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Home Press with multi Ticker, gated by cooldown",
-            "th": "Home Press แบบ Ticker หลายครั้ง ตาม cooldown",
+            "th": "เจ้าบ้านกดซ้ำได้หลังช่วงพักสัญญาณ",
         },
         "what": {
             "en": "Same as HP but can fire again after cooldown",
@@ -394,7 +394,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Away Press with multi Ticker",
-            "th": "Away Press แบบ Ticker หลายครั้ง",
+            "th": "ทีมเยือนกดซ้ำได้หลังช่วงพักสัญญาณ",
         },
         "what": {
             "en": "Same as AP but multi",
@@ -498,7 +498,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Late Home wave in the 60–85' window",
-            "th": "คลื่น Home ช่วงท้าย 60–85'",
+            "th": "คลื่นเจ้าบ้านช่วงท้าย 60–85'",
         },
         "what": {
             "en": "Second half, 10-minute window",
@@ -566,7 +566,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "high",
         "summary": {
             "en": "DA + corners lead — set-piece pressure",
-            "th": "DA + มุมนำ — set-piece pressure",
+            "th": "DA พร้อมมุมนำ · แรงกดจากลูกตั้งเตะ",
         },
         "what": {
             "en": "corners lead≥2 together with DA",
@@ -600,7 +600,7 @@ GUIDES_BY_CODE: dict[str, dict[str, Any]] = {
         "risk": "medium",
         "summary": {
             "en": "Probe Home press in the first half after minute 15",
-            "th": "สำรวจ Home press ในครึ่งแรกหลังนาที 15",
+            "th": "สำรวจแรงกดเจ้าบ้านในครึ่งแรกหลังนาที 15",
         },
         "what": {
             "en": "Limited to 1H — wait for the game to settle, per the guide",
