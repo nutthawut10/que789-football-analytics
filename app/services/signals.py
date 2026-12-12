@@ -99,11 +99,17 @@ def _period_block(snaps: list[dict], start: int, end: int, label: str) -> dict:
     }
 
 
-def half_periods(snapshots: list[dict]) -> dict:
+def half_periods(snapshots: list[dict], status: str | None = None) -> dict:
     snaps = sorted(snapshots or [], key=lambda s: int(s.get("minute") or 0))
     if not snaps:
         return {"first_half": {"label": "1H", "ready": False}, "second_half": {"label": "2H", "ready": False}}
     max_min = int(snaps[-1].get("minute") or 0)
+    # 46'–50' during the first half is stoppage, not the second half.
+    if (status or "").upper() in {"1H", "HT"}:
+        return {
+            "first_half": _period_block(snaps, 0, max_min, "1H"),
+            "second_half": {"label": "2H", "ready": False},
+        }
     first = _period_block(snaps, 0, min(45, max_min), "1H")
     second = (
         _period_block(snaps, 45, max_min, "2H")

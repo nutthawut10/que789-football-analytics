@@ -822,8 +822,8 @@
       <h3>${title}</h3>
       <div class="period-score">${p.goals_home ?? 0} - ${p.goals_away ?? 0}</div>
       <div class="period-stats">
-        <div><strong>${p.dang_attacks_home}-${p.dang_attacks_away}</strong><span>DA (${p.dang_diff >= 0 ? "+" : ""}${p.dang_diff})</span></div>
-        <div><strong>${p.corners_home}-${p.corners_away}</strong><span>Cor</span></div>
+        <div><strong>${p.dang_attacks_home}-${p.dang_attacks_away}</strong><span>${t("history.stat_da")} (${p.dang_diff >= 0 ? "+" : ""}${p.dang_diff})</span></div>
+        <div><strong>${p.corners_home}-${p.corners_away}</strong><span>${t("history.stat_cor")}</span></div>
       </div>
     `;
   }

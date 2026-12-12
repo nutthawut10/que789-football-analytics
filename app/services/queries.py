@@ -392,7 +392,7 @@ def get_match_detail(match_id: int) -> dict | None:
     snap_max = latest["minute"] if latest else None
     elapsed = _coalesce_elapsed(match["status"], match["elapsed"], snap_max)
     analysis = analyze_match(snapshots, elapsed)
-    periods = half_periods(snapshots)
+    periods = half_periods(snapshots, match.get("status"))
     signals = signal_timeline(snapshots)
     triggers = scan_condition_triggers(snapshots, enabled_only=False)
     quality = chart_quality(
