@@ -22,14 +22,20 @@
   function scoreLabel(score) {
     return (
       {
-        any: "any",
-        drawing: "draw",
-        home_leading: "home↑",
-        away_leading: "away↑",
-        trailing_side: "trail",
-        leading_side: "lead",
-      }[score] || score || "any"
+        any: t("cond.chip_any"),
+        drawing: t("cond.chip_draw"),
+        home_leading: t("cond.chip_home_lead"),
+        away_leading: t("cond.chip_away_lead"),
+        trailing_side: t("cond.chip_trail"),
+        leading_side: t("cond.chip_lead"),
+      }[score] || score || t("cond.chip_any")
     );
+  }
+
+  function sideLabel(side) {
+    if (side === "home") return t("common.home");
+    if (side === "away") return t("common.away");
+    return t("cond.side_either");
   }
 
   function periodLabel(period) {
@@ -148,19 +154,19 @@
           <div class="cond-title-row">
             <span class="cond-code">${esc(c.code || r.code || "—")}</span>
             <strong>${esc(c.name)}</strong>
-            <span class="cond-badge ${c.is_enabled ? "on" : "off"}">${c.is_enabled ? "ON" : "OFF"}</span>
+            <span class="cond-badge ${c.is_enabled ? "on" : "off"}">${c.is_enabled ? t("cond.badge_on") : t("cond.badge_off")}</span>
           </div>
           <p class="muted">${esc(c.description || "-")}</p>
           <div class="cond-chips">
-            <span>${esc(r.side || "either")}</span>
+            <span>${esc(sideLabel(r.side))}</span>
             <span>${scoreLabel(r.score)}</span>
             <span>${periodLabel(r.period)}</span>
-            <span class="chip-ticker">${r.signal_mode === "once" ? "Ticker 1x" : "Ticker Multi"}</span>
+            <span class="chip-ticker">${r.signal_mode === "once" ? t("cond.chip_once") : t("cond.chip_multi")}</span>
             <span>${r.min_minute ?? 15}'–${r.max_minute ?? 85}'</span>
-            <span>win ${r.window ?? 8}m</span>
-            <span>D.Att ≥${r.min_dang_gain_diff ?? 0}</span>
-            ${r.min_shot_gain ? `<span>shots ≥${r.min_shot_gain}</span>` : ""}
-            <span>hits 24h ${c.hits_24h || 0}</span>
+            <span>${t("cond.chip_window", { n: r.window ?? 8 })}</span>
+            <span>DA ≥${r.min_dang_gain_diff ?? 0}</span>
+            ${r.min_shot_gain ? `<span>${t("cond.chip_shots", { n: r.min_shot_gain })}</span>` : ""}
+            <span>${t("cond.chip_hits", { n: c.hits_24h || 0 })}</span>
             ${c.notify_line ? "<span>TG</span>" : ""}
           </div>
         </div>

@@ -3929,6 +3929,7 @@ body.sb-refreshing .sb-main {
   margin-bottom: 0.35rem;
 }
 .hr-teams span {
+  min-width: 0;
   font-weight: 600;
   font-size: 0.92rem;
   overflow: hidden;

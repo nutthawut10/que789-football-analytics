@@ -110,9 +110,9 @@
         </div>
         <div class="hr-match">
           <div class="hr-teams">
-            <span>${esc(m.home_name)}</span>
+            <span title="${esc(m.home_name)}">${esc(m.home_name)}</span>
             <b>${esc(m.home_goals)} - ${esc(m.away_goals)}</b>
-            <span class="away">${esc(m.away_name)}</span>
+            <span class="away" title="${esc(m.away_name)}">${esc(m.away_name)}</span>
           </div>
           <div class="pressure-bar slim">
             <i style="width:${homePct}%"></i>

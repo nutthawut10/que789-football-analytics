@@ -22,26 +22,26 @@
   }
 
   function tickerLabel(rules) {
-    return (rules?.signal_mode || "multi") === "once" ? "1x" : "Multi";
+    return (rules?.signal_mode || "multi") === "once" ? t("cond.chip_once") : t("cond.chip_multi");
   }
 
   function periodLabel(rules) {
     const p = rules?.period || "full";
-    if (p === "1h") return "1H";
-    if (p === "2h") return "2H";
-    return "Full";
+    if (p === "1h") return t("cond.period_1h");
+    if (p === "2h") return t("cond.period_2h");
+    return t("cond.period_full");
   }
 
   function scoreLabel(rules) {
     const map = {
-      any: "any",
-      drawing: "draw",
-      home_leading: "home↑",
-      away_leading: "away↑",
-      trailing_side: "trail",
-      leading_side: "lead",
+      any: t("cond.chip_any"),
+      drawing: t("cond.chip_draw"),
+      home_leading: t("cond.chip_home_lead"),
+      away_leading: t("cond.chip_away_lead"),
+      trailing_side: t("cond.chip_trail"),
+      leading_side: t("cond.chip_lead"),
     };
-    return map[rules?.score] || rules?.score || "any";
+    return map[rules?.score] || rules?.score || t("cond.chip_any");
   }
 
   function rowHTML(g) {
@@ -55,7 +55,7 @@
           <span class="gr-name">
             <span class="gr-code">${escapeHtml(g.code || rules.code || "—")}</span>
             <strong>${escapeHtml(g.name)}</strong>
-            <em class="${on ? "on" : "off"}">${on ? "ON" : "OFF"}</em>
+            <em class="${on ? "on" : "off"}">${on ? t("cond.badge_on") : t("cond.badge_off")}</em>
           </span>
           <span class="gr-meta">
             <span class="gr-pill ticker">${tickerLabel(rules)}</span>

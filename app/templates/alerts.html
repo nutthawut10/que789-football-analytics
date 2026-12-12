@@ -68,15 +68,15 @@
         <p class="muted">{{ t('lab.results_sub') }}</p>
       </div>
       <div class="lab-controls">
-        <select id="ftSort" class="form-control form-control-sm" aria-label="Sort results">
-          <option value="wr">Win Rate ↓</option>
-          <option value="signals">Signals ↓</option>
-          <option value="name">Name A–Z</option>
+        <select id="ftSort" class="form-control form-control-sm" aria-label="{{ t('lab.results') }}">
+          <option value="wr">{{ t('lab.sort_wr') }}</option>
+          <option value="signals">{{ t('lab.sort_signals') }}</option>
+          <option value="name">{{ t('lab.sort_name') }}</option>
         </select>
         <div class="chart-seg" id="ftResultFilter">
-          <button type="button" class="seg-btn active" data-rf="all">All</button>
-          <button type="button" class="seg-btn" data-rf="active">Has Signals</button>
-          <button type="button" class="seg-btn" data-rf="hot">≥60% WR</button>
+          <button type="button" class="seg-btn active" data-rf="all">{{ t('lab.filter_all') }}</button>
+          <button type="button" class="seg-btn" data-rf="active">{{ t('lab.filter_signals') }}</button>
+          <button type="button" class="seg-btn" data-rf="hot">{{ t('lab.filter_hot') }}</button>
         </div>
         <span class="status-chip soft" id="ftGenerated">—</span>
       </div>
@@ -93,12 +93,12 @@
         <p class="muted">{{ t('lab.ledger_sub') }}</p>
       </div>
       <div class="lab-controls">
-        <input id="ledgerSearch" class="form-control form-control-sm" type="search" placeholder="Search team / condition..." autocomplete="off">
+        <input id="ledgerSearch" class="form-control form-control-sm" type="search" placeholder="{{ t('lab.ledger_search') }}" autocomplete="off">
         <div class="chart-seg" id="ledgerOutcomeTabs">
-          <button type="button" class="seg-btn active" data-out="all">All <span id="cntAll">0</span></button>
-          <button type="button" class="seg-btn" data-out="win">Win <span id="cntWin">0</span></button>
-          <button type="button" class="seg-btn" data-out="draw">Draw <span id="cntDraw">0</span></button>
-          <button type="button" class="seg-btn" data-out="lose">Lose <span id="cntLose">0</span></button>
+          <button type="button" class="seg-btn active" data-out="all">{{ t('lab.filter_all') }} <span id="cntAll">0</span></button>
+          <button type="button" class="seg-btn" data-out="win">{{ t('lab.out_win') }} <span id="cntWin">0</span></button>
+          <button type="button" class="seg-btn" data-out="draw">{{ t('lab.out_draw') }} <span id="cntDraw">0</span></button>
+          <button type="button" class="seg-btn" data-out="lose">{{ t('lab.out_lose') }} <span id="cntLose">0</span></button>
         </div>
       </div>
     </div>
@@ -114,5 +114,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/alerts.js', v='3') }}"></script>
+<script src="{{ url_for('static', filename='js/alerts.js', v='4') }}"></script>
 {% endblock %}

@@ -86,17 +86,31 @@
         <div class="ft-card-top">
           <div>
             <h3>${esc(row.name)}</h3>
-            <p class="muted">hits ${row.matches_hit}/${row.sample_matches} matches · window ${r.window || 8}m · ${t("common.minute")} ${r.min_minute ?? 15}–${r.max_minute ?? 85}' · ${
-              {
+            <p class="muted">${t("lab.card_meta", {
+              hits: row.matches_hit,
+              sample: row.sample_matches,
+              w: r.window || 8,
+              start: r.min_minute ?? 15,
+              end: r.max_minute ?? 85,
+              period: {
                 full: t("cond.period_full"),
                 "1h": t("cond.period_1h"),
                 "2h": t("cond.period_2h"),
-              }[r.period] || t("cond.period_full")
-            } · ${r.signal_mode === "once" ? "once" : "multi"} · score ${r.score || "any"}</p>
+              }[r.period] || t("cond.period_full"),
+              mode: r.signal_mode === "once" ? t("lab.mode_once") : t("lab.mode_multi"),
+              score: {
+                any: t("cond.chip_any"),
+                drawing: t("cond.chip_draw"),
+                home_leading: t("cond.chip_home_lead"),
+                away_leading: t("cond.chip_away_lead"),
+                trailing_side: t("cond.chip_trail"),
+                leading_side: t("cond.chip_lead"),
+              }[r.score] || t("cond.chip_any"),
+            })}</p>
           </div>
           <div class="ft-rate">
             <strong>${rate == null ? "—" : rate + "%"}</strong>
-            <span>win rate</span>
+            <span>${t("lab.win_rate")}</span>
           </div>
         </div>
         <div class="ft-bar"><i style="width:${bar}%"></i></div>
@@ -105,9 +119,9 @@
           <span class="win"><b>${row.wins}</b> W</span>
           <span class="draw"><b>${row.draws}</b> D</span>
           <span class="lose"><b>${row.losses}</b> L</span>
-          <span><b>${row.no_lose_rate ?? "—"}%</b> no-lose</span>
-          <span><b>${row.score_after_rate ?? "—"}%</b> +GD after</span>
-          <span><b>${decided}</b> decided</span>
+          <span><b>${row.no_lose_rate ?? "—"}%</b> ${t("lab.stat_nolose")}</span>
+          <span><b>${row.score_after_rate ?? "—"}%</b> ${t("lab.stat_gd")}</span>
+          <span><b>${decided}</b> ${t("lab.stat_decided")}</span>
         </div>
         ${hasSignals ? insightPills(row) : ""}
         ${hasSignals ? `
