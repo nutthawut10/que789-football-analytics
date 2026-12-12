@@ -706,7 +706,7 @@
     } else {
       attackChart.data = attackData;
       attackChart.options = attackOpts;
-      attackChart.update();
+      attackChart.update("none");
     }
 
     const shotCanvas = document.getElementById("shotChart");
@@ -766,7 +766,7 @@
         x: pt.x,
         y: pt.y,
       });
-      attackChart.update();
+      attackChart.update("none");
       document.getElementById("attackChart")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
@@ -1114,18 +1114,24 @@
 
   function liveSignature(data) {
     const latest = data.latest || {};
-    const stats = data.stats || latest.stats || {};
+    const bullets = (data.analysis?.bullets || []).join("|");
     return [
       data.id,
       latest.minute,
       latest.home_goals,
       latest.away_goals,
       data.status,
-      stats.dang_attacks_home,
-      stats.dang_attacks_away,
-      stats.corners_home,
-      stats.corners_away,
+      latest.dang_attacks_home,
+      latest.dang_attacks_away,
+      latest.corners_home,
+      latest.corners_away,
+      latest.shot_on_home,
+      latest.shot_off_home,
+      latest.shot_on_away,
+      latest.shot_off_away,
       data.analysis?.signal,
+      data.analysis?.title,
+      bullets,
       (data.events || []).length,
       (data.triggers || []).length,
       data.odds ? JSON.stringify(data.odds) : "",
