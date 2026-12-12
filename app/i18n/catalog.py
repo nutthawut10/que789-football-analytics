@@ -990,7 +990,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "dash.sig.hot": {"en": "HOT", "th": "ร้อน"},
     "dash.zone.hit": {"en": "HIT", "th": "เข้า"},
     "dash.zone.near": {"en": "NEAR", "th": "ใกล้"},
-    "intel.even": {"en": "EVEN", "th": "เท่ากัน"},
+    "intel.even": {"en": "Unclear", "th": "ยังไม่ชัด"},
     "status.sync_age_none": {"en": "sync —", "th": "sync —"},
     "status.sync_age_s": {"en": "sync {n}s ago", "th": "sync {n} วินาทีที่แล้ว"},
     "status.sync_age_m": {"en": "sync {n}m ago", "th": "sync {n} นาทีที่แล้ว"},
