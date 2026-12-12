@@ -4019,6 +4019,20 @@ body.sb-refreshing .sb-main {
   .history-meta-bar { flex-direction: column; align-items: stretch; }
   .pager { justify-content: center; flex-wrap: wrap; }
   .history-row { grid-template-columns: 1fr; }
+  .hr-teams,
+  .scoreline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "home score"
+      "away score";
+    gap: 0.08rem 0.55rem;
+  }
+  .hr-teams span:first-child,
+  .scoreline .team-name:not(.away) { grid-area: home; text-align: left; }
+  .hr-teams span.away,
+  .scoreline .team-name.away { grid-area: away; text-align: left; }
+  .hr-teams b,
+  .scoreline .score { grid-area: score; align-self: center; }
 }
 
 /* Global modals + toast (alerts system) */
