@@ -2712,6 +2712,7 @@ body.sb-refreshing .sb-main {
   background: color-mix(in srgb, var(--ok, var(--accent)) 8%, transparent);
 }
 .check-list li.no { opacity: 0.78; }
+.check-list li.note { background: transparent; }
 .check-list .mark {
   width: 1.15rem;
   height: 1.15rem;

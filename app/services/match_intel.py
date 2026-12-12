@@ -321,7 +321,8 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
         }
         on_item = {
             "key": "on",
-            "ok": True,
+            "ok": False,
+            "neutral": True,
             "label": _tr("intel.false_no_feed"),
         }
     else:
@@ -351,13 +352,14 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
             "label": _tr("intel.check_cond"),
         },
     ]
-    score = sum(1 for i in items if i["ok"])
+    scored = [i for i in items if not i.get("neutral")]
+    score = sum(1 for i in scored if i["ok"])
     # A clear push with no finish is not a readable attack, even if other boxes are ticked.
     readable = signal in {"home_pressure", "away_pressure"}
     return {
         "ready": True,
         "score": score,
-        "total": len(items),
+        "total": len(scored),
         "pass": readable,
         "items": items,
         "verdict": _tr("intel.verdict_ready") if readable else _tr("intel.verdict_wait"),

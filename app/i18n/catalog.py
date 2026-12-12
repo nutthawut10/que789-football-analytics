@@ -362,7 +362,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "intel.check_on": {"en": "Has a shot on target in the match", "th": "มี shot on ในแมตช์"},
     "intel.check_osc": {
         "en": "Not an oscillating attack–defend shape",
-        "th": "ไม่ใช่รูปเกมสลับรุก–รับ (oscillate)",
+        "th": "ไม่ใช่รูปเกมสลับรุก–รับ",
     },
     "intel.check_cond": {
         "en": "Hits at least one enabled condition",

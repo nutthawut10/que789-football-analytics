@@ -115,8 +115,8 @@
         ${c.items
           .map(
             (it) => `
-          <li class="${it.ok ? "ok" : "no"}">
-            <span class="mark">${it.ok ? "✓" : "·"}</span>
+          <li class="${it.neutral ? "note" : it.ok ? "ok" : "no"}">
+            <span class="mark">${it.neutral ? "–" : it.ok ? "✓" : "·"}</span>
             <span>${esc(it.label)}</span>
           </li>`
           )
