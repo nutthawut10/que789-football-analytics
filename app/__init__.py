@@ -72,9 +72,10 @@ def create_app():
     def _warm_live_board():
         with app.app_context():
             try:
-                from app.routes.api import warm_live_board
+                from app.routes.api import warm_live_board, warm_recent_matches
 
                 warm_live_board()
+                warm_recent_matches()
             except Exception as exc:
                 app.logger.warning("Live board warm failed: %s", exc)
 

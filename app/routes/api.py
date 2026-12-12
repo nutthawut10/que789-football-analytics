@@ -3,7 +3,7 @@ import time
 from flask import Blueprint, jsonify, request
 
 from app.config import Config
-from app.i18n import get_locale
+from app.i18n import get_locale, set_locale
 from app.services.conditions import (
     count_unread_alerts,
     create_condition,
@@ -40,6 +40,9 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 _MICRO_CACHE: dict[str, tuple[float, dict]] = {}
 _MICRO_LOCK = threading.Lock()
 _MICRO_TTL = 5.0
+# Match pages the board warmer should keep hot. The UI polls every 15s,
+# which is the same as the cache lifetime, so an unwatched cache always misses.
+_RECENT_MATCHES: list[tuple[int, str]] = []
 
 
 def _cache_get(key: str, ttl: float = _MICRO_TTL):
@@ -256,22 +259,18 @@ def history_matches():
     return jsonify(_cache_set(ckey, {"ok": True, "mode": Config.data_source(), **data}))
 
 
-@api_bp.get("/matches/<int:match_id>")
-def match_detail(match_id: int):
-    auto = request.args.get("sync", "0") == "1"
-    if not auto:
-        cached = _cache_get(f"match:{match_id}:{get_locale()}", ttl=15.0)
-        if cached is not None:
-            return jsonify(cached)
-    sync_info = None
-    if auto:
-        try:
-            sync_info = sync_live_matches(force=False)
-        except Exception as exc:
-            sync_info = {"ok": False, "error": str(exc)}
+def _remember_match(match_id: int) -> None:
+    pair = (int(match_id), get_locale())
+    with _MICRO_LOCK:
+        _RECENT_MATCHES[:] = [p for p in _RECENT_MATCHES if p != pair]
+        _RECENT_MATCHES.insert(0, pair)
+        del _RECENT_MATCHES[2:]
+
+
+def _build_match_payload(match_id: int, sync_info: dict | None = None) -> dict | None:
     data = get_match_detail(match_id)
     if not data:
-        return jsonify({"error": "Match not found"}), 404
+        return None
 
     if Config.data_source() == "api-football":
         # Auto-repair blank charts (zeros across the board) from events
@@ -311,6 +310,46 @@ def match_detail(match_id: int):
         data["odds"] = get_odds_for_fixture(fid) if fid else None
     except Exception:
         data["odds"] = None
+    return data
+
+
+def warm_recent_matches() -> None:
+    """Rebuild charts that were opened recently so the 15s poll does not wait."""
+    with _MICRO_LOCK:
+        pairs = list(_RECENT_MATCHES)
+    for match_id, lang in pairs:
+        try:
+            set_locale(lang)
+            data = _build_match_payload(match_id)
+        except Exception:
+            continue
+        if not data:
+            continue
+        if data.get("is_history"):
+            with _MICRO_LOCK:
+                _RECENT_MATCHES[:] = [p for p in _RECENT_MATCHES if p[0] != match_id]
+            continue
+        _cache_set(f"match:{match_id}:{lang}", data)
+
+
+@api_bp.get("/matches/<int:match_id>")
+def match_detail(match_id: int):
+    auto = request.args.get("sync", "0") == "1"
+    if not auto:
+        cached = _cache_get(f"match:{match_id}:{get_locale()}", ttl=15.0)
+        if cached is not None:
+            _remember_match(match_id)
+            return jsonify(cached)
+    sync_info = None
+    if auto:
+        try:
+            sync_info = sync_live_matches(force=False)
+        except Exception as exc:
+            sync_info = {"ok": False, "error": str(exc)}
+    data = _build_match_payload(match_id, sync_info)
+    if not data:
+        return jsonify({"error": "Match not found"}), 404
+    _remember_match(match_id)
     return jsonify(_cache_set(f"match:{match_id}:{get_locale()}", data))
 
 
