@@ -562,6 +562,35 @@
     }
   }
 
+  function boardSignature(rows, zones) {
+    const matchPart = rows
+      .map((m) => {
+        const s = m.stats || {};
+        return [
+          m.id,
+          m.elapsed,
+          m.home_goals,
+          m.away_goals,
+          m.status,
+          m.watched ? 1 : 0,
+          m.zone || "",
+          s.dang_home,
+          s.dang_away,
+          s.dang_gain_home,
+          s.dang_gain_away,
+          s.corners_home,
+          s.corners_away,
+          s.pressure_side || "",
+          m.analysis?.signal || "",
+        ].join(":");
+      })
+      .join("|");
+    const zonePart = (zones || [])
+      .map((z) => [z.id, z.zone, z.side, z.elapsed, z.condition?.dang_lead].join(":"))
+      .join("|");
+    return matchPart + "#" + zonePart;
+  }
+
   function render() {
     renderConditionZone();
     renderLive();
@@ -596,7 +625,7 @@
       window.PulsePitch?.updateSyncMeta(data.sync, data.mode);
       window.PulsePitch?.refreshBudget?.(data.odds?.budget || null);
       // Skip DOM rebuild when the payload is identical to the last render
-      const hash = JSON.stringify({ m: matches, z: zoneItems });
+      const hash = boardSignature(matches, zoneItems);
       if (hash !== lastRenderHash) {
         lastRenderHash = hash;
         renderConditionZone();

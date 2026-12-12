@@ -1096,6 +1096,26 @@
     focusMinute(Number(btn.dataset.signalMinute));
   });
 
+  function liveSignature(data) {
+    const latest = data.latest || {};
+    const stats = data.stats || latest.stats || {};
+    return [
+      data.id,
+      latest.minute,
+      latest.home_goals,
+      latest.away_goals,
+      data.status,
+      stats.dang_attacks_home,
+      stats.dang_attacks_away,
+      stats.corners_home,
+      stats.corners_away,
+      data.analysis?.signal,
+      (data.events || []).length,
+      (data.triggers || []).length,
+      data.odds ? JSON.stringify(data.odds) : "",
+    ].join(":");
+  }
+
   async function load() {
     if (loading) return;
     // Finished match: data never changes — skip polling entirely
@@ -1106,10 +1126,11 @@
       const res = await fetch(`/api/matches/${matchId}?sync=0`);
       if (!res.ok) throw new Error("not found");
       const data = await res.json();
+      const same = lastData && liveSignature(lastData) === liveSignature(data);
       lastData = data;
       finished = !!data.is_history;
       window.PulsePitch?.updateSyncMeta(data.sync, data.mode);
-      renderAll(data);
+      if (!same) renderAll(data);
     } catch (err) {
       if (!attackChart && hero) {
         hero.innerHTML = `<div class="empty-state">${t("match.fail")}</div>`;

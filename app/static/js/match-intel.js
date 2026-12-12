@@ -21,6 +21,7 @@
   let intel = null;
   let matchMeta = null;
   let activeWindow = "8";
+  let userPickedWindow = false;
   let cornerChart = null;
 
   function esc(s) {
@@ -61,6 +62,14 @@
       return;
     }
     const side = w.side || "neutral";
+    const homeFinish =
+      w.shots_known === false
+        ? `Cor ${esc(w.home_corners)}`
+        : `Sh ${esc(w.home_shots)} · On ${esc(w.home_on)}`;
+    const awayFinish =
+      w.shots_known === false
+        ? `Cor ${esc(w.away_corners)}`
+        : `Sh ${esc(w.away_shots)} · On ${esc(w.away_on)}`;
     const tone =
       w.pressing ? "hot" : side === "neutral" ? "calm" : "warm";
     pressureBody.innerHTML = `
@@ -68,7 +77,7 @@
         <div class="pressure-side">
           <span>${t("common.home")}</span>
           <strong>+${esc(w.home_da)}</strong>
-          <small>DA · Sh ${esc(w.home_shots)} · On ${esc(w.home_on)}</small>
+          <small>DA · ${homeFinish}</small>
         </div>
         <div class="pressure-mid">
           <em>${esc(w.label)}</em>
@@ -78,7 +87,7 @@
         <div class="pressure-side away">
           <span>${t("common.away")}</span>
           <strong>+${esc(w.away_da)}</strong>
-          <small>DA · Sh ${esc(w.away_shots)} · On ${esc(w.away_on)}</small>
+          <small>DA · ${awayFinish}</small>
         </div>
       </div>
       <div class="pressure-bars">
@@ -475,6 +484,12 @@
     if (radar) radar.hidden = false;
     if (strips) strips.hidden = false;
     if (secondary) secondary.hidden = false;
+    if (!userPickedWindow && intel.pressure?.default_window) {
+      activeWindow = String(intel.pressure.default_window);
+      pressureTabs?.querySelectorAll("[data-window]").forEach((c) => {
+        c.classList.toggle("active", c.dataset.window === activeWindow);
+      });
+    }
     renderPressure();
     renderChecklist();
     renderProximity();
@@ -501,6 +516,7 @@
   pressureTabs?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-window]");
     if (!btn) return;
+    userPickedWindow = true;
     activeWindow = btn.dataset.window || "8";
     pressureTabs.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
     btn.classList.add("active");

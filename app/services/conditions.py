@@ -1306,13 +1306,28 @@ def live_condition_zone() -> dict:
     snaps_by_match: dict[int, list[dict]] = {}
     placeholders = ",".join(["%s"] * len(match_ids))
     with db_cursor() as cur:
+        # Oscillation looks back ~24 minutes. The rest of the match is unused here.
         cur.execute(
             f"""
-            SELECT * FROM match_snapshots
-            WHERE match_id IN ({placeholders})
-            ORDER BY match_id ASC, minute ASC, id ASC
+            SELECT s.match_id, s.minute,
+                   s.dang_attacks_home, s.dang_attacks_away,
+                   s.shot_on_home, s.shot_on_away,
+                   s.shot_off_home, s.shot_off_away,
+                   s.corners_home, s.corners_away,
+                   s.home_goals, s.away_goals,
+                   s.possession_home, s.possession_away
+            FROM match_snapshots s
+            JOIN (
+                SELECT match_id, MAX(minute) AS max_minute
+                FROM match_snapshots
+                WHERE match_id IN ({placeholders})
+                GROUP BY match_id
+            ) mx ON mx.match_id = s.match_id
+            WHERE s.match_id IN ({placeholders})
+              AND s.minute >= GREATEST(0, mx.max_minute - 36)
+            ORDER BY s.match_id ASC, s.minute ASC
             """,
-            match_ids,
+            (*match_ids, *match_ids),
         )
         for row in cur.fetchall():
             snaps_by_match.setdefault(row["match_id"], []).append(row)

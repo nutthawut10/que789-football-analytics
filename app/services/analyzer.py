@@ -80,6 +80,9 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         "oscillating": False,
         "shape_flip": False,
         "cash_out_side": "",
+        "shots_known": _shots_recorded(last),
+        "corner_gain_home": primary["cor_home"],
+        "corner_gain_away": primary["cor_away"],
     }
 
     if minute < 15:
@@ -240,7 +243,7 @@ def analyze_match(snapshots: list[dict], elapsed: int) -> dict:
         "analysis.balanced",
         "neutral",
         [
-            f"5–10′ DA gap stays under 5 (10′ {w10['lead_home']:+d}, 20′ {w20['lead_home']:+d})",
+            f"5–10′ DA gap stays under 5 (5′ {w5['lead_home']:+d}, 8′ {w8['lead_home']:+d}, 10′ {w10['lead_home']:+d})",
             _possession_line(last),
         ],
         metrics,

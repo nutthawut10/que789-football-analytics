@@ -322,8 +322,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "th": "ฟีดนี้ไม่มียิง — ใช้มุมเป็นการจบสกอร์",
     },
     "intel.check_corners": {
-        "en": "Corner gain supports the press ({n})",
-        "th": "มุมที่เพิ่มสนับสนุนการบุก ({n})",
+        "en": "Corner lead in the window ({n})",
+        "th": "มุมนำในหน้าต่าง ({n})",
     },
     "intel.check_min15": {
         "en": "Minute ≥ 15 (now {n}')",

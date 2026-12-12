@@ -91,6 +91,7 @@ def _window_block(snaps: list[dict], minute: int, window: int) -> dict:
         "home_corners": h_cor,
         "away_corners": a_cor,
         "pressing": pressing,
+        "shots_known": shots_known,
         "label": (
             _tr("intel.pressing")
             if pressing
@@ -325,7 +326,7 @@ def _checklist(snaps: list[dict], analysis: dict, probes: list[dict]) -> dict:
         }
         on_item = {
             "key": "on",
-            "ok": bool(metrics.get("efficient")),
+            "ok": True,
             "label": _tr("intel.false_no_feed"),
         }
     else:
@@ -471,7 +472,10 @@ def build_match_intel(
     windows = {
         str(w): _window_block(snaps, minute, w) for w in (5, 8, 10)
     }
-    primary = windows["8"]
+    best = str((analysis.get("metrics") or {}).get("best_window") or 8)
+    if best not in windows:
+        best = "8"
+    primary = windows[best]
     enabled = [c for c in list_conditions() if c.get("is_enabled")]
     by_id = {c["id"]: c for c in enabled}
     probes = probe_match_conditions(snaps, enabled)
@@ -494,6 +498,7 @@ def build_match_intel(
         "pressure": {
             "windows": windows,
             "active": primary,
+            "default_window": best,
             "hint": (
                 f"{primary.get('label')} · {str(primary.get('side') or '').upper()} "
                 f"DA+{primary.get('da_lead', 0)} / Shots "
