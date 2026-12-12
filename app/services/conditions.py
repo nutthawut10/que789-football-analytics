@@ -1060,12 +1060,17 @@ def send_telegram_test(message: str | None = None) -> dict:
 
 
 def _snap_at_or_before(snaps: list[dict], minute: int) -> dict:
+    """Last snapshot at or before minute. The list is ordered by minute."""
+    lo = 0
+    hi = len(snaps) - 1
     best = snaps[0]
-    for s in snaps:
-        if s["minute"] <= minute:
-            best = s
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if snaps[mid]["minute"] <= minute:
+            best = snaps[mid]
+            lo = mid + 1
         else:
-            break
+            hi = mid - 1
     return best
 
 
