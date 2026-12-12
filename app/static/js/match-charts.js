@@ -225,16 +225,23 @@
       const colors = themeColors();
       const labels = chart.data.labels || [];
       const accent = colors.accent || colors.diff || "#1ec8a5";
+      const grouped = new Map();
+      triggers.forEach((row) => {
+        const minute = Number(row.minute) || 0;
+        if (!grouped.has(minute)) grouped.set(minute, []);
+        grouped.get(minute).push(row);
+      });
 
       ctx.save();
-      triggers.forEach((t, ti) => {
-        const minute = Number(t.minute) || 0;
+      [...grouped.entries()].forEach(([minute, group], ti) => {
+        const t = group[0];
         const idx = findMinuteIndex(labels, minute);
         if (idx < 0) return;
         const x = xScale.getPixelForValue(idx);
         if (x < chartArea.left - 2 || x > chartArea.right + 2) return;
 
-        const sideColor = t.side === "away" ? colors.away : colors.home;
+        const sides = new Set(group.map((row) => row.side));
+        const sideColor = sides.size === 1 && t.side === "away" ? colors.away : sides.size === 1 ? colors.home : accent;
         const zeroY = yScale.getPixelForValue(0);
 
         // Subtle dotted guide (lighter than goal dashes)
@@ -262,7 +269,7 @@
         ctx.stroke();
 
         // Compact label near bottom: "HP 64'"
-        const label = `${t.label || "Cond"} ${minute}'`;
+        const label = group.length > 1 ? `${group.length} · ${minute}'` : `${t.label || "Cond"} ${minute}'`;
         ctx.font = "700 9px Prompt, sans-serif";
         const tw = Math.ceil(ctx.measureText(label).width) + 10;
         const th = 15;
