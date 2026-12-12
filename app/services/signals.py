@@ -184,7 +184,11 @@ def signal_timeline(
                 "window": window,
                 "dang_lead": dang_lead,
                 "shot_gain": shot_gain,
-                "title": f"{'Home' if side == 'home' else 'Away'} press @{minute}'",
+                "title": _tr(
+                    "match.signal_press",
+                    side=_tr("analysis.side_home") if side == "home" else _tr("analysis.side_away"),
+                )
+                + f" @{minute}'",
                 "score": f"{s.get('home_goals', 0)}-{s.get('away_goals', 0)}",
             }
         )

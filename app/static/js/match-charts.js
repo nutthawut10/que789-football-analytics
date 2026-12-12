@@ -884,7 +884,7 @@
             (s) => `
         <button class="signal-chip ${esc(s.side)}" type="button" data-signal-minute="${esc(s.minute)}" title="${esc(t("match.go_minute", { n: s.minute }))}">
           <strong>${esc(s.minute)}'</strong>
-          <span>${s.side === "away" ? t("common.away") : t("common.home")} press</span>
+          <span>${t("match.signal_press", { side: s.side === "away" ? t("common.away") : t("common.home") })}</span>
           <em>DA+${esc(s.dang_lead)}</em>
           <small>${esc(s.score || "")}</small>
         </button>`
