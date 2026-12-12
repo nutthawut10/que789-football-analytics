@@ -135,14 +135,15 @@ def _shot_quality(snaps: list[dict]) -> dict:
             and int(w.get("away_corners") or 0) - int(w.get("home_corners") or 0) < 1
         )
         false_label = (
-            _tr("intel.false_home")
+            _tr("intel.false_home_corner")
             if false_home
-            else _tr("intel.false_away")
+            else _tr("intel.false_away_corner")
             if false_away
             else _tr("intel.false_no_feed")
         )
     return {
         "ready": True,
+        "shots_known": shots_known,
         "home": {
             "on": on_h,
             "off": off_h,

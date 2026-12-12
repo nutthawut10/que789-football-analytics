@@ -3,6 +3,7 @@ import time
 from flask import Blueprint, jsonify, request
 
 from app.config import Config
+from app.i18n import get_locale
 from app.services.conditions import (
     count_unread_alerts,
     create_condition,
@@ -254,7 +255,7 @@ def history_matches():
 def match_detail(match_id: int):
     auto = request.args.get("sync", "0") == "1"
     if not auto:
-        cached = _cache_get(f"match:{match_id}", ttl=15.0)
+        cached = _cache_get(f"match:{match_id}:{get_locale()}", ttl=15.0)
         if cached is not None:
             return jsonify(cached)
     sync_info = None
@@ -305,7 +306,7 @@ def match_detail(match_id: int):
         data["odds"] = get_odds_for_fixture(fid) if fid else None
     except Exception:
         data["odds"] = None
-    return jsonify(_cache_set(f"match:{match_id}", data))
+    return jsonify(_cache_set(f"match:{match_id}:{get_locale()}", data))
 
 
 @api_bp.get("/odds/summary")

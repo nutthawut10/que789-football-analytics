@@ -156,6 +156,10 @@
       shotQualityBody.innerHTML = `<div class="empty-state compact-empty">—</div>`;
       return;
     }
+    if (q.shots_known === false) {
+      shotQualityBody.innerHTML = `<p class="q-false">${esc(q.false_pressure?.label || "")}</p>`;
+      return;
+    }
     const side = (s, name) => `
       <div class="q-side">
         <span>${name}</span>

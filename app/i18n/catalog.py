@@ -284,6 +284,14 @@ MESSAGES: dict[str, dict[str, str]] = {
     "intel.false_home": {"en": "Home attacks but no shots", "th": "Home บุกแต่ไม่ยิง"},
     "intel.false_away": {"en": "Away attacks but no shots", "th": "Away บุกแต่ไม่ยิง"},
     "intel.false_none": {"en": "No false pressure", "th": "ไม่พบ false pressure"},
+    "intel.false_home_corner": {
+        "en": "Home leads Dangerous Attacks in the window, with no corner gain",
+        "th": "Home นำ DA ในหน้าต่างนี้ แต่ไม่มีมุมนำ",
+    },
+    "intel.false_away_corner": {
+        "en": "Away leads Dangerous Attacks in the window, with no corner gain",
+        "th": "Away นำ DA ในหน้าต่างนี้ แต่ไม่มีมุมนำ",
+    },
     "intel.zone_avoid": {"en": "Avoid", "th": "เลี่ยง"},
     "intel.zone_interest": {"en": "Interest", "th": "น่าสนใจ"},
     "intel.zone_late": {"en": "Late surge", "th": "ช่วงท้าย"},
