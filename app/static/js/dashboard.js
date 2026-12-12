@@ -686,7 +686,25 @@
       const res = await fetch(url);
       const data = await res.json();
       upcoming = data.matches || [];
-      const hash = JSON.stringify(upcoming);
+      const hash = upcoming
+        .map((m) => {
+          const ah = m.odds?.markets?.ah || {};
+          const ou = m.odds?.markets?.ou || {};
+          return [
+            m.id,
+            m.kickoff_at,
+            m.status,
+            m.home_name,
+            m.away_name,
+            ah.line,
+            ah.home,
+            ah.away,
+            ou.line,
+            ou.over,
+            ou.under,
+          ].join(",");
+        })
+        .join(";");
       if (hash !== lastUpcomingHash) {
         lastUpcomingHash = hash;
         renderIncoming();

@@ -2144,6 +2144,7 @@ body.sb-refreshing .sb-main {
   line-height: 1.2;
 }
 .inc-teams span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

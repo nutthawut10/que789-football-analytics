@@ -508,7 +508,8 @@ def build_match_intel(
         "attacks_series": _attacks_series(snaps),
         "possession": _possession_vs_da(snaps),
         "checklist": _checklist(snaps, analysis, proximity),
-        "similar": find_similar_matches(match),
+        # The match page has no similar-match panel, so skip the extra query.
+        "similar": [],
         "export": {
             "title": (
                 f"{match.get('home_name')} {match.get('home_goals')}-"
