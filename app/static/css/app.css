@@ -4317,6 +4317,25 @@ html[data-theme="light"] .pp-modal-backdrop {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (max-width: 640px) {
+  .ami-match {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "home score"
+      "away score";
+    align-items: center;
+  }
+  .ami-team:first-child { grid-area: home; }
+  .ami-team:last-child { grid-area: away; }
+  .ami-score { grid-area: score; justify-self: end; }
+  .ami-team {
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+}
 .ami-score {
   font-family: var(--font-display);
   font-weight: 800;

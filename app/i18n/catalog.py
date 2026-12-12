@@ -93,7 +93,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "sheet.theme_now_dark": {"en": "Dark now · tap for Light", "th": "ตอนนี้ Dark · แตะเพื่อ Light"},
     "sheet.theme_now_light": {"en": "Light now · tap for Dark", "th": "ตอนนี้ Light · แตะเพื่อ Dark"},
 
-    "alerts.modal_title": {"en": "Condition Alerts", "th": "Condition Alerts"},
+    "alerts.modal_title": {"en": "Condition Alerts", "th": "แจ้งเตือนเงื่อนไข"},
     "alerts.modal_sub": {
         "en": "Alerts when a live match hits your conditions",
         "th": "แจ้งเตือนเมื่อคู่สดเข้าเงื่อนไข",
@@ -101,10 +101,15 @@ MESSAGES: dict[str, dict[str, str]] = {
     "alerts.lab_link": {"en": "Alerts Lab", "th": "แล็บแจ้งเตือน"},
     "alerts.empty_unread": {"en": "No unread alerts", "th": "ไม่มีแจ้งเตือนที่ยังไม่อ่าน"},
     "alerts.empty": {"en": "No alerts yet", "th": "ยังไม่มีแจ้งเตือน"},
-    "alerts.count_meta": {"en": "{n} items · unread {u}", "th": "{n} รายการ · unread {u}"},
+    "alerts.count_meta": {"en": "{n} items · unread {u}", "th": "{n} รายการ · ยังไม่อ่าน {u}"},
+    "alerts.hit_msg": {
+        "en": "{league} | {home} {score} {away} @{minute}' | DA lead +{lead} / shots +{shots} (window {window}m)",
+        "th": "{league} | {home} {score} {away} @{minute}' | DA นำ +{lead} / ยิง +{shots} (หน้าต่าง {window}′)",
+    },
+    "alerts.league_fallback": {"en": "League", "th": "ลีก"},
     "alerts.unread_meta": {"en": "{n} unread", "th": "มี {n} รายการยังไม่อ่าน"},
-    "alerts.eval_done": {"en": "Evaluate done · hits {n}", "th": "Evaluate เสร็จ · hits {n}"},
-    "alerts.eval_fail": {"en": "Evaluate failed", "th": "Evaluate ไม่สำเร็จ"},
+    "alerts.eval_done": {"en": "Evaluate done · hits {n}", "th": "ประเมินแล้ว · เข้าเงื่อนไข {n}"},
+    "alerts.eval_fail": {"en": "Evaluate failed", "th": "ประเมินไม่สำเร็จ"},
     "alerts.load_fail": {"en": "Failed to load alerts", "th": "โหลดแจ้งเตือนไม่สำเร็จ"},
 
     "search.title": {"en": "Search matches", "th": "ค้นหาแมตช์"},

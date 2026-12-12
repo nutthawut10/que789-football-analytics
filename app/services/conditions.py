@@ -633,6 +633,26 @@ def delete_condition(condition_id: int) -> bool:
     return deleted
 
 
+def _alert_message(row: dict, metrics: dict) -> str:
+    """Show a stored hit in the current language. The saved text stays English."""
+    lead = metrics.get("dang_lead")
+    shots = metrics.get("shot_gain")
+    if lead is None or shots is None:
+        return row.get("message") or ""
+    minute = row.get("minute")
+    return _tr(
+        "alerts.hit_msg",
+        league=row.get("league_name") or _tr("alerts.league_fallback"),
+        home=row.get("home_name") or "",
+        score=f"{row.get('home_goals') or 0}-{row.get('away_goals') or 0}",
+        away=row.get("away_name") or "",
+        minute=minute if minute is not None else "—",
+        lead=lead,
+        shots=shots,
+        window=metrics.get("window") or 8,
+    )
+
+
 def list_alerts(limit: int = 50, unread_only: bool = False) -> list[dict]:
     limit = max(1, min(int(limit or 50), 200))
     where = "WHERE 1=1"
@@ -641,7 +661,7 @@ def list_alerts(limit: int = 50, unread_only: bool = False) -> list[dict]:
     with db_cursor() as cur:
         cur.execute(
             f"""
-            SELECT h.*, c.name AS condition_name,
+            SELECT h.*, c.name AS condition_name, c.rules_json,
                    th.name AS home_name, ta.name AS away_name,
                    m.home_goals, m.away_goals, m.elapsed, m.status,
                    lh.name AS league_name
@@ -666,16 +686,22 @@ def list_alerts(limit: int = 50, unread_only: bool = False) -> list[dict]:
                 metrics = json.loads(metrics)
             except Exception:
                 metrics = {}
+        name = r.get("condition_name") or ""
+        try:
+            rules = _parse_rules(r.get("rules_json"))
+        except Exception:
+            rules = {}
+        title = pack_label(resolve_code(name, rules), name) or r.get("title") or name
         out.append(
             {
                 "id": r["id"],
                 "condition_id": r["condition_id"],
-                "condition_name": r["condition_name"],
+                "condition_name": name,
                 "match_id": r["match_id"],
                 "side": r["side"],
                 "minute": r["minute"],
-                "title": r["title"],
-                "message": r["message"],
+                "title": title,
+                "message": _alert_message(r, metrics or {}),
                 "metrics": metrics or {},
                 "is_read": bool(r["is_read"]),
                 "home_name": r["home_name"],

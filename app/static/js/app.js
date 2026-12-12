@@ -299,7 +299,11 @@
 
   function alertRowHTML(a) {
     const side = (a.side || "").toLowerCase();
-    const sideLabel = side ? side.toUpperCase() : "—";
+    const sideLabel = side === "home"
+      ? t("common.home")
+      : side === "away"
+        ? t("common.away")
+        : "—";
     const minute = a.minute != null && a.minute !== "" ? `${a.minute}'` : "—";
     const score = `${a.home_goals ?? 0}-${a.away_goals ?? 0}`;
     return `
