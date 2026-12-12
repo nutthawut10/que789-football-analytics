@@ -695,6 +695,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Forward-test real finished stats for win rate · live alerts open from the Alerts button in the nav",
         "th": "ทดสอบย้อนหลังจากสถิติจริง เพื่อวัดอัตราชนะโดยไม่นับเสมอ · แจ้งเตือนสดเปิดจากปุ่มแจ้งเตือนบนแถบเมนู",
     },
+    "lab.show_more": {"en": "Show more", "th": "แสดงเพิ่ม"},
+    "lab.show_more_n": {"en": "Show more (+{n})", "th": "แสดงเพิ่ม (+{n})"},
     "lab.run": {"en": "Run Forward Test", "th": "รันทดสอบย้อนหลัง"},
     "lab.open_alerts": {"en": "Open Alerts", "th": "เปิดแจ้งเตือน"},
     "lab.edit_conditions": {"en": "Edit Conditions", "th": "แก้เงื่อนไข"},

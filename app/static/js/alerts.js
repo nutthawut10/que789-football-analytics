@@ -850,7 +850,7 @@
       if (filtered.length > visible.length) {
         pager.hidden = false;
         if (pagerMeta) pagerMeta.textContent = `${visible.length} / ${filtered.length}`;
-        if (btnMore) btnMore.textContent = `Show more (+${Math.min(24, filtered.length - visible.length)})`;
+        if (btnMore) btnMore.textContent = t("lab.show_more_n", { n: Math.min(24, filtered.length - visible.length) });
       } else {
         pager.hidden = true;
       }
