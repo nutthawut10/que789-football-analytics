@@ -812,14 +812,14 @@ MESSAGES: dict[str, dict[str, str]] = {
     "guide.h1": {"en": "Condition Guide", "th": "คู่มือเงื่อนไข"},
     "guide.intro": {
         "en": "Pros / cons / when to use — edit rules on Conditions",
-        "th": "ข้อดี / ข้อเสีย / จังหวะใช้ — แก้เงื่อนไขได้ที่ Conditions",
+        "th": "ข้อดี / ข้อเสีย / จังหวะใช้ — แก้ได้ที่หน้าเงื่อนไข",
     },
     "guide.list": {"en": "Guide list", "th": "รายการคู่มือ"},
     "guide.list_sub": {
         "en": "Ticker · period · risk · one-line summary",
-        "th": "Ticker · ครึ่ง · ความเสี่ยง · สรุปหนึ่งบรรทัด",
+        "th": "สัญญาณ · ครึ่ง · ความเสี่ยง · สรุปหนึ่งบรรทัด",
     },
-    "guide.search_ph": {"en": "Search condition...", "th": "ค้นหา condition..."},
+    "guide.search_ph": {"en": "Search condition...", "th": "ค้นหาเงื่อนไข..."},
     "guide.filter.enabled": {"en": "Enabled", "th": "เปิดใช้"},
     "guide.filter.disabled": {"en": "Disabled", "th": "ปิดอยู่"},
     "guide.filter.pack": {"en": "Soccer789 Pack", "th": "Soccer789 Pack"},
