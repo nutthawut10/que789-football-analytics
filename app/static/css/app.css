@@ -4538,8 +4538,12 @@ html[data-theme="light"] .pp-modal-backdrop {
 .period-score {
   font-size: 1.35rem;
   font-weight: 700;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.1rem;
   font-variant-numeric: tabular-nums;
+}
+.period-note {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
 }
 .period-stats {
   display: grid;

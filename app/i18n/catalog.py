@@ -253,6 +253,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "match.period_1h": {"en": "1st half (1H)", "th": "ครึ่งแรก (1H)"},
     "match.period_2h": {"en": "2nd half (2H)", "th": "ครึ่งหลัง (2H)"},
     "match.period_empty": {"en": "No data for this period", "th": "ยังไม่มีข้อมูลช่วงนี้"},
+    "match.period_goals": {"en": "Goals in this half", "th": "ประตูในช่วงนี้"},
     "match.copied_link": {"en": "Link copied", "th": "คัดลอกลิงก์แล้ว"},
     "match.copy_link": {"en": "Copy link", "th": "คัดลอกลิงก์"},
     "match.export_copied": {"en": "Summary copied", "th": "คัดลอกสรุปแล้ว"},

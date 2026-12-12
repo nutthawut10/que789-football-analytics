@@ -206,7 +206,8 @@
     const homeDa = st.dang_attacks_home || 0;
     const awayDa = st.dang_attacks_away || 0;
     const totalDang = homeDa + awayDa;
-    const homePct = totalDang > 0 ? Math.round((homeDa / totalDang) * 100) : 50;
+    const homePct = totalDang > 0 ? Math.round((homeDa / totalDang) * 100) : null;
+    const awayPct = homePct == null ? null : 100 - homePct;
     const crnTotal = (m.stats.corners_home || 0) + (m.stats.corners_away || 0);
     const crnLine = m.odds?.markets?.corner_line?.line;
     const watched = !!m.watched;
@@ -247,10 +248,10 @@
         </a>
         <div class="c-attack" title="Dangerous Attacks share">
           <div class="sb-attack">
-            <i class="home" style="width:${homePct}%"></i>
-            <i class="away" style="width:${100 - homePct}%"></i>
+            <i class="home" style="width:${homePct == null ? 0 : homePct}%"></i>
+            <i class="away" style="width:${awayPct == null ? 0 : awayPct}%"></i>
           </div>
-          <small>${homePct}% · ${100 - homePct}%</small>
+          <small>${homePct == null ? "—" : `${homePct}% · ${awayPct}%`}</small>
         </div>
         <div class="c-stats" title="Corners">
           <div class="sb-statline">

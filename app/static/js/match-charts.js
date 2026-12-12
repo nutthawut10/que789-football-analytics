@@ -834,6 +834,7 @@
     return `
       <h3>${title}</h3>
       <div class="period-score">${p.goals_home ?? 0} - ${p.goals_away ?? 0}</div>
+      <div class="muted period-note">${t("match.period_goals")}</div>
       <div class="period-stats">
         <div><strong>${p.dang_attacks_home}-${p.dang_attacks_away}</strong><span>${t("history.stat_da")} (${p.dang_diff >= 0 ? "+" : ""}${p.dang_diff})</span></div>
         <div><strong>${p.corners_home}-${p.corners_away}</strong><span>${t("history.stat_cor")}</span></div>
@@ -996,13 +997,14 @@
         ${rows
           .map(([label, h, a]) => {
             const total = Number(h) + Number(a);
-            const hp = total > 0 ? Math.round((h / total) * 100) : 50;
+            const hp = total > 0 ? Math.round((Number(h) / total) * 100) : 0;
+            const ap = total > 0 ? 100 - hp : 0;
             return `
             <div class="stat-row">
               <b>${h}</b>
               <div>
                 <span>${label}</span>
-                <div class="bar-track"><i style="width:${hp}%"></i><i style="width:${100 - hp}%"></i></div>
+                <div class="bar-track"><i style="width:${hp}%"></i><i style="width:${ap}%"></i></div>
               </div>
               <b>${a}</b>
             </div>`;
