@@ -201,7 +201,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "match.proximity": {"en": "Proximity", "th": "ความใกล้เงื่อนไข"},
     "match.odds": {"en": "Odds", "th": "ราคาแทง"},
     "match.odds_meta": {"en": "1X2 · O/U 2.5 · BTTS · Asian Handicap", "th": "1X2 · O/U 2.5 · BTTS · Asian Handicap"},
-    "match.da": {"en": "Dangerous Attacks", "th": "Dangerous Attacks"},
+    "match.da": {"en": "Dangerous Attacks", "th": "บุกอันตราย"},
     "match.da_sub": {
         "en": "Home (+) · Away (−) · Diff · ⚽ Goals · interest / avoid zones",
         "th": "เจ้าบ้าน (+) · ทีมเยือน (−) · Diff · ⚽ ประตู · โซนน่าสนใจ/เลี่ยง",
@@ -222,7 +222,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "match.corners": {"en": "Corners Timeline", "th": "เส้นเตะมุม"},
     "match.corners_sub": {
         "en": "Cumulative + per-minute bars · use with CS (Corner Storm)",
-        "th": "มุมสะสม + แท่งเพิ่มต่อนาที · ใช้กับ CS (Corner Storm)",
+        "th": "มุมสะสม + แท่งเพิ่มต่อนาที · ใช้กับเงื่อนไข CS",
     },
     "match.after_goal": {"en": "After goal", "th": "After goal"},
     "match.goal_context": {"en": "Goal Context", "th": "Goal Context"},
@@ -797,9 +797,9 @@ MESSAGES: dict[str, dict[str, str]] = {
     "lab.tip.roll": {"en": "Rolling last {n} decided (W/L)", "th": "เฉลี่ย {n} ไม้ที่รู้ผล (W/L)"},
 
     # ── Guide ──
-    "guide.title": {"en": "Condition Guide — Que789", "th": "Condition Guide — Que789"},
+    "guide.title": {"en": "Condition Guide — Que789", "th": "คู่มือเงื่อนไข — Que789"},
     "guide.eyebrow": {"en": "Compact handbook", "th": "คู่มือเงื่อนไข · กระชับ"},
-    "guide.h1": {"en": "Condition Guide", "th": "Condition Guide"},
+    "guide.h1": {"en": "Condition Guide", "th": "คู่มือเงื่อนไข"},
     "guide.intro": {
         "en": "Pros / cons / when to use — edit rules on Conditions",
         "th": "ข้อดี / ข้อเสีย / จังหวะใช้ — แก้เงื่อนไขได้ที่ Conditions",
@@ -1030,7 +1030,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "guide.s789.r1_label": {"en": "Chart Axes:", "th": "แกนกราฟ:"},
     "guide.s789.r1_text": {
         "en": "Home (+) green · Away (−) blue · Diff dashed line (Home − Away attack gap)",
-        "th": "Home (+) สีเขียว · Away (−) สีฟ้า · Diff เส้นประ (ความต่างการบุก Home − Away)",
+        "th": "เจ้าบ้าน (+) สีเขียว · ทีมเยือน (−) สีฟ้า · Diff เส้นประ (เจ้าบ้าน − ทีมเยือน)",
     },
     "guide.s789.r2_label": {"en": "Wait 15' Warmup:", "th": "รอเกมเดิน ≥ 15 นาทีแรก:"},
     "guide.s789.r2_text": {
@@ -1040,12 +1040,12 @@ MESSAGES: dict[str, dict[str, str]] = {
     "guide.s789.r3_label": {"en": "5–10' Window:", "th": "ดูหน้าต่าง 5–10 นาทีล่าสุด:"},
     "guide.s789.r3_text": {
         "en": "Clear dominance should show a Dangerous Attacks Diff gain of ≥ 5 in the window",
-        "th": "การบุกที่ชัดเจนควรมี Diff เพิ่มต่างกันอย่างน้อย ≥ 5 ครั้ง",
+        "th": "การบุกที่ชัดคือช่อง Dangerous Attacks ห่างกันอย่างน้อย 5 ในหน้าต่าง 5–10 นาที",
     },
     "guide.s789.r4_label": {"en": "Confirm with Corners & Lines:", "th": "ยืนยันด้วยเตะมุมและราคา:"},
     "guide.s789.r4_text": {
         "en": "Cross-check Corners and Handicap / Total Goals (O/U) / Corner Line together",
-        "th": "เช็ก Corners และเส้น Handicap / O/U / Corner Line ประกอบ",
+        "th": "เช็กเตะมุม และเส้นแฮนดิแคป / สูง-ต่ำ / ราคามุม ประกอบกัน",
     },
     "guide.s789.r5_label": {"en": "Big Lead Caution (≥ 3 goals):", "th": "ระวังเกมนำขาด (≥ 3 ลูก):"},
     "guide.s789.r5_text": {

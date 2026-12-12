@@ -182,6 +182,7 @@ def list_condition_guides(conditions: list[dict] | None = None) -> list[dict]:
                 "code": code or short_label(name, rules),
                 "condition_id": (row or {}).get("id"),
                 "is_enabled": bool((row or {}).get("is_enabled")) if row else False,
+                "pack": preset is not None,
                 "description": desc,
                 "rules": rules,
                 **guide,

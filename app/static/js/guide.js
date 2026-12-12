@@ -99,11 +99,7 @@
       if (f === "on" && !g.is_enabled) return false;
       if (f === "off" && g.is_enabled) return false;
       if (String(g.name || "").startsWith("ZZ ·")) return false;
-      if (f === "s789") {
-        const code = String(g.code || g.rules?.code || "");
-        const known = ["HP", "AP", "HPm", "APm", "OW", "DB", "LH", "HR", "CS", "H1"];
-        if (!known.includes(code)) return false;
-      }
+      if (f === "s789" && !g.pack) return false;
       if (!q) return true;
       const hay = `${g.code || ""} ${g.name} ${g.tag || ""} ${g.summary || ""} ${g.description || ""}`.toLowerCase();
       return hay.includes(q);

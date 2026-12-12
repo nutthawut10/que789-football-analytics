@@ -3389,7 +3389,7 @@ body.sb-refreshing .sb-main {
 .panel-block .panel-head .muted { margin: 0.2rem 0 0; }
 
 /* Condition Guide page (compact) */
-.guide-page { display: grid; gap: 1rem; }
+.guide-page { display: grid; gap: 1rem; min-width: 0; max-width: 100%; }
 .guide-hero {
   display: flex;
   flex-wrap: wrap;
@@ -3408,10 +3408,11 @@ body.sb-refreshing .sb-main {
 .guide-hero-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .guide-toolbar {
   display: grid;
-  grid-template-columns: 1fr minmax(140px, 180px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 180px);
   gap: 0.55rem;
   margin-bottom: 0.75rem;
 }
+.guide-toolbar .form-control { min-width: 0; max-width: 100%; }
 .guide-compact-list { display: grid; gap: 0.4rem; }
 .guide-row {
   border: 1px solid var(--line);
@@ -3426,7 +3427,7 @@ body.sb-refreshing .sb-main {
   list-style: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: minmax(160px, 1.1fr) auto minmax(0, 2fr) auto;
+  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 2fr) auto;
   gap: 0.55rem 0.75rem;
   align-items: center;
   padding: 0.65rem 0.8rem;
