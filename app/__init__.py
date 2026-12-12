@@ -69,8 +69,30 @@ def create_app():
             except Exception as exc:
                 app.logger.warning("Scheduled sync failed: %s", exc)
 
-    if Config.data_source() != "db-only":
-        if not scheduler.running:
+    def _warm_live_board():
+        with app.app_context():
+            try:
+                from app.routes.api import warm_live_board
+
+                warm_live_board()
+            except Exception as exc:
+                app.logger.warning("Live board warm failed: %s", exc)
+
+    from datetime import datetime
+
+    # Refresh the shared board cache before the 12s poll asks for it.
+    # db-only still needs this: the page does not sync, it only reads MySQL.
+    if not scheduler.running:
+        scheduler.add_job(
+            _warm_live_board,
+            "interval",
+            seconds=10,
+            id="live_board_warm",
+            replace_existing=True,
+            max_instances=1,
+            next_run_time=datetime.now(),
+        )
+        if Config.data_source() != "db-only":
             scheduler.add_job(
                 _scheduled_sync,
                 "interval",
@@ -79,7 +101,7 @@ def create_app():
                 replace_existing=True,
                 max_instances=1,
             )
-            scheduler.start()
+        scheduler.start()
 
     # Initial schema + seed/sync
     with app.app_context():

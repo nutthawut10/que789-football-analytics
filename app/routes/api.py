@@ -101,19 +101,8 @@ def health():
     )
 
 
-@api_bp.get("/matches/live")
-def live_matches():
-    auto = request.args.get("sync", "0") == "1"
-    if not auto:
-        cached = _cache_get("live", ttl=15.0)
-        if cached is not None:
-            return jsonify(cached)
-    sync_info = None
-    if auto:
-        try:
-            sync_info = sync_live_matches(force=False)
-        except Exception as exc:
-            sync_info = {"ok": False, "error": str(exc)}
+def warm_live_board(sync_info: dict | None = None) -> dict:
+    """Build the live-board payload and store it so the next poll is a cache hit."""
     matches = list_live_matches()
     try:
         # Live board: prefer /odds/live; use warm prematch cache only (no cold fetch)
@@ -133,7 +122,23 @@ def live_matches():
         "sync": sync_info or get_last_sync(),
         "odds": odds_board_summary(),
     }
-    return jsonify(_cache_set("live", payload))
+    return _cache_set("live", payload)
+
+
+@api_bp.get("/matches/live")
+def live_matches():
+    auto = request.args.get("sync", "0") == "1"
+    if not auto:
+        cached = _cache_get("live", ttl=15.0)
+        if cached is not None:
+            return jsonify(cached)
+    sync_info = None
+    if auto:
+        try:
+            sync_info = sync_live_matches(force=False)
+        except Exception as exc:
+            sync_info = {"ok": False, "error": str(exc)}
+    return jsonify(warm_live_board(sync_info))
 
 
 @api_bp.get("/matches/upcoming")

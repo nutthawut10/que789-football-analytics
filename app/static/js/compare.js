@@ -130,7 +130,7 @@
         <span>2H ${t("history.stat_da")} ${p2?.ready ? `${p2.dang_attacks_home}-${p2.dang_attacks_away}` : "—"}</span>
         <span>${t("compare.signals_n", { n: sigs.length })}</span>
       </div>
-      <p class="muted">${esc(data.analysis?.title || "")}</p>
+      <p class="muted">${esc(data.analysis?.title || "")}${data.analysis?.metrics?.best_window ? ` · ${esc(data.analysis.metrics.best_window)}′` : ""}</p>
     `;
   }
 
