@@ -471,20 +471,7 @@
         focusMinute(Number(minute));
       },
       plugins: {
-        legend: {
-          display: true,
-          position: "top",
-          align: "end",
-          labels: {
-            color: colors.tick,
-            boxWidth: 12,
-            boxHeight: 12,
-            padding: 12,
-            usePointStyle: !isBar,
-            pointStyle: "line",
-            font: { family: "Prompt", size: 11, weight: "600" },
-          },
-        },
+        legend: { display: false },
         ppGoalMarkers: { goals },
         ppCondMarkers: { triggers },
         ppZones: { zones },
@@ -526,11 +513,9 @@
             },
             label(ctx) {
               const v = ctx.parsed.y;
-              const abs = Math.abs(v);
-              if (ctx.dataset.label === "Away") return ` ${t("common.away")}: ${abs}`;
-              if (ctx.dataset.label === "Away On") return ` ${t("common.away")} On: ${abs}`;
-              if (ctx.dataset.label === "Away Off") return ` ${t("common.away")} Off: ${abs}`;
-              return ` ${ctx.dataset.label}: ${v}`;
+              const signed = !isBar && ctx.datasetIndex === 2;
+              const shown = signed ? v : Math.abs(v);
+              return ` ${ctx.dataset.label}: ${shown}`;
             },
           },
         },
@@ -563,12 +548,7 @@
               return Math.abs(v);
             },
           },
-          title: {
-            display: true,
-            text: isBar ? "Shots" : "Dangerous Attacks",
-            color: colors.tick,
-            font: { family: "Prompt", size: 12, weight: "600" },
-          },
+          title: { display: false },
           suggestedMin: -ySuggested,
           suggestedMax: ySuggested,
         },

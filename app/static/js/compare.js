@@ -70,7 +70,18 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: true, labels: { color: colors.tick, font: { family: "Prompt", size: 11 } } } },
+        plugins: {
+          legend: { display: true, labels: { color: colors.tick, font: { family: "Prompt", size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label(ctx) {
+                const v = ctx.parsed.y;
+                const shown = ctx.datasetIndex === 2 ? v : Math.abs(v);
+                return ` ${ctx.dataset.label}: ${shown}`;
+              },
+            },
+          },
+        },
         scales: {
           x: { ticks: { color: colors.tick, maxTicksLimit: 10 }, grid: { color: colors.grid } },
           y: { ticks: { color: colors.tick, callback: (v) => Math.abs(v) }, grid: { color: colors.grid } },
