@@ -276,10 +276,18 @@ def list_history_matches(
         params.extend([like, like, like, like])
 
     chart_mode = (chart or "all").lower()
+    # One grouped pass is faster than counting snapshots once per finished match.
+    has_chart = """
+      m.id IN (
+        SELECT match_id FROM match_snapshots
+        GROUP BY match_id
+        HAVING COUNT(*) >= 2
+      )
+    """
     if chart_mode == "yes":
-        where += " AND (SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) >= 2"
+        where += f" AND {has_chart}"
     elif chart_mode == "no":
-        where += " AND (SELECT COUNT(*) FROM match_snapshots sx WHERE sx.match_id=m.id) < 2"
+        where += f" AND NOT ({has_chart})"
 
     base_from = """
       FROM matches m
