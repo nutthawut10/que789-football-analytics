@@ -1769,7 +1769,30 @@ body.sb-refreshing .sb-main {
     color: var(--muted);
   }
   .sb-row .c-sig { grid-area: sig; align-self: start; }
-  .sb-match-meta { display: flex; }
+  .sb-teams {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "home score"
+      "away score";
+    gap: 0.08rem 0.55rem;
+  }
+  .sb-teams .home { grid-area: home; }
+  .sb-teams .away { grid-area: away; text-align: left; }
+  .sb-teams .sb-score { grid-area: score; align-self: center; }
+  .sb-match-meta {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    min-width: 0;
+    gap: 0.45rem;
+  }
+  .sb-match-meta > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sb-match-meta .sb-da { flex: none; }
   .c-attack small { text-align: left; }
 }
 
@@ -1932,12 +1955,15 @@ body.sb-refreshing .sb-main {
   align-items: center;
 }
 .zone-scoreline .team {
+  min-width: 0;
   font-size: 0.88rem;
   font-weight: 600;
   line-height: 1.25;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .zone-scoreline .team.away { text-align: right; }
 .zone-scoreline .score {
